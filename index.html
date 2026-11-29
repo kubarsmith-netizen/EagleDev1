@@ -1544,12 +1544,44 @@ const xmasAdminCard = () => XM ? `<div class="card" style="grid-column:1/-1"><b>
 // ---------- Christmas prizes (owner): edit the banners and icons that the Christmas events give out ----------
 const PRIZES = [['ic_adv_snowman', 'Door 3 icon'], ['ic_adv_bell', 'Door 6 icon'], ['bn_adv_frost', 'Door 7 banner'], ['ic_adv_candy', 'Door 9 icon'], ['ic_adv_reindeer', 'Door 12 icon'], ['bn_adv_ginger', 'Door 14 banner'], ['ic_adv_star', 'Door 15 icon'], ['ic_adv_cookie', 'Door 17 icon'], ['bn_adv_aurora', 'Door 20 banner'], ['ic_adv_stocking', 'Door 22 icon'], ['ic_adv_santa', 'Door 24 icon'], ['bn_adv_morning', 'Door 25 banner'], ['ic_adv_christmas', 'Door 25 icon'], ['bn_adv_cozy', 'Door 27 banner'], ['bn_adv_midnight', 'Door 31 banner'], ['ic_adv_fireworks', 'Door 31 icon']];
 let PRZFILE = {};
-// ---------- Owner email tool (sends through your Google Apps Script as "EagleEye Market") ----------
-const EMD = {mode:'all', names:'', search:'', role:'', minb:'', maxb:'', mint:'', maxt:'', team:'', subject:'', body:'', list:null, busy:false};
-const emSet = (k, v) => { EMD[k] = v; if (['mode','names','search','role','minb','maxb','mint','maxt','team'].includes(k)) EMD.list = null; };
-const emodeChange = v => { emSet('mode', v); const c = $('#emcard'); if (c) c.outerHTML = emailAdminCard(); };
-const emailAdminCard = () => `<div class="card" id="emcard" style="grid-column:1/-1"><b>✉️ Email players</b>
-  <p class="mut">Sent from <b>EagleEye Market</b> through your Google Apps Script. Every player gets their own individual email (nobody sees anyone else's address). Only players with a confirmed email are included. Use <code>{username}</code> in the subject or message to personalize it.${EMAIL_SCRIPT_URL ? '' : ' <b>Not set up yet:</b> paste your Apps Script web-app URL into EMAIL_SCRIPT_URL at the top of index.html.'}</p>
+// ---------- Owner email tool (sends through your Google Apps Script as "EagleEye Market"; the draft and every send's recipients are saved in the database) ----------
+const EM_KEYS = ['mode', 'names', 'search', 'role', 'minb', 'maxb', 'mint', 'maxt', 'team', 'subject', 'body'];
+const EM_FILT = ['mode', 'names', 'search', 'role', 'minb', 'maxb', 'mint', 'maxt', 'team'];
+const EMD = {mode:'all', names:'', search:'', role:'', minb:'', maxb:'', mint:'', maxt:'', team:'', subject:'', body:'', list:null, busy:false, loaded:false, loading:false, status:'', note:'', hist:[], open:null, rows:[]};
+let emTimer = null, emSaved = '';
+const emDraft = () => Object.fromEntries(EM_KEYS.map(k => [k, EMD[k]]));
+const emNote = t => { EMD.note = t; const el = $('#emsaved'); if (el) el.textContent = t; };
+const emSchemaMsg = m => /schema cache|does not exist|Could not find/i.test(m) ? 'run the latest email SQL on this Supabase project first' : m;
+async function emSaveNow(){
+  const d = emDraft(), j = JSON.stringify(d);
+  if (j === emSaved) return;
+  const {error} = await sb.rpc('email_draft_save', {p_data: d});
+  if (error) return emNote('Draft not saved: ' + emSchemaMsg(error.message));
+  emSaved = j; emNote('Draft saved');
+}
+const emSet = (k, v) => { EMD[k] = v; if (EM_FILT.includes(k)) EMD.list = null; emNote('Saving…'); clearTimeout(emTimer); emTimer = setTimeout(emSaveNow, 900); };
+const emRefresh = () => { const c = $('#emcard'); if (c && !EMD.busy) c.outerHTML = emailAdminCard(); };
+const emodeChange = v => { emSet('mode', v); emRefresh(); };
+function emClear(){
+  if (EMD.busy || !confirm('Clear the saved draft?')) return;
+  Object.assign(EMD, {mode:'all', names:'', search:'', role:'', minb:'', maxb:'', mint:'', maxt:'', team:'', subject:'', body:'', list:null, status:''});
+  emSaveNow(); emRefresh();
+}
+async function emInit(){
+  if (EMD.loaded || EMD.loading) return;
+  EMD.loading = true;
+  const [d, h] = await Promise.all([sb.rpc('email_draft_get'), sb.rpc('email_batches_list', {p_limit: 15})]);
+  if (!d.error && d.data && typeof d.data === 'object' && !EMD.subject && !EMD.body) EM_KEYS.forEach(k => { if (typeof d.data[k] === 'string') EMD[k] = d.data[k]; });
+  if (d.error) EMD.note = 'Draft not loaded: ' + emSchemaMsg(d.error.message);
+  emSaved = JSON.stringify(emDraft());
+  EMD.hist = h.data || [];
+  EMD.loaded = true; EMD.loading = false;
+  emRefresh();
+}
+const emListHtml = () => EMD.list.length ? `<b>${EMD.list.length}</b> recipient${EMD.list.length === 1 ? '' : 's'}: ${EMD.list.slice(0, 60).map(r => esc(r.username)).join(', ')}${EMD.list.length > 60 ? ' …and ' + (EMD.list.length - 60) + ' more' : ''}` : 'No players match.';
+const emHistHtml = () => `<div style="margin-top:14px"><b>Recent sends</b>${EMD.hist.length ? `<table><tr><th>When</th><th>Subject</th><th>Sent</th><th>Failed</th><th>Not sent yet</th><th></th></tr>${EMD.hist.map(b => `<tr><td>${new Date(b.created_at).toLocaleString()}</td><td>${esc(b.subject)}</td><td>${b.sent}/${b.total}</td><td>${b.failed}</td><td>${b.pending}</td><td><div class="row"><button class="g" onclick="emView(${b.id})">Recipients</button>${b.failed + b.pending > 0 ? `<button class="g" onclick="emRetry(${b.id})" ${EMD.busy || !EMAIL_SCRIPT_URL ? 'disabled' : ''}>Retry unsent</button>` : ''}</div></td></tr>${EMD.open === b.id ? `<tr><td colspan="6">${EMD.rows.map(r => `<span class="chip">${esc(r.username)}: ${esc(r.status)}${r.error ? ' (' + esc(r.error) + ')' : ''}</span>`).join(' ') || '<span class="mut">Loading…</span>'}</td></tr>` : ''}`).join('')}</table>` : '<p class="mut" style="margin:6px 0 0">Nothing sent yet.</p>'}</div>`;
+const emailAdminCard = () => { if (!EMD.loaded) setTimeout(emInit, 0); return `<div class="card" id="emcard" style="grid-column:1/-1"><b>✉️ Email players</b>
+  <p class="mut">Sent from <b>EagleEye Market</b> through your Google Apps Script. Every player gets their own individual email (nobody sees anyone else's address). Only players with a confirmed email are included. Use <code>{username}</code> in the subject or message to personalize it. Your draft is saved automatically, and each send keeps a record of who it went to.${EMAIL_SCRIPT_URL ? '' : ' <b>Not set up yet:</b> paste your Apps Script web-app URL into EMAIL_SCRIPT_URL at the top of index.html.'}</p>
   <div class="row"><label class="mut">Send to<select onchange="emodeChange(this.value)">
     <option value="all" ${EMD.mode === 'all' ? 'selected' : ''}>Every player</option>
     <option value="users" ${EMD.mode === 'users' ? 'selected' : ''}>Specific players</option>
@@ -1567,9 +1599,11 @@ const emailAdminCard = () => `<div class="card" id="emcard" style="grid-column:1
   <label class="mut">Subject<input maxlength="150" value="${esc(EMD.subject)}" oninput="emSet('subject',this.value)"></label>
   <label class="mut">Message<textarea rows="7" oninput="emSet('body',this.value)">${esc(EMD.body)}</textarea></label>
   <div class="row"><button class="g" onclick="emPreview()" ${EMD.busy ? 'disabled' : ''}>Preview recipients</button>
-  <button onclick="emSend()" ${EMD.busy || !EMAIL_SCRIPT_URL ? 'disabled' : ''}>Send emails</button></div>
-  <div id="emstat" class="mut" style="margin-top:8px">${EMD.list ? emListHtml() : ''}</div></div>`;
-const emListHtml = () => EMD.list.length ? `<b>${EMD.list.length}</b> recipient${EMD.list.length === 1 ? '' : 's'}: ${EMD.list.slice(0, 60).map(r => esc(r.username)).join(', ')}${EMD.list.length > 60 ? ' …and ' + (EMD.list.length - 60) + ' more' : ''}` : 'No players match.';
+  <button onclick="emSend()" ${EMD.busy || !EMAIL_SCRIPT_URL ? 'disabled' : ''}>Send emails</button>
+  <button class="g" onclick="emClear()" ${EMD.busy ? 'disabled' : ''}>Clear draft</button>
+  <span id="emsaved" class="mut">${esc(EMD.note)}</span></div>
+  <div id="emstat" class="mut" style="margin-top:8px">${EMD.status || (EMD.list ? emListHtml() : '')}</div>
+  ${emHistHtml()}</div>`; };
 const emArgs = () => {
   const n = v => v === '' || v == null ? null : +v;
   if (EMD.mode === 'users') return {p_usernames: EMD.names.split(/[\s,;]+/).map(x => x.trim()).filter(Boolean)};
@@ -1585,8 +1619,44 @@ async function emFetch(){
   return EMD.list;
 }
 async function emPreview(){
+  EMD.status = '';
   const l = await emFetch(), el = $('#emstat');
   if (l && el) el.innerHTML = emListHtml();
+}
+async function emView(id){
+  if (EMD.open === id) { EMD.open = null; EMD.rows = []; return emRefresh(); }
+  EMD.open = id; EMD.rows = []; emRefresh();
+  const {data, error} = await sb.rpc('email_batch_rows', {p_batch: id});
+  if (error) return toast(error.message);
+  EMD.rows = data || []; emRefresh();
+}
+// rows: [{username, email}] already saved under batch "id"; each one is its own email, marked sent/failed in the database as it goes
+async function emRun(id, rows, subj, body){
+  EMD.busy = true;
+  const say = t => { EMD.status = t; const el = $('#emstat'); if (el) el.innerHTML = t; };
+  let ok = 0, done = 0; const failed = [];
+  for (const r of rows) {
+    say('Sending ' + (done + 1) + ' of ' + rows.length + '… (' + ok + ' sent, ' + failed.length + ' failed) <b>Keep this page open.</b>');
+    let err = null;
+    try {
+      const {data: {session}} = await sb.auth.getSession();
+      if (!session) throw new Error('Logged out');
+      const fill = t => t.replace(/\{username\}/gi, r.username);
+      const res = await fetch(EMAIL_SCRIPT_URL, {method:'POST', body: JSON.stringify({token: session.access_token, to: r.email, subject: fill(subj), body: fill(body)})});
+      const j = await res.json();
+      if (!j.ok) throw new Error(j.error || 'Failed');
+      ok++;
+    } catch (e) { err = String(e.message || 'error').slice(0, 200); failed.push(r.username + ' (' + err + ')'); }
+    done++;
+    await sb.rpc('email_batch_mark', {p_batch: id, p_username: r.username, p_ok: !err, p_error: err});
+    if (err && /quota|limit|Logged out|owner/i.test(err)) break;
+    await new Promise(r2 => setTimeout(r2, 700));
+  }
+  const h = await sb.rpc('email_batches_list', {p_limit: 15});
+  if (!h.error) EMD.hist = h.data || [];
+  EMD.busy = false;
+  EMD.status = 'Done: <b>' + ok + '</b> sent' + (failed.length ? ', <b>' + failed.length + '</b> not sent: ' + failed.slice(0, 20).map(esc).join(', ') + (failed.length > 20 ? ' …' : '') : '.') + (done < rows.length ? ' Stopped early after an error; the rest are saved as not sent yet, and you can use Retry unsent.' : '') + ' The recipients are saved under Recent sends.';
+  emRefresh();
 }
 async function emSend(){
   if (EMD.busy) return;
@@ -1596,25 +1666,19 @@ async function emSend(){
   if (!l) return;
   if (!l.length) { const el = $('#emstat'); if (el) el.innerHTML = emListHtml(); return; }
   if (!confirm('Send this email to ' + l.length + ' player' + (l.length === 1 ? '' : 's') + '? Each one gets their own individual email.')) return;
-  EMD.busy = true;
-  const el = () => $('#emstat'), say = t => { if (el()) el().innerHTML = t; };
-  let ok = 0; const failed = [];
-  for (let i = 0; i < l.length; i++) {
-    const r = l[i];
-    say('Sending ' + (i + 1) + ' of ' + l.length + '… (' + ok + ' sent, ' + failed.length + ' failed) <b>Keep this page open.</b>');
-    try {
-      const {data: {session}} = await sb.auth.getSession();
-      if (!session) throw new Error('Logged out');
-      const fill = t => t.replace(/\{username\}/gi, r.username);
-      const res = await fetch(EMAIL_SCRIPT_URL, {method:'POST', body: JSON.stringify({token: session.access_token, to: r.email, subject: fill(EMD.subject), body: fill(EMD.body)})});
-      const j = await res.json();
-      if (!j.ok) throw new Error(j.error || 'Failed');
-      ok++;
-    } catch (e) { failed.push(r.username + ' (' + (e.message || 'error') + ')'); if (/quota|limit|Logged out|owner/i.test(e.message || '')) break; }
-    await new Promise(r2 => setTimeout(r2, 700));
-  }
-  EMD.busy = false;
-  say('Done: <b>' + ok + '</b> sent' + (failed.length ? ', <b>' + failed.length + '</b> not sent: ' + failed.slice(0, 20).map(esc).join(', ') + (failed.length > 20 ? ' …' : '') : '.') + (ok + failed.length < l.length ? ' Stopped early after an error; the rest were not attempted.' : ''));
+  await emSaveNow();
+  const {data: id, error} = await sb.rpc('email_batch_start', {p_subject: EMD.subject, p_body: EMD.body, p_mode: EMD.mode, p_filters: emArgs(), p_usernames: l.map(r => r.username)});
+  if (error) return toast(/schema cache/i.test(error.message) ? 'The latest SQL update has not been applied to this Supabase project yet.' : error.message);
+  await emRun(id, l, EMD.subject, EMD.body);
+}
+async function emRetry(id){
+  if (EMD.busy) return;
+  if (!EMAIL_SCRIPT_URL) return toast('Paste your Apps Script URL into EMAIL_SCRIPT_URL first.');
+  const {data, error} = await sb.rpc('email_batch_retry', {p_batch: id});
+  if (error) return toast(error.message);
+  if (!data || !data.length) return toast('Nothing left to send for that one.');
+  if (!confirm('Send the same email to the ' + data.length + ' player' + (data.length === 1 ? '' : 's') + ' it has not reached yet?')) return;
+  await emRun(id, data, data[0].subject, data[0].body);
 }
 
 const prizeAdminCard = () => {
