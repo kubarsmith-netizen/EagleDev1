@@ -349,6 +349,7 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--hot4,#ef
 const SUPABASE_URL = 'https://qwkmyncxomibcpmlguxj.supabase.co';
 const SUPABASE_KEY = 'sb_publishable_mwgMhSwlsfRnOtu3h8-hUA_F7xjnxAV';
 const ALLOWED_DOMAINS = ['headroyce.org'];
+const EMAIL_SCRIPT_URL = '';  // paste your Google Apps Script web-app URL here (ends in /exec); see eagleeye_email.gs
 const REFERRER_BONUS = 700, FRIEND_BONUS = 100; // keep equal to v_ref_bonus / v_new_bonus in the award_referral SQL function
 
 // ---- password reset: flags + auth listener ----
@@ -708,7 +709,7 @@ addEventListener('resize', () => { clearTimeout(leafT); leafT = setTimeout(() =>
 (() => {
   const L = ['❄️','❅','❄️','❆','✨','❄️'], wide = innerWidth > 860, d = document.createElement('div');
   d.id = 'leaves'; d.setAttribute('aria-hidden', 'true');
-  for (let i = 0; i < (wide ? 60 : 30); i++) {
+  for (let i = 0; i < (wide ? 36 : 18); i++) {
     const s = document.createElement('span');
     s.textContent = L[i % L.length];
     s.style.cssText = `left:${Math.round(rnd(0, 100))}%;--s:${Math.round(rnd(14, 40))}px;--d:${Math.round(rnd(12, 30))}s;--dl:-${Math.round(rnd(0, 30))}s;--x:${Math.round(rnd(20, 90))}px`;
@@ -838,7 +839,7 @@ const toast = m => {
 async function rpc(fn, args, ok){
   const {data, error} = await sb.rpc(fn, args);
   if (error) toast(/schema cache/i.test(error.message) ? 'The latest SQL update has not been applied to this Supabase project yet.' : error.message); else if (ok) toast(ok);
-  for (const k in AT) AT[k] = 0;
+  bust(COSM.has(fn));
   await load();
   return data;
 }
@@ -860,9 +861,16 @@ function info(m){
   return {y: py(m), open: m.status === 'open', closed: !!(m.closes_at && new Date(m.closes_at) <= Date.now()) || Date.now() >= SEASON_END, locked: until > Date.now(), until, own: m.creator === me.id, prop: m.proposer_id === me.id};
 }
 
+async function fetchPts(id){
+  PTSat[id] = Date.now();
+  let {data, error} = await sb.rpc('price_points_for', {p_market:id});
+  if (error) { const r = await sb.rpc('price_points'); data = (r.data || []).filter(t => t.market_id === id); }   // fallback if the SQL is not applied yet
+  PTS[id] = (data || []).map(r => +r.price_yes);
+  render();
+}
 function chart(id){
-  const pts = T.filter(t => t.market_id === id).map(t => +t.price_yes);
-  if (!LOADED.pts) return '<p class="mut">Loading chart...</p>';
+  const pts = PTS[id];
+  if (!pts) return '<p class="mut">Loading chart...</p>';
   if (pts.length < 2) return '<p class="mut">The price chart appears after the first trade.</p>';
   const W = 640, H = 270, L = 46, R = 12, TP = 10, B = 44, pw = W - L - R, ph = H - TP - B, n = pts.length;
   const X = i => L + i * pw / (n - 1), Y = p => TP + (1 - p) * ph;
@@ -928,8 +936,13 @@ async function auth(login){
 
 // ---------- data ----------
 const AT = {}, LOADED = {};
-const TTL = {ev:60e3, act:60e3, pts:60e3, lb:30e3, final:300e3, staff:60e3, inv:60e3, pr:60e3, streak:60e3, sboard:60e3, co:60e3, shop:60e3, special:60e3, te:30e3, stats:30e3, hist:30e3, ideas:30e3, xm:30e3};
-const EXTRAS = {markets:['act'], market:['pts'], leaderboard:['lb','final','sboard'], admin:['staff','inv','final','special'], suggest:['pr'], review:['pr'], shop:['shop'], account:['stats','hist','shop'], inventory:['shop','special'], ideas:['ideas'], teams:['xm'], advent:['xm'], santa:['xm']};
+// egress: heavy, rarely-changing data (cosmetics, shop, special items) is NOT refetched after every action
+const HEAVY = new Set(['co', 'shop', 'special']);
+const COSM = new Set(['buy_item', 'equip_item', 'set_look', 'set_avatar_path', 'change_username', 'reset_avatar', 'xmas_set_prize', 'set_role', 'redeem_invite']);
+let PTS = {}, PTSat = {}, IDEAN = 0;
+const bust = all => { for (const k in AT) if (all || !HEAVY.has(k)) AT[k] = 0; PTSat = {}; };
+const TTL = {ev:120e3, act:90e3, pts:60e3, lb:45e3, final:300e3, staff:120e3, inv:120e3, pr:90e3, streak:60e3, sboard:90e3, co:300e3, shop:600e3, special:300e3, te:30e3, stats:30e3, hist:30e3, ideas:60e3, xm:60e3};
+const EXTRAS = {markets:['act'], market:[], leaderboard:['lb','final','sboard'], admin:['staff','inv','final','special'], suggest:['pr'], review:['pr'], shop:['shop'], account:['stats','hist','shop'], inventory:['shop','special'], ideas:['ideas'], teams:['xm'], advent:['xm'], santa:['xm']};
 const BLOCKING = {leaderboard:1, admin:1, suggest:1, review:1, shop:1, account:1, inventory:1, ideas:1, teams:1, advent:1, santa:1};
 
 const FETCH = {
@@ -972,7 +985,7 @@ const FETCH = {
   },
   stats: async () => { const r = await sb.rpc('my_stats'); STAT = (r.data && r.data[0]) || null; return r; },
   hist: async () => { const r = await sb.rpc('my_trades'); HIST = r.data || []; return r; },
-  ideas: async () => { const r = await sb.from('site_ideas').select('id,body,status,created_at,profiles(username)').order('created_at', {ascending:false}).limit(200); IDEAS = r.data || []; return r; },
+  ideas: async () => { const r = await sb.from('site_ideas').select('id,body,status,created_at,profiles(username)').order('created_at', {ascending:false}).limit(200); IDEAS = r.data || []; IDEAN = IDEAS.filter(x => x.status === 'new').length; return r; },
   // Christmas events: team scores, my team, today's Present Market, Advent doors, Secret Santa gifts, Golden Boosts
   xm: async () => {
     const r = await sb.rpc('xmas_info');
@@ -983,7 +996,7 @@ const FETCH = {
 };
 
 // number of unread ideas (only the owner can see everyone's ideas)
-const ideaNew = () => me && me.role === 'owner' ? IDEAS.filter(x => x.status === 'new').length : 0;
+const ideaNew = () => me && me.role === 'owner' ? IDEAN : 0;
 
 async function ensureExtras(){
   if (!me) return;
@@ -1017,9 +1030,10 @@ function resetCaches(){
   for (const k in LOADED) delete LOADED[k];
   STK = null; SBD = []; STK_OPEN = false; UP = {}; UPtok = {}; CO = {}; SHOP = []; OWN = []; STAT = null; HIST = []; IDEAS = [];
   SPECIAL = []; SHELD = []; SHOLD = [];
-  XM = null; GACK = false;
+  XM = null; GACK = false; PTS = {}; PTSat = {}; IDEAN = 0;
 }
 
+const MCOLS = 'id,question,status,outcome,money_yes,money_no,promoted_at,boosted_at,closes_at,cooldown_seconds,is_motw,created_at,creator,proposer_id,proposed_by';
 async function load(){
   const {data:{session}} = await sb.auth.getSession();
   if (RECOVERY && !session) RECOVERY = false;
@@ -1027,7 +1041,7 @@ async function load(){
   if (!session) { me = null; resetCaches(); return render(); }
   const [a, b, c, d] = await Promise.all([
     sb.from('profiles').select().eq('id', session.user.id).single(),
-    sb.from('markets').select().order('created_at', {ascending:false}),
+    sb.from('markets').select(MCOLS).order('created_at', {ascending:false}),
     sb.from('positions').select().eq('user_id', session.user.id),
     sb.rpc('my_cooldowns')
   ]);
@@ -1052,18 +1066,25 @@ setInterval(async () => {
   if (!me || document.hidden) return;
   const el = document.activeElement;
   if (el && /^(INPUT|SELECT|TEXTAREA)$/.test(el.tagName)) return;
-  const r = await sb.from('markets').select().order('created_at', {ascending:false});
-  if (r.data && marketSig(r.data) !== marketSig(markets)) { markets = r.data; render(); }
-  // owner: keep the Idea Box badge fresh
-  if (me.role === 'owner') {
-    const before = ideaNew();
-    const q = await FETCH.ideas();
-    if (!q.error) { LOADED.ideas = true; AT.ideas = Date.now(); if (ideaNew() !== before) render(); }
+  // only open markets are polled (resolved ones do not change); if one disappears from the open list, reload everything
+  const r = await sb.from('markets').select(MCOLS).eq('status', 'open').order('created_at', {ascending:false});
+  if (r.data) {
+    const openNow = new Set(r.data.map(m => m.id));
+    if (markets.some(m => m.status === 'open' && !openNow.has(m.id))) await load();
+    else if (marketSig(markets.filter(m => m.status === 'open')) !== marketSig(r.data)) {
+      markets = r.data.concat(markets.filter(m => m.status !== 'open')).sort((a, b) => new Date(b.created_at) - new Date(a.created_at)); render();
+    }
+  }
+  // owner: keep the Idea Box badge fresh (a cheap count, not the whole list)
+  if (me.role === 'owner' && Date.now() - (AT.ideaN || 0) > 110e3) {
+    AT.ideaN = Date.now();
+    const q = await sb.from('site_ideas').select('id', {count:'exact', head:true}).eq('status', 'new');
+    if (!q.error && q.count != null && q.count !== IDEAN) { IDEAN = q.count; render(); }
   }
   // keep the team scores fresh (they move as everyone cashes out)
-  if (Date.now() - (AT.xm || 0) > 25e3) { AT.xm = 0; ensureExtras(); }
+  if (Date.now() - (AT.xm || 0) > 55e3) { AT.xm = 0; ensureExtras(); }
   // keep earned banners/icons current (streak leaders change during the day)
-  if (SPECIAL.length && Date.now() - (AT.special || 0) > 55e3) { AT.special = 0; AT.co = 0; ensureExtras(); }
+  if (SPECIAL.length && Date.now() - (AT.special || 0) > 300e3) { AT.special = 0; AT.co = 0; ensureExtras(); }
 }, 30000);
 
 // ---------- pages ----------
@@ -1188,7 +1209,7 @@ const sell = async (id, side, inv) => {
   const extra = profit > 0 ? (m && isPresent(m) ? profit * .5 : 0) + (boostUp ? profit * boostUp / 100 : 0) : 0;
   giftOpen({kind: profit > 0.005 ? 'cash' : profit < -0.005 ? 'cold' : 'even', profit, pay: pay == null ? 0 : pay, extra,
     shield: inTeam && shieldUp && profit < -0.005, teamBonus: inTeam ? teamUp : 0, boosted: profit > 0 ? boostUp : 0});
-  for (const k in AT) AT[k] = 0;
+  bust();
   await load();
 };
 
@@ -1251,7 +1272,7 @@ const openDoor = async () => {
   const {data, error} = await sb.rpc('xmas_open_door');
   if (error) { toast(error.message); return; }
   giftOpen({kind:'door', day:data.day, tokens:+data.tokens, items:data.items || [], boost_kind:data.boost_kind, boost_pct:data.boost_pct});
-  for (const k in AT) AT[k] = 0;
+  bust();
   await load();
 };
 function pgAdvent(){
@@ -1517,12 +1538,85 @@ const pgAdmin = () => `<h1>Admin tools</h1><div class="grid"><div class="card"><
   <div class="card"><b>Promote by username</b><input id="pu" placeholder="Username"><div class="row"><button onclick="setRole($('#pu').value,'admin')">Make admin</button></div></div>
   <div class="card"><b>Reset a profile picture</b><input id="ra" placeholder="Username"><div class="row"><button onclick="rpc('reset_avatar',{p_username:$('#ra').value},'Picture reset')">Reset</button></div></div>
   <div class="card"><b>Current admins</b><table>${STAFF.filter(s => s.role === 'admin').map(s => `<tr><td>${nm(s.username)}</td><td><button class="g" data-u="${esc(s.username)}" onclick="setRole(this.dataset.u,'user')">Remove</button></td></tr>`).join('') || '<tr><td class="mut">None yet</td></tr>'}</table></div>
-  ${xmasAdminCard()}${prizeAdminCard()}${shopUploadCard()}${specialAdminCard()}</div>`;
+  ${xmasAdminCard()}${emailAdminCard()}${prizeAdminCard()}${shopUploadCard()}${specialAdminCard()}</div>`;
 
 const xmasAdminCard = () => XM ? `<div class="card" style="grid-column:1/-1"><b>🎄 Naughty vs Nice</b><p class="mut">😇 Nice ${fnum(XM.nice.points)} points (${fnum(XM.nice.members)} players) vs 😈 Naughty ${fnum(XM.naughty.points)} points (${fnum(XM.naughty.members)} players). Final bell: ${contestEnd()}${XM.rolled ? ' · <b>already paid out</b>' : ''}. At the bell the winning team's balances go up ${XM.rewards.win_pct}% and the losing team's go down ${XM.rewards.lose_pct}%. The whole Christmas event ends with the season: ${eventEnd()}.</p></div>` : '';
 // ---------- Christmas prizes (owner): edit the banners and icons that the Christmas events give out ----------
 const PRIZES = [['ic_adv_snowman', 'Door 3 icon'], ['ic_adv_bell', 'Door 6 icon'], ['bn_adv_frost', 'Door 7 banner'], ['ic_adv_candy', 'Door 9 icon'], ['ic_adv_reindeer', 'Door 12 icon'], ['bn_adv_ginger', 'Door 14 banner'], ['ic_adv_star', 'Door 15 icon'], ['ic_adv_cookie', 'Door 17 icon'], ['bn_adv_aurora', 'Door 20 banner'], ['ic_adv_stocking', 'Door 22 icon'], ['ic_adv_santa', 'Door 24 icon'], ['bn_adv_morning', 'Door 25 banner'], ['ic_adv_christmas', 'Door 25 icon'], ['bn_adv_cozy', 'Door 27 banner'], ['bn_adv_midnight', 'Door 31 banner'], ['ic_adv_fireworks', 'Door 31 icon']];
 let PRZFILE = {};
+// ---------- Owner email tool (sends through your Google Apps Script as "EagleEye Market") ----------
+const EMD = {mode:'all', names:'', search:'', role:'', minb:'', maxb:'', mint:'', maxt:'', team:'', subject:'', body:'', list:null, busy:false};
+const emSet = (k, v) => { EMD[k] = v; if (['mode','names','search','role','minb','maxb','mint','maxt','team'].includes(k)) EMD.list = null; };
+const emodeChange = v => { emSet('mode', v); const c = $('#emcard'); if (c) c.outerHTML = emailAdminCard(); };
+const emailAdminCard = () => `<div class="card" id="emcard" style="grid-column:1/-1"><b>✉️ Email players</b>
+  <p class="mut">Sent from <b>EagleEye Market</b> through your Google Apps Script. Every player gets their own individual email (nobody sees anyone else's address). Only players with a confirmed email are included. Use <code>{username}</code> in the subject or message to personalize it.${EMAIL_SCRIPT_URL ? '' : ' <b>Not set up yet:</b> paste your Apps Script web-app URL into EMAIL_SCRIPT_URL at the top of index.html.'}</p>
+  <div class="row"><label class="mut">Send to<select onchange="emodeChange(this.value)">
+    <option value="all" ${EMD.mode === 'all' ? 'selected' : ''}>Every player</option>
+    <option value="users" ${EMD.mode === 'users' ? 'selected' : ''}>Specific players</option>
+    <option value="filter" ${EMD.mode === 'filter' ? 'selected' : ''}>Filtered players</option></select></label></div>
+  ${EMD.mode === 'users' ? `<label class="mut">Usernames (separate with commas, spaces or new lines)<textarea rows="2" oninput="emSet('names',this.value)">${esc(EMD.names)}</textarea></label>` : ''}
+  ${EMD.mode === 'filter' ? `<div class="row">
+    <label class="mut">Username contains<input value="${esc(EMD.search)}" oninput="emSet('search',this.value)"></label>
+    <label class="mut">Role<select onchange="emSet('role',this.value)">${[['', 'Any'], ['user', 'Players'], ['admin', 'Admins'], ['owner', 'Owner']].map(([v, l]) => `<option value="${v}" ${EMD.role === v ? 'selected' : ''}>${l}</option>`).join('')}</select></label>
+    <label class="mut">Team<select onchange="emSet('team',this.value)">${[['', 'Any'], ['nice', 'Nice'], ['naughty', 'Naughty']].map(([v, l]) => `<option value="${v}" ${EMD.team === v ? 'selected' : ''}>${l}</option>`).join('')}</select></label></div>
+  <div class="row">
+    <label class="mut">Min tokens<input type="number" value="${esc(EMD.minb)}" oninput="emSet('minb',this.value)"></label>
+    <label class="mut">Max tokens<input type="number" value="${esc(EMD.maxb)}" oninput="emSet('maxb',this.value)"></label>
+    <label class="mut">Min trades<input type="number" min="0" value="${esc(EMD.mint)}" oninput="emSet('mint',this.value)"></label>
+    <label class="mut">Max trades<input type="number" min="0" value="${esc(EMD.maxt)}" oninput="emSet('maxt',this.value)"></label></div>` : ''}
+  <label class="mut">Subject<input maxlength="150" value="${esc(EMD.subject)}" oninput="emSet('subject',this.value)"></label>
+  <label class="mut">Message<textarea rows="7" oninput="emSet('body',this.value)">${esc(EMD.body)}</textarea></label>
+  <div class="row"><button class="g" onclick="emPreview()" ${EMD.busy ? 'disabled' : ''}>Preview recipients</button>
+  <button onclick="emSend()" ${EMD.busy || !EMAIL_SCRIPT_URL ? 'disabled' : ''}>Send emails</button></div>
+  <div id="emstat" class="mut" style="margin-top:8px">${EMD.list ? emListHtml() : ''}</div></div>`;
+const emListHtml = () => EMD.list.length ? `<b>${EMD.list.length}</b> recipient${EMD.list.length === 1 ? '' : 's'}: ${EMD.list.slice(0, 60).map(r => esc(r.username)).join(', ')}${EMD.list.length > 60 ? ' …and ' + (EMD.list.length - 60) + ' more' : ''}` : 'No players match.';
+const emArgs = () => {
+  const n = v => v === '' || v == null ? null : +v;
+  if (EMD.mode === 'users') return {p_usernames: EMD.names.split(/[\s,;]+/).map(x => x.trim()).filter(Boolean)};
+  if (EMD.mode === 'filter') return {p_search: EMD.search.trim() || null, p_role: EMD.role || null, p_min_balance: n(EMD.minb), p_max_balance: n(EMD.maxb), p_min_trades: n(EMD.mint) == null ? null : Math.round(n(EMD.mint)), p_max_trades: n(EMD.maxt) == null ? null : Math.round(n(EMD.maxt)), p_team: EMD.team || null};
+  return {};
+};
+async function emFetch(){
+  const a = emArgs();
+  if (EMD.mode === 'users' && !a.p_usernames.length) { toast('Type at least one username.'); return null; }
+  const {data, error} = await sb.rpc('email_recipients', a);
+  if (error) { toast(/schema cache/i.test(error.message) ? 'The latest SQL update has not been applied to this Supabase project yet.' : error.message); return null; }
+  EMD.list = data || [];
+  return EMD.list;
+}
+async function emPreview(){
+  const l = await emFetch(), el = $('#emstat');
+  if (l && el) el.innerHTML = emListHtml();
+}
+async function emSend(){
+  if (EMD.busy) return;
+  if (!EMAIL_SCRIPT_URL) return toast('Paste your Apps Script URL into EMAIL_SCRIPT_URL first.');
+  if (!EMD.subject.trim() || !EMD.body.trim()) return toast('Write a subject and a message first.');
+  const l = await emFetch();
+  if (!l) return;
+  if (!l.length) { const el = $('#emstat'); if (el) el.innerHTML = emListHtml(); return; }
+  if (!confirm('Send this email to ' + l.length + ' player' + (l.length === 1 ? '' : 's') + '? Each one gets their own individual email.')) return;
+  EMD.busy = true;
+  const el = () => $('#emstat'), say = t => { if (el()) el().innerHTML = t; };
+  let ok = 0; const failed = [];
+  for (let i = 0; i < l.length; i++) {
+    const r = l[i];
+    say('Sending ' + (i + 1) + ' of ' + l.length + '… (' + ok + ' sent, ' + failed.length + ' failed) <b>Keep this page open.</b>');
+    try {
+      const {data: {session}} = await sb.auth.getSession();
+      if (!session) throw new Error('Logged out');
+      const fill = t => t.replace(/\{username\}/gi, r.username);
+      const res = await fetch(EMAIL_SCRIPT_URL, {method:'POST', body: JSON.stringify({token: session.access_token, to: r.email, subject: fill(EMD.subject), body: fill(EMD.body)})});
+      const j = await res.json();
+      if (!j.ok) throw new Error(j.error || 'Failed');
+      ok++;
+    } catch (e) { failed.push(r.username + ' (' + (e.message || 'error') + ')'); if (/quota|limit|Logged out|owner/i.test(e.message || '')) break; }
+    await new Promise(r2 => setTimeout(r2, 700));
+  }
+  EMD.busy = false;
+  say('Done: <b>' + ok + '</b> sent' + (failed.length ? ', <b>' + failed.length + '</b> not sent: ' + failed.slice(0, 20).map(esc).join(', ') + (failed.length > 20 ? ' …' : '') : '.') + (ok + failed.length < l.length ? ' Stopped early after an error; the rest were not attempted.' : ''));
+}
+
 const prizeAdminCard = () => {
   const rows = PRIZES.map(([id, label]) => {
     const it = SHOP.find(x => x.id === id), f = PRZFILE[id];
@@ -1561,7 +1655,7 @@ async function savePrize(id){
   if (error) { if (path) sb.storage.from('shop-art').remove([path]); return toast(error.message); }
   if (f) { URL.revokeObjectURL(f.url); delete PRZFILE[id]; }
   toast('Prize updated!');
-  for (const k in AT) AT[k] = 0;
+  bust(true);
   await load();
 }
 
@@ -1628,7 +1722,7 @@ async function uploadShopItem(){
   URL.revokeObjectURL(SHOPFILE_URL); SHOPFILE = null; SHOPFILE_URL = '';
   $('#sn').value = '';
   toast('Added to the shop!');
-  for (const k in AT) AT[k] = 0;
+  bust(true);
   await load();
 }
 
@@ -1674,7 +1768,7 @@ async function uploadSpecialItem(){
   URL.revokeObjectURL(SPFILE_URL); SPFILE = null; SPFILE_URL = '';
   $('#spn').value = '';
   toast('Created! It was handed out right away.');
-  for (const k in AT) AT[k] = 0;
+  bust(true);
   await load();
 }
 const delSpecial = id => confirm('Delete this special item? Anyone wearing it gets their previous item back.') && rpc('delete_special_item', {p_id:id}, 'Deleted');
@@ -1840,6 +1934,7 @@ function render(){
   for (const k in keep) { const el = document.getElementById(k); if (el) el.value = keep[k]; }
   if (pg === 'admin') { showShopPreview(); showSpecialPreview(); }
   if (pg === 'market' && staff && !MTok[+arg]) fetchTrades(+arg);
+  if (pg === 'market' && (!PTSat[+arg] || Date.now() - PTSat[+arg] > 60e3)) fetchPts(+arg);
   if (pg === 'user' && arg && !UPtok[decodeURIComponent(arg)]) fetchUser(decodeURIComponent(arg));
   // opening the Secret Santa page marks your gifts as seen, so the banner goes away on the next refresh
   if (pg === 'santa' && giftsUnseen() > 0 && !GACK) { GACK = true; sb.rpc('xmas_ack_gifts').then(() => { GACK = false; AT.xm = 0; setTimeout(() => ensureExtras(), 8000); }); }
@@ -1929,7 +2024,7 @@ function quickBet(ev, id, side){
     const {error} = await sb.rpc('trade', {p_market:id, p_side:side, p_tokens:n, p_action:'buy'});
     if (error) { TRADING.delete(id); toast(error.message); render(); return; }   // the bet failed, so bring the buttons back
     toast('Bet placed: ' + n + ' tokens on ' + S);
-    for (const k in AT) AT[k] = 0;
+    bust();
     await load();
     TRADING.delete(id);
   };
@@ -1972,7 +2067,7 @@ async function checkReferralAlerts(){
     load();
   }
 }
-setInterval(() => { if (!document.hidden) checkReferralAlerts(); }, 30000);
+setInterval(() => { if (!document.hidden) checkReferralAlerts(); }, 60000);
 
 load().then(checkReferralAlerts);
 // ---- password reset: expired / already-used link message ----
