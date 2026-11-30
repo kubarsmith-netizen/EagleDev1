@@ -324,13 +324,14 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--hot4,#ef
 #rim canvas{display:block}
 
 /* ---------- raffle: winner banner + drawing animation ---------- */
-.raffle-note{margin:0 0 16px;padding:14px 16px;border:var(--bw) solid var(--acc);border-radius:8px;background:linear-gradient(120deg,color-mix(in srgb,var(--acc) 22%,var(--card)),var(--card))}
+.raffle-note{margin:0 0 16px;padding:14px 16px;border:var(--bw) solid #e8590c;border-radius:8px;background:linear-gradient(120deg,#9a3412,#c2410c 55%,#7c2d12);color:#fff3e0}
 .raffle-note .rn1{font-size:17px;font-weight:700}
-.raffle-note .rn2{margin-top:8px;padding-top:8px;border-top:1px solid var(--line);color:var(--mut)}
-#raffle-ov .rf-back{position:fixed;inset:0;z-index:90;background:radial-gradient(circle at 50% 25%,#1f7a4c,#0e3b27 55%,#07180f);display:flex;align-items:center;justify-content:center;padding:16px;overflow:hidden}
-#raffle-ov .rf-card{width:min(580px,100%);text-align:center;color:#fdf6e8;position:relative;z-index:2}
+.raffle-note .rn2{margin-top:8px;padding-top:8px;border-top:1px solid #fdba7466;color:#fcd9a8}
+.raffle-note b{color:#fde68a}
+#raffle-ov .rf-back{position:fixed;inset:0;z-index:90;background:radial-gradient(circle at 50% 25%,#ff9a3c,#e8590c 50%,#9a3412);display:flex;align-items:center;justify-content:center;padding:16px;overflow:hidden}
+#raffle-ov .rf-card{width:min(580px,100%);text-align:center;color:#fff3e0;position:relative;z-index:2}
 #raffle-ov .rf-title{font-family:Fraunces,Georgia,serif;font-size:30px;font-weight:700;margin:0 0 4px}
-#raffle-ov .rf-sub{min-height:26px;font-size:16px;color:#bfe8cf}
+#raffle-ov .rf-sub{min-height:26px;font-size:16px;color:#fcd9a8}
 #raffle-ov .rf-stage{position:relative;height:340px;margin:8px auto 0;max-width:340px}
 #raffle-ov .rf-bowl{position:absolute;left:50%;bottom:6px;width:270px;height:190px;transform:translateX(-50%);border:4px solid #ffffff99;border-top:0;border-radius:0 0 135px 135px;background:linear-gradient(#ffffff10,#ffffff3a);overflow:hidden;box-shadow:inset 0 -14px 30px #ffffff22}
 #raffle-ov .rf-rim{position:absolute;left:50%;bottom:188px;width:278px;height:16px;transform:translateX(-50%);border:4px solid #ffffffbb;border-radius:50%;z-index:1}
@@ -342,12 +343,12 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--hot4,#ef
 #raffle-ov .rf-hand.out{top:-110px}
 #raffle-ov .rf-pull{position:absolute;left:50%;bottom:150px;width:min(260px,80vw);padding:16px 12px;background:#fff7e0;color:#4a2208;border-radius:6px;font-weight:700;font-size:24px;box-shadow:0 8px 28px #000a;transform:translate(-50%,60px) scale(.25);opacity:0;transition:transform 1.2s cubic-bezier(.2,.9,.3,1.15),opacity .5s;z-index:4;font-family:Fraunces,Georgia,serif;word-break:break-word}
 #raffle-ov .rf-pull.up{transform:translate(-50%,-70px) scale(1);opacity:1}
-#raffle-ov .rf-pull.win{box-shadow:0 0 0 4px #f5c542,0 0 40px #f5c542aa;animation:rfpop .6s ease-out}
+#raffle-ov .rf-pull.win{box-shadow:0 0 0 4px #fbbf24,0 0 40px #fbbf24aa;animation:rfpop .6s ease-out}
 @keyframes rfpop{0%{transform:translate(-50%,-70px) scale(.8)}60%{transform:translate(-50%,-70px) scale(1.12)}100%{transform:translate(-50%,-70px) scale(1)}}
 #raffle-ov .rf-res{min-height:60px;font-size:19px;margin-top:10px}
-#raffle-ov .rf-res b{color:#f5c542}
+#raffle-ov .rf-res b{color:#fde68a}
 #raffle-ov .rf-actions{display:flex;gap:10px;justify-content:center;margin-top:12px;flex-wrap:wrap}
-#raffle-ov .rf-actions button.g{color:#fdf6e8;border-color:#ffffff66}
+#raffle-ov .rf-actions button.g{color:#fff3e0;border-color:#ffffff66}
 #raffle-ov .rf-confetti span{position:absolute;top:-10vh;font-size:26px;animation:rffall 5s linear forwards;z-index:1;pointer-events:none}
 @keyframes rffall{0%{transform:translate3d(0,-8vh,0) rotate(0)}50%{transform:translate3d(var(--x,40px),52vh,0) rotate(200deg)}100%{transform:translate3d(calc(var(--x,40px) * -1),112vh,0) rotate(380deg)}}
 @media(prefers-reduced-motion:reduce){#raffle-ov .stir .slip{animation:none}#raffle-ov .rf-hand,#raffle-ov .rf-pull{transition:none}#raffle-ov .rf-confetti{display:none}}
@@ -2000,8 +2001,8 @@ function streakBadge(){
 }
 
 // ---------- raffle: winner banner (top of every page) + drawing animation (shown once per account) ----------
-const RAFFLE_WINNER = 'Matthew K';
-const raffleBanner = () => `<div class="raffle-note"><div class="rn1">🎉 Congratulations to <b>${esc(RAFFLE_WINNER)}</b> for winning the raffle!</div><div class="rn2">Oh shucks, you guys didn't complete the community feast in time, so everybody received a 30% cut. Better luck next time!</div></div>`;
+const RAFFLE_WINNER = 'Matthew K', RAFFLE_PRIZE = 1500;
+const raffleBanner = () => `<div class="raffle-note"><div class="rn1">🦃 Congratulations to <b>${esc(RAFFLE_WINNER)}</b> for winning the Thanksgiving raffle and <b>${fnum(RAFFLE_PRIZE)}</b> tokens!</div><div class="rn2">Oh shucks, you guys didn't complete the community feast in time, so everybody received a 30% cut. Better luck next time!</div></div>`;
 let RF_FOR = null;
 const rfKey = () => 'ee_raffle_seen_' + (me && me.id ? me.id : 'x');
 async function raffleCheck(){
@@ -2030,17 +2031,17 @@ function showRaffle(){
   if (!pool.includes(RAFFLE_WINNER)) pool.push(RAFFLE_WINNER);
   const slips = Array.from({length: 20}, (_, i) => i === 0 ? RAFFLE_WINNER : pool[Math.floor(Math.random() * pool.length)]);
   el.innerHTML = `<div class="rf-back"><div class="rf-confetti" id="rfc"></div><div class="rf-card">
-    <div class="rf-title">🎟️ The Raffle Drawing ✨</div>
+    <div class="rf-title">🦃 The Thanksgiving Raffle 🍁</div>
     <div class="rf-sub" id="rfsub">Stirring the tickets...</div>
-    <div class="rf-stage"><div class="rf-hand" id="rfh">✋</div><div class="rf-pull" id="rfp">🎟️</div>
+    <div class="rf-stage"><div class="rf-hand" id="rfh">✋</div><div class="rf-pull" id="rfp">🍁</div>
       <div class="rf-bowl stir" id="rfb">${slips.map(n => `<span class="slip" style="left:${Math.round(Math.random() * 190)}px;top:${Math.round(60 + Math.random() * 100)}px;--r:${Math.round(Math.random() * 90 - 45)}deg;--r2:${Math.round(Math.random() * 180 - 90)}deg;--dx:${Math.round(Math.random() * 60 - 30)}px;--dy:${Math.round(Math.random() * -50)}px;--dl:-${(Math.random() * 1.2).toFixed(2)}s">${esc(n)}</span>`).join('')}</div><div class="rf-rim"></div></div>
     <div class="rf-res" id="rfr"></div>
-    <div class="rf-actions"><button class="g" id="rfs">Skip</button><button class="tk" id="rfx" style="display:none">Close</button></div></div></div>`;
+    <div class="rf-actions"><button class="g" id="rfs">Skip</button><button class="tk" id="rfx" style="display:none">🍂 Close</button></div></div></div>`;
   const q = s => el.querySelector(s), timers = [];
   let done = false;
   const confetti = () => {
     const c = q('#rfc'); if (!c) return;
-    const L = ['🎉', '✨', '🎁', '⭐', '🎟️', '🎄'];
+    const L = ['🍁', '🍂', '🍃', '🦃', '🍁', '🍂'];
     for (let i = 0; i < 46; i++) {
       const s = document.createElement('span');
       s.textContent = L[i % L.length];
@@ -2056,7 +2057,7 @@ function showRaffle(){
     b.classList.remove('stir'); h.classList.remove('dip'); h.classList.add('out');
     pl.textContent = RAFFLE_WINNER; pl.classList.add('up', 'win');
     sub.textContent = 'And the winner is...';
-    res.innerHTML = `🎉 <b>${esc(RAFFLE_WINNER)}</b> wins the raffle!`;
+    res.innerHTML = `🎉 <b>${esc(RAFFLE_WINNER)}</b> wins <b>${fnum(RAFFLE_PRIZE)}</b> tokens!`;
     confetti();
     q('#rfs').style.display = 'none'; q('#rfx').style.display = '';
   };
