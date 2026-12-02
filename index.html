@@ -10,14 +10,15 @@
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
 :root{--bw:1.5px;--onacc:#fff;--onyn:#fff}
-/* ---------- Color palette (LOCKED, neutral dark). Nobody can switch color themes. ---------- */
-:root{--bg:#050506;--fg:#ececf0;--card:#0e0f12;--mut:#9aa1ae;--line:#1c1f26;--bd:#3a4458;--yes:#38b886;--no:#d96a63;--acc:#5b9bff;--side:#09090b;--hov:#161a24;--onacc:#fff;--onyn:#fff}
-:root{--grad:linear-gradient(120deg,color-mix(in srgb,var(--acc) 22%,var(--card)),color-mix(in srgb,var(--acc) 5%,var(--card)))}
+/* ---------- Color theme: players pick a preset or their own colors (Account page); applyTheme() sets the base variables below ---------- */
+:root{--bg:#0b1020;--fg:#f3f5fb;--card:#151b30;--acc:#5aa5ff;--onacc:#fff;--yes:#38b886;--no:#d96a63;--onyn:#fff;--pc:#5aa5ff;--po:.12;--pb:1;
+--mut:color-mix(in srgb,var(--fg) 58%,var(--bg));--line:color-mix(in srgb,var(--card) 88%,var(--fg));--bd:color-mix(in srgb,var(--card) 70%,var(--fg));--hov:color-mix(in srgb,var(--card) 84%,var(--acc));--side:color-mix(in srgb,var(--bg) 55%,var(--card))}
+:root{--grad:linear-gradient(120deg,color-mix(in srgb,var(--acc) 32%,var(--card)),color-mix(in srgb,var(--acc) 8%,var(--card)))}
 /* Background pattern lives on a fixed layer, so it stays put while the page scrolls */
-body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none}
-[data-pat=dots] body::before{background-image:radial-gradient(var(--line) 1px,transparent 1px);background-size:16px 16px}
-[data-pat=grid] body::before{background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);background-size:28px 28px}
-[data-pat=lines] body::before{background-image:repeating-linear-gradient(45deg,var(--line) 0 1px,transparent 1px 14px)}
+body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:var(--po);filter:brightness(var(--pb))}
+[data-pat=dots] body::before{background-image:radial-gradient(var(--pc) 1px,transparent 1px);background-size:16px 16px}
+[data-pat=grid] body::before{background-image:linear-gradient(var(--pc) 1px,transparent 1px),linear-gradient(90deg,var(--pc) 1px,transparent 1px);background-size:28px 28px}
+[data-pat=lines] body::before{background-image:repeating-linear-gradient(45deg,var(--pc) 0 1px,transparent 1px 14px)}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.5 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-font-smoothing:antialiased}
 h1{margin:0 0 8px;font-size:25px;font-weight:700;letter-spacing:-.01em}
@@ -45,7 +46,12 @@ nav a.me:hover,nav a.me.on{border-color:var(--acc)}
 nav a.me .av{width:30px;height:30px;font-size:16px;margin:0}
 nav a.me.bn .mut{color:inherit;opacity:.9}
 main{flex:1;padding:30px 38px;min-width:0}
-.card{background:var(--card);border:var(--bw) solid var(--bd);border-radius:8px;padding:16px;margin:0 0 16px;position:relative}
+.card{background:var(--card);border:var(--bw) solid var(--bd);border-radius:8px;padding:16px;margin:0 0 16px;position:relative;box-shadow:inset 0 1px 0 color-mix(in srgb,var(--acc) 26%,transparent)}
+.tgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px;margin-top:12px}
+.tgrid label{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--mut)}
+.tgrid input[type=color]{width:100%;height:36px;padding:2px;border:var(--bw) solid var(--bd);border-radius:6px;background:var(--card);cursor:pointer}
+.tsl{display:flex;flex-direction:column;gap:2px;font-size:13px;color:var(--mut);margin-top:10px}.tsl span{color:var(--fg);font-weight:600}
+.sw{display:inline-block;width:36px;height:14px;border-radius:4px;vertical-align:middle;margin-right:7px;border:1px solid #ffffff33}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:16px}
 .grid .card{margin:0}
 .two{display:grid;grid-template-columns:2fr 1fr;gap:18px;margin-top:16px}
@@ -240,8 +246,49 @@ const LBSORTS = {tokens_desc:'Most tokens', tokens_asc:'Fewest tokens', trades_d
 const LBCOL = {tokens:'Tokens', trades:'Trades', profit:'Profit'};
 
 const AV = ['🦅','🐺','🦊','🐼','🐯','🦁','🐸','🐙','🦉','🐧','🦄','🐲','🚀','⚡','🌙','🔥','🎯','🎲','🎸','📈','🧠','👾','🎨','🏀'];
-// the color theme is LOCKED to the neutral palette that lives in :root (no theme switching, no custom colors)
-const CK = {bg:'--bg', card:'--card', fg:'--fg', acc:'--acc'};
+// ---------- color theme: presets + custom colors (saved per player in profiles.colors) ----------
+const PRESETS = {
+  default:  {name:'Default',        bg:'#0b1020', card:'#151b30', fg:'#f3f5fb', btn:'#ffffff', acc:'#5aa5ff', pc:'#5aa5ff', bgv:130, bgo:100, pb:100, po:12},
+  classic:  {name:'Classic dark',   bg:'#050506', card:'#0e0f12', fg:'#ececf0', btn:'#ffffff', acc:'#5b9bff', pc:'#3a4458', bgv:100, bgo:100, pb:100, po:30},
+  violet:   {name:'Midnight violet',bg:'#0f0a24', card:'#1d1640', fg:'#f2edff', btn:'#ffffff', acc:'#a97bff', pc:'#a97bff', bgv:140, bgo:100, pb:100, po:14},
+  ocean:    {name:'Ocean',          bg:'#05141d', card:'#0d2a3a', fg:'#e8f7fb', btn:'#032430', acc:'#2dd4cf', pc:'#2dd4cf', bgv:130, bgo:100, pb:100, po:12},
+  forest:   {name:'Forest',         bg:'#06150c', card:'#0f2b1b', fg:'#eaf7ef', btn:'#04210f', acc:'#4ade80', pc:'#4ade80', bgv:125, bgo:100, pb:100, po:12},
+  sunset:   {name:'Sunset',         bg:'#1c0c10', card:'#2f1519', fg:'#fff1ea', btn:'#2c0f05', acc:'#ff8f4d', pc:'#ff8f4d', bgv:130, bgo:100, pb:100, po:12},
+  rose:     {name:'Rose',           bg:'#1a0a15', card:'#2d1226', fg:'#fff0f7', btn:'#ffffff', acc:'#ff5fa6', pc:'#ff5fa6', bgv:130, bgo:100, pb:100, po:12},
+  contrast: {name:'High contrast',  bg:'#000000', card:'#0a0a0a', fg:'#ffffff', btn:'#000000', acc:'#ffe14d', pc:'#ffffff', bgv:100, bgo:100, pb:100, po:14},
+  light:    {name:'Light',          bg:'#e9eff9', card:'#ffffff', fg:'#18202f', btn:'#ffffff', acc:'#2563eb', pc:'#2563eb', bgv:110, bgo:100, pb:100, po:10},
+  mint:     {name:'Soft mint',      bg:'#e6f5ee', card:'#fbfffd', fg:'#16302a', btn:'#ffffff', acc:'#0f9d74', pc:'#0f9d74', bgv:110, bgo:100, pb:100, po:10},
+};
+const THEME_KEYS = ['bg', 'card', 'fg', 'btn', 'acc', 'pc', 'bgv', 'bgo', 'pb', 'po'];
+const THEME_COLORS = [['card', 'Card color'], ['fg', 'Text color'], ['btn', 'Button text color'], ['acc', 'Highlights'], ['bg', 'Background color'], ['pc', 'Pattern color']];
+const THEME_SLIDERS = [['bgv', 'Background vibrance', 200], ['bgo', 'Background opacity', 100], ['pb', 'Pattern brightness', 200], ['po', 'Pattern opacity', 100]];
+let DRAFT = null;   // unsaved theme edits (previewed live on the Account page)
+const themeOf = c => {
+  const t = {...PRESETS.default, preset:'default'};
+  if (c && typeof c === 'object') {
+    for (const k of THEME_KEYS) if (c[k] !== undefined && c[k] !== null) t[k] = c[k];
+    if (typeof c.preset === 'string') t.preset = c.preset;
+    else if (THEME_KEYS.some(k => c[k] !== undefined)) t.preset = 'custom';
+  }
+  return t;
+};
+// scale a color's saturation (vibrance slider): 0 = gray, 100 = as picked, 200 = twice as colorful
+const satHex = (hex, mult) => {
+  const n = parseInt(hex.slice(1), 16), r = (n >> 16 & 255) / 255, g = (n >> 8 & 255) / 255, b = (n & 255) / 255;
+  const mx = Math.max(r, g, b), mn = Math.min(r, g, b), l = (mx + mn) / 2, d = mx - mn;
+  let s = d === 0 ? 0 : d / (1 - Math.abs(2 * l - 1)), hh = 0;
+  if (d) hh = mx === r ? ((g - b) / d + 6) % 6 : mx === g ? (b - r) / d + 2 : (r - g) / d + 4;
+  s = Math.min(1, s * mult);
+  const c = (1 - Math.abs(2 * l - 1)) * s, x = c * (1 - Math.abs(hh % 2 - 1)), m = l - c / 2;
+  const [r2, g2, b2] = hh < 1 ? [c, x, 0] : hh < 2 ? [x, c, 0] : hh < 3 ? [0, c, x] : hh < 4 ? [0, x, c] : hh < 5 ? [x, 0, c] : [c, 0, x];
+  return '#' + [r2, g2, b2].map(v => Math.round((v + m) * 255).toString(16).padStart(2, '0')).join('');
+};
+const applyTheme = t => {
+  const st = root.style;
+  st.setProperty('--card', t.card); st.setProperty('--fg', t.fg); st.setProperty('--onacc', t.btn); st.setProperty('--acc', t.acc);
+  st.setProperty('--bg', `color-mix(in srgb, ${satHex(t.bg, t.bgv / 100)} ${t.bgo}%, ${t.card})`);   // opacity fades the background into the card color
+  st.setProperty('--pc', t.pc); st.setProperty('--po', t.po / 100); st.setProperty('--pb', t.pb / 100);
+};
 const AVURL = SUPABASE_URL + '/storage/v1/object/public/avatars/';
 const SHOPURL = SUPABASE_URL + '/storage/v1/object/public/shop-art/';
 const PATS = {none:'None', dots:'Dots', grid:'Grid', lines:'Lines'};
@@ -302,9 +349,8 @@ setInterval(() => {
 
 root.dataset.theme = 'dark';
 const applyLook = () => {
-  for (const k in CK) root.style.removeProperty(CK[k]);   // drop any custom colors saved before the lock
-  root.dataset.theme = 'dark';
-  root.dataset.pat = PATS[me.pattern] ? me.pattern : 'none';                // the background pattern is the only look setting left
+  applyTheme(DRAFT || themeOf(me.colors));
+  root.dataset.pat = PATS[me.pattern] ? me.pattern : 'none';
 };
 
 const go = h => { location.hash = '#/' + h; };
@@ -417,7 +463,7 @@ async function auth(login){
 const AT = {}, LOADED = {};
 // egress: heavy, rarely-changing data (cosmetics, shop, special items) is NOT refetched after every action
 const HEAVY = new Set(['co', 'shop', 'special']);
-const COSM = new Set(['buy_item', 'equip_item', 'set_look', 'set_avatar_path', 'change_username', 'reset_avatar', 'set_role', 'redeem_invite']);
+const COSM = new Set(['buy_item', 'equip_item', 'set_look', 'set_theme', 'set_avatar_path', 'change_username', 'reset_avatar', 'set_role', 'redeem_invite']);
 let PTS = {}, PTSat = {}, IDEAN = 0;
 const bust = all => { for (const k in AT) if (all || !HEAVY.has(k)) AT[k] = 0; PTSat = {}; };
 const TTL = {ev:120e3, act:90e3, pts:60e3, lb:45e3, final:300e3, staff:120e3, inv:120e3, pr:90e3, streak:60e3, sboard:90e3, co:300e3, shop:600e3, special:300e3, te:30e3, stats:30e3, hist:30e3, ideas:60e3};
@@ -1070,7 +1116,8 @@ function pgAccount(){
     <div class="card"><b>Username</b><input id="nu" value="${esc(me.username)}" maxlength="20"><div class="row"><button onclick="rpc('change_username',{p_name:$('#nu').value},'Username updated')">Save username</button></div><p class="mut" style="margin-bottom:0">3-20 letters, numbers, . _ - · once every 24 hours.</p></div>
     <div class="card"><b>Privacy</b><p class="mut">Other players can open your profile from the leaderboards. Choose whether they can see your portfolio and trade history.</p>
       <div class="row"><button class="g${me.show_activity !== false ? ' sel' : ''}" onclick="setVisible(true)">Visible</button><button class="g${me.show_activity === false ? ' sel' : ''}" onclick="setVisible(false)">Hidden</button></div></div>
-    <div class="card"><b>Background pattern</b><p class="mut">Pick the pattern behind the page.</p>${pick(PATS, 'pattern')}</div>
+    ${themeCard()}
+    <div class="card"><b>Background pattern</b><p class="mut">Pick the pattern behind the page. Its color, brightness and opacity are in the color theme above.</p>${pick(PATS, 'pattern')}</div>
     <div class="card"><b>Banner and icon</b><p class="mut">Buy them in the <a href="#/shop">Shop</a>, then equip them from your <a href="#/inventory">Inventory</a>.</p></div>
     <div class="card"><b>Your referral link</b><p class="mut">Earn ${REFERRER_BONUS} tokens for every friend who signs up and confirms their email. They get ${FRIEND_BONUS} too.</p><input readonly value="${esc(refLink())}" onclick="this.select()"><div class="row"><button onclick="navigator.clipboard.writeText(refLink());toast('Link copied!')">Copy link</button></div></div>
     ${me.role === 'user' ? `<div class="card"><b>Have an admin invite code?</b><input id="ic" placeholder="Code"><div class="row"><button onclick="redeem()">Redeem</button></div></div>` : ''}
@@ -1101,6 +1148,29 @@ function pgInventory(){
   ${section('Banners', 'banner')}${section('Icons', 'icon')}
   ${earn ? `<h2>Earnable</h2><p class="mut">Special items you can win. Hold the lead and it is equipped for you automatically.</p><div class="grid">${earn}</div>` : ''}`;
 }
+const themeCard = () => {
+  const t = DRAFT || themeOf(me.colors);
+  const presets = Object.entries(PRESETS).map(([k, p]) => `<button class="g${t.preset === k ? ' sel' : ''}" onclick="usePreset('${k}')"><span class="sw" style="background:linear-gradient(90deg,${p.bg} 0 34%,${p.card} 34% 67%,${p.acc} 67%)"></span>${p.name}</button>`).join('');
+  const colors = THEME_COLORS.map(([k, l]) => `<label>${l}<input type="color" value="${t[k]}" oninput="tweak('${k}',this.value)"></label>`).join('');
+  const sliders = THEME_SLIDERS.map(([k, l, mx]) => `<label class="tsl"><div class="split" style="margin:0"><span>${l}</span><span id="tv-${k}">${t[k]}%</span></div><input type="range" min="0" max="${mx}" value="${t[k]}" oninput="tweak('${k}',+this.value)"></label>`).join('');
+  return `<div class="card"><b>Color theme</b><p class="mut">Start from a preset, then change anything you like. Changes preview right away; press Save to keep them.</p>
+    <div class="row">${presets}</div>
+    <div class="tgrid">${colors}</div>${sliders}
+    <div class="row"><button onclick="saveTheme()">Save theme</button><button class="g" onclick="resetTheme()">Reset to default</button></div></div>`;
+};
+const tweak = (k, v) => {
+  DRAFT = {...(DRAFT || themeOf(me.colors)), [k]: v, preset: 'custom'};
+  applyTheme(DRAFT);
+  const s = document.getElementById('tv-' + k); if (s) s.textContent = v + '%';
+};
+const usePreset = k => { DRAFT = {...PRESETS[k], preset: k}; delete DRAFT.name; applyTheme(DRAFT); render(); };
+const saveTheme = async () => {
+  const t = DRAFT || themeOf(me.colors), p = {preset: t.preset};
+  for (const k of THEME_KEYS) p[k] = t[k];
+  await rpc('set_theme', {p_theme: p}, 'Theme saved');
+  DRAFT = null;
+};
+const resetTheme = async () => { DRAFT = null; await rpc('set_theme', {p_theme: null}, 'Theme reset to default'); };
 const look = o => rpc('set_look', {p_avatar:o.avatar || null, p_theme:o.theme || null, p_pattern:o.pattern || null}, 'Saved');
 const rmAvatar = async () => { const old = me.avatar_path; await rpc('set_avatar_path', {p_path:null}, 'Picture removed'); if (old) sb.storage.from('avatars').remove([old]); };
 function uploadAvatar(inp){
@@ -1164,6 +1234,7 @@ function render(){
   const keep = {};
   document.querySelectorAll('input[id],textarea[id],select[id]').forEach(i => keep[i.id] = i.value);
   const [pg, arg] = (location.hash.slice(2) || 'markets').split('/');
+  if (DRAFT && pg !== 'account') { DRAFT = null; applyLook(); }   // leaving the Account page throws away unsaved theme edits
   const staff = me.role !== 'user', owner = me.role === 'owner';
   const pend = PR.filter(p => p.status === 'pending' && !(p.admin_made && p.proposer === me.id)).length;
   const meBn = itemById(me.banner);
