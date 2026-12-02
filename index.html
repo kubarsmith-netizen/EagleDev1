@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" data-pat="wrapping">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -7,39 +7,24 @@
 <meta name="referrer" content="no-referrer">
 <title>EagleEye Market</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
 :root{--bw:1.5px;--onacc:#fff;--onyn:#fff}
-/* ---------- Christmas palette (LOCKED). Nobody can switch color themes. ---------- */
-:root{--bg:#0e2a1c;--fg:#fdf6e8;--card:#133a28;--mut:#bfd9c6;--line:#27664a;--bd:#5a9f7b;--yes:#5fe39a;--no:#ff7b7b;--acc:#f5c542;--side:#0b2418;--hov:#1c4d35;--onacc:#06210f;--onyn:#06210f;--stk:drop-shadow(1.5px 0 0 #fffaf0) drop-shadow(-1.5px 0 0 #fffaf0) drop-shadow(0 1.5px 0 #fffaf0) drop-shadow(0 -1.5px 0 #fffaf0) drop-shadow(0 3px 4px #0a2a1a88)}
+/* ---------- Color palette (LOCKED, neutral dark). Nobody can switch color themes. ---------- */
+:root{--bg:#050506;--fg:#ececf0;--card:#0e0f12;--mut:#9aa1ae;--line:#1c1f26;--bd:#3a4458;--yes:#38b886;--no:#d96a63;--acc:#5b9bff;--side:#09090b;--hov:#161a24;--onacc:#fff;--onyn:#fff}
 :root{--grad:linear-gradient(120deg,color-mix(in srgb,var(--acc) 22%,var(--card)),color-mix(in srgb,var(--acc) 5%,var(--card)))}
 /* Background pattern lives on a fixed layer, so it stays put while the page scrolls */
 body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none}
-#leafbg{display:none;position:fixed;left:0;top:0;z-index:-1;pointer-events:none}
-[data-pat=ornaments] #leafbg,[data-pat=winter] #leafbg,[data-pat=hanukkah] #leafbg,[data-pat=kwanzaa] #leafbg,[data-pat=solstice] #leafbg,[data-pat=posadas] #leafbg,[data-pat=lucia] #leafbg,[data-pat=nye] #leafbg{display:block}
-[data-pat=winter] body::before{background:#0a1d5a}[data-pat=hanukkah] body::before{background:#123aa8}[data-pat=kwanzaa] body::before{background:#0c0c10}[data-pat=solstice] body::before{background:#4b1b78}[data-pat=posadas] body::before{background:#34104f}[data-pat=lucia] body::before{background:#0a1844}[data-pat=nye] body::before{background:#0b0f3a}
-/* Wrapping paper: the default background. Red paper with candy stripes and snowflake dots; trees and ornaments are drawn on top at random. */
-[data-pat=wrapping] body::before{background-color:#8f1620;background-image:repeating-linear-gradient(135deg,#ffffff17 0 12px,transparent 12px 44px),radial-gradient(circle at 22px 22px,#ffffffdd 2.4px,transparent 3.2px),radial-gradient(circle at 66px 66px,#f5c542 2.2px,transparent 3px);background-size:auto,88px 88px,88px 88px}
-[data-pat=ornaments] body::before{background:#0a2a1c}
-/* Color scheme follows the background: the holiday backgrounds recolor the whole site. Wrapping paper (default), Ornaments, Winter wonderland and the plain patterns keep the Christmas palette. */
-[data-pat=hanukkah]{--bg:#0b1f5c;--fg:#fdf9f0;--card:#10296f;--mut:#c3d3ff;--line:#2a4a9a;--bd:#6b93e6;--acc:#f5d76e;--side:#09194a;--hov:#1b3d94;--onacc:#1a1400;--hot:#3b82f6;--hot2:#60a5fa;--hot3:#1d4ed8;--hot4:#60a5fa;--hotbtn:linear-gradient(135deg,#60a5fa,#1d4ed8);--hotglow:#1d4ed8bb;--hotbd:#bfdbfe;--hotsh:#112e7a;--pill:linear-gradient(135deg,#3b82f6,#1d4ed8);--pillsh:#112e7a;--pillring:#bfdbfe;--pillglow:#1d4ed899;--tag:linear-gradient(135deg,#1d4ed8,#1d4ed8);--bnr:linear-gradient(110deg,#0b2a7a,#1d4ed8 55%,#3b82f6)}
-[data-pat=kwanzaa]{--bg:#111114;--fg:#fdf9f0;--card:#1b1b20;--mut:#cfd8cf;--line:#34343c;--bd:#4f9e5f;--acc:#f2b632;--side:#0d0d10;--hov:#2b2b32;--onacc:#1a1400;--hot:#dc2626;--hot2:#ef4444;--hot3:#991b1b;--hot4:#ef4444;--hotbtn:linear-gradient(135deg,#ef4444,#991b1b);--hotglow:#991b1bbb;--hotbd:#fca5a5;--hotsh:#5a0f0f;--pill:linear-gradient(135deg,#22c55e,#15803d);--pillsh:#0f5132;--pillring:#86efac;--pillglow:#15803d99;--tag:linear-gradient(135deg,#991b1b,#15803d);--bnr:linear-gradient(110deg,#991b1b,#1a1a1f 50%,#166534)}
-[data-pat=solstice]{--bg:#2a0f47;--fg:#fdf9f0;--card:#371560;--mut:#dccbf5;--line:#5a3590;--bd:#9a74d8;--acc:#ffd166;--side:#240c3d;--hov:#4a2080;--onacc:#1a1400;--hot:#a855f7;--hot2:#c084fc;--hot3:#6d28d9;--hot4:#c084fc;--hotbtn:linear-gradient(135deg,#c084fc,#6d28d9);--hotglow:#6d28d9bb;--hotbd:#e9d5ff;--hotsh:#3b1280;--pill:linear-gradient(135deg,#a855f7,#6d28d9);--pillsh:#3b1280;--pillring:#e9d5ff;--pillglow:#6d28d999;--tag:linear-gradient(135deg,#6d28d9,#6d28d9);--bnr:linear-gradient(110deg,#4c1d95,#6d28d9 55%,#a855f7)}
-[data-pat=posadas]{--bg:#2a0d3f;--fg:#fdf9f0;--card:#3a1458;--mut:#e6cdf5;--line:#602d88;--bd:#b06ad8;--acc:#ff9f43;--side:#220a35;--hov:#4d1d73;--onacc:#1a1400;--hot:#ec4899;--hot2:#f472b6;--hot3:#be185d;--hot4:#f472b6;--hotbtn:linear-gradient(135deg,#f472b6,#be185d);--hotglow:#be185dbb;--hotbd:#fbcfe8;--hotsh:#6b0f3a;--pill:linear-gradient(135deg,#ec4899,#be185d);--pillsh:#6b0f3a;--pillring:#fbcfe8;--pillglow:#be185d99;--tag:linear-gradient(135deg,#be185d,#be185d);--bnr:linear-gradient(110deg,#9d174d,#be185d 50%,#ea580c)}
-[data-pat=lucia]{--bg:#0a1844;--fg:#fdf9f0;--card:#10245c;--mut:#cbd8f5;--line:#284586;--bd:#7595dc;--acc:#ffd966;--side:#08133a;--hov:#1a3478;--onacc:#1a1400;--hot:#f43f5e;--hot2:#fb7185;--hot3:#be123c;--hot4:#fb7185;--hotbtn:linear-gradient(135deg,#fb7185,#be123c);--hotglow:#be123cbb;--hotbd:#fecdd3;--hotsh:#6b0f26;--pill:linear-gradient(135deg,#60a5fa,#2563eb);--pillsh:#12306e;--pillring:#bfdbfe;--pillglow:#2563eb99;--tag:linear-gradient(135deg,#be123c,#2563eb);--bnr:linear-gradient(110deg,#0f2f7f,#2563eb 55%,#be123c)}
-[data-pat=nye]{--bg:#080b2e;--fg:#fdf9f0;--card:#10164a;--mut:#c9cff6;--line:#2c3590;--bd:#6f7de0;--acc:#ffd84d;--side:#060926;--hov:#1b2366;--onacc:#1a1400;--hot:#ec4899;--hot2:#f472b6;--hot3:#be185d;--hot4:#f472b6;--hotbtn:linear-gradient(135deg,#f472b6,#be185d);--hotglow:#be185dbb;--hotbd:#fbcfe8;--hotsh:#6b0f3a;--pill:linear-gradient(135deg,#6366f1,#4338ca);--pillsh:#272a8a;--pillring:#c7d2fe;--pillglow:#4338ca99;--tag:linear-gradient(135deg,#be185d,#4338ca);--bnr:linear-gradient(110deg,#312e81,#4338ca 55%,#be185d)}
-.patgrp{margin:14px 0 6px;font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--acc)}
-.patgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
-.patgrid button{width:100%;margin:0;padding:10px 12px;text-align:center;white-space:nowrap}
+[data-pat=dots] body::before{background-image:radial-gradient(var(--line) 1px,transparent 1px);background-size:16px 16px}
+[data-pat=grid] body::before{background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);background-size:28px 28px}
+[data-pat=lines] body::before{background-image:repeating-linear-gradient(45deg,var(--line) 0 1px,transparent 1px 14px)}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.55 Fraunces,Georgia,serif;-webkit-font-smoothing:antialiased}
+body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.5 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-font-smoothing:antialiased}
 h1{margin:0 0 8px;font-size:25px;font-weight:700;letter-spacing:-.01em}
 h2{font-size:16px;font-weight:700;margin:26px 0 10px}
-h1,h2{font-family:Fraunces,Georgia,serif}
 #shell{display:flex;min-height:100vh;position:relative;z-index:1}
 nav{width:204px;flex-shrink:0;background:var(--side);border-right:var(--bw) solid var(--bd);padding:16px 10px;position:sticky;top:0;height:100vh;display:flex;flex-direction:column;gap:1px;font-size:14px;overflow-y:auto}
 nav h2{margin:0 10px 14px;font-size:15px;letter-spacing:.02em}
-nav h2::before{content:'🎄 ';font-size:1em}
 nav a{padding:7px 10px;border-radius:6px;color:var(--mut);text-decoration:none;display:flex;gap:10px;align-items:center;font-weight:500}
 nav a svg{flex-shrink:0}
 nav a .ni{width:16px;text-align:center;font-size:15px;line-height:1;flex-shrink:0}
@@ -97,7 +82,7 @@ main{flex:1;padding:30px 38px;min-width:0}
 a{color:var(--acc)}
 .chip{background:var(--hov);color:var(--acc);border:var(--bw) solid var(--bd);border-radius:6px;padding:0 7px;font-size:11px;font-weight:600}
 .tags{margin:0 0 10px}
-.tag{display:inline-block;padding:2px 10px;font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#fff;background:var(--tag,linear-gradient(135deg,#dc2626,#15803d));border-radius:4px}
+.tag{display:inline-block;padding:2px 10px;font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#fff;background:linear-gradient(135deg,#5b9be8,#2f63c8);border-radius:4px}
 input,button,select,textarea{font:inherit;padding:9px 12px;border-radius:6px;border:var(--bw) solid var(--bd);background:var(--bg);color:var(--fg)}
 input,textarea{width:100%;margin-top:8px}
 textarea{resize:vertical}
@@ -110,11 +95,6 @@ button:disabled{opacity:.4;cursor:default}
 button.y{background:var(--yes);border-color:var(--yes);color:var(--onyn)}button.n{background:var(--no);border-color:var(--no);color:var(--onyn)}
 button.g{background:none;color:var(--fg);border:var(--bw) solid var(--bd)}
 button.g:hover:not(:disabled){border-color:var(--acc);color:var(--acc)}
-/* the red Christmas call-to-action button */
-button.tk,.btn.tk{background:var(--hotbtn,linear-gradient(135deg,#ef4444,#b91c1c));border-color:var(--hotbd,#fca5a5);color:#fff;text-shadow:0 1px 2px #3b0a0a88;box-shadow:0 3px 0 var(--hotsh,#7f1d1d)}
-button.tk:hover:not(:disabled){filter:brightness(1.1);animation:wiggle .5s}
-button.tk:active:not(:disabled){transform:translateY(2px);box-shadow:0 1px 0 var(--hotsh,#7f1d1d)}
-@keyframes wiggle{0%,100%{transform:rotate(0)}25%{transform:rotate(-2.5deg)}75%{transform:rotate(2.5deg)}}
 .btn{display:inline-block;padding:9px 14px;border-radius:6px;background:var(--acc);color:var(--onacc);cursor:pointer;font-weight:600}
 label.up{flex:none;min-width:0}
 .clr input{padding:2px;height:38px;cursor:pointer}
@@ -142,11 +122,6 @@ th{color:var(--acc);font-weight:600;font-size:12px;border-bottom:var(--bw) solid
 .lk input{flex:1 1 120px;max-width:260px;width:auto;min-width:0;margin:0;padding:6px 9px;font-size:13px}
 .lk button{padding:6px 11px;white-space:nowrap}
 .rc{display:inline-block;background:var(--card);border:var(--bw) solid var(--bd);border-radius:6px;padding:3px 10px;white-space:nowrap}
-.ev-bar{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;padding:14px 18px;margin:0 0 16px;border-radius:18px;border:var(--bw) solid var(--acc);background:var(--bnr,linear-gradient(110deg,#7f1d1d,#b91c1c 55%,#166534));color:#fff}
-.ev-bar a{color:#fff;font-weight:600}
-.ev-bar .rc{background:#ffffff22;border-color:#ffffff44;color:#fff}
-.ev-bar .blurb{flex:2 1 280px}
-.chip.ev{background:#fff;color:#991b1b;border-color:#fff}
 .ev-stats{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
 .rank{display:inline-block;min-width:26px;height:26px;line-height:24px;text-align:center;border-radius:6px;background:var(--hov);border:var(--bw) solid var(--bd);font-weight:600;font-size:12px;color:var(--fg)}
 .rank.r1{background:var(--acc);border-color:var(--acc);color:var(--onacc)}
@@ -165,15 +140,14 @@ th{color:var(--acc);font-weight:600;font-size:12px;border-bottom:var(--bw) solid
 .sm .lbr{min-height:46px}
 .sm .lbr .nm{font-size:14px}
 #stk{position:fixed;top:26px;right:36px;z-index:8;display:flex;flex-direction:column-reverse;align-items:flex-end;gap:10px}
-.stk-btn{display:flex;align-items:center;justify-content:center;gap:6px;min-width:112px;min-height:52px;padding:0 18px;border:0;border-radius:999px;font-size:18px;line-height:1;font-weight:700;color:#fff;background:var(--pill,linear-gradient(135deg,#22c55e,#15803d));box-shadow:0 5px 0 var(--pillsh,#0f5132),0 8px 18px var(--pillglow,#15803d99),inset 0 0 0 2px var(--pillring,#86efac);text-shadow:0 1px 3px #0f513299}
-.stk-btn .tk{font-size:22px;line-height:1}
+.stk-btn{display:flex;align-items:center;justify-content:center;gap:6px;min-width:112px;min-height:52px;padding:0 18px;border:0;border-radius:999px;font-size:18px;line-height:1;font-weight:700;color:#fff;background:linear-gradient(135deg,#7dd3fc,#3b82f6 55%,#1d4ed8);box-shadow:0 6px 22px #3b82f6bb,inset 0 0 0 2px #ffffff77;text-shadow:0 1px 3px #0b2a6a88}
+.stk-btn.off{background:linear-gradient(135deg,#bae6fd,#60a5fa);box-shadow:0 4px 14px #60a5fa88,inset 0 0 0 2px #ffffff77}
 .stk-btn b{font-size:18px}
 .stk-btn:hover{filter:brightness(1.1)}
 @keyframes stkpulse{0%,100%{transform:scale(1)}50%{transform:scale(1.05)}}
 .stk-btn:not(.off){animation:stkpulse 2.6s ease-in-out infinite}
 .stk-panel{background:var(--card);border:var(--bw) solid var(--acc);border-radius:8px;padding:14px 16px;width:280px}
 .stk-panel p{margin:6px 0 0}
-@media(min-width:861px){#rb{margin-right:112px}}
 .boardwrap{display:grid;grid-template-columns:7fr 4fr;gap:20px;align-items:start}
 .boardwrap>div{min-width:0}
 .sm h1{font-size:21px}
@@ -203,93 +177,7 @@ nav a,.chip,.rc,.rank,.nm{border-radius:12px}
 .lbtools .search{flex:1 1 auto;width:auto;max-width:none;height:40px;margin:0}
 .lbtools select{height:40px;margin:0;padding:0 12px}
 @media(max-width:1000px){.boardwrap,.boardwrap>div{display:block}.boardwrap .card{margin:0 0 16px}}
-
-/* =============== CHRISTMAS EXTRAS =============== */
-/* falling snow (decoration only) */
-#leaves{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:0}
-#leaves span{position:absolute;top:-8vh;font-size:var(--s,22px);opacity:.85;color:#fff;animation:fall var(--d,18s) linear var(--dl,0s) infinite}
-@keyframes fall{0%{transform:translate3d(0,-8vh,0) rotate(0)}50%{transform:translate3d(var(--x,40px),52vh,0) rotate(200deg)}100%{transform:translate3d(calc(var(--x,40px) * -1),112vh,0) rotate(380deg)}}
-@keyframes bob{from{transform:translateY(0) rotate(-4deg)}to{transform:translateY(-5px) rotate(4deg)}}
-.tk{display:inline-block;animation:bob .7s ease-in-out infinite alternate;filter:drop-shadow(0 1px 2px #0005)}
-.prbadge{display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:#fff;background:linear-gradient(135deg,#dc2626,#15803d);border-radius:8px;padding:2px 9px;margin-left:6px;vertical-align:middle}
-.meter{position:relative;height:28px;border-radius:999px;background:color-mix(in srgb,var(--fg) 14%,var(--card));border:var(--bw) solid var(--bd);margin:14px 0}
-.meter i{position:absolute;left:0;top:0;bottom:0;border-radius:999px;background:repeating-linear-gradient(135deg,#ef4444 0 14px,#fff 14px 22px);transition:width .8s}
-.meter .mk25,.meter .mk50,.meter .mk75{position:absolute;top:0;bottom:0;width:2px;background:#ffffff66}
-.meter .mk25{left:25%}.meter .mk50{left:50%}.meter .mk75{left:75%}
-.xmas-bar{margin:0 0 16px;padding:14px 18px;border-radius:18px;border:var(--bw) solid var(--acc);background:var(--bnr,linear-gradient(110deg,#a11221,#c8202f 50%,#166534));color:#fff;position:relative;overflow:hidden}
-.xmas-bar a{color:#fff;font-weight:700;text-decoration:underline}
-.xmas-bar .fb-top{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px}
-.xmas-bar .fb-top .sp{flex:1}
-.xmas-bar .meter{height:20px;margin:10px 0 0;background:#00000040;border-color:#ffffff88}
-.xmas-hero{background:linear-gradient(135deg,color-mix(in srgb,var(--hot,#dc2626) 24%,var(--card)),var(--card));border-color:var(--acc)}
-.xmas-hero .pts{font-size:34px;font-weight:700;font-family:Fraunces,Georgia,serif}
-.xmas-fab{display:flex;align-items:center;justify-content:center;gap:6px;min-width:112px;min-height:52px;border:0;border-radius:999px;padding:0 18px;font-size:18px;line-height:1;font-weight:700;color:#fff;text-decoration:none;background:var(--hotbtn,linear-gradient(135deg,#ef4444,#b91c1c));box-shadow:0 6px 22px var(--hotglow,#b91c1cbb),inset 0 0 0 var(--bw) #ffffff77;text-shadow:0 1px 3px #3b0a0aaa}
-.xmas-fab:hover{filter:brightness(1.1)}
-.xmas-fab .tk{font-size:22px}
-.tug{margin:10px 0 2px}
-.tug-bar{position:relative;height:26px;border-radius:999px;border:var(--bw) solid #ffffffaa;box-shadow:inset 0 2px 6px #0006}
-.tug-bar::before{content:'';position:absolute;left:50%;top:-4px;bottom:-4px;width:2px;background:#fff9}
-.tug-knot{position:absolute;top:50%;transform:translate(-50%,-50%);font-size:26px;filter:drop-shadow(0 2px 3px #0008);transition:left .8s}
-.xmas-bar .tug-bar{height:20px}
-.xmas-bar .xb-msg{margin-top:8px;font-size:13.5px}
-.xmas-bar .xb-msg a{color:#fff}
-.xmas-bar .xb-links{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
-.xmas-bar a.pill{display:inline-flex;align-items:center;gap:7px;padding:7px 15px;border-radius:999px;background:var(--pill,linear-gradient(135deg,#22c55e,#15803d));color:#fff;text-decoration:none;font-weight:700;font-size:13.5px;box-shadow:0 2px 0 var(--pillsh,#0f5132);white-space:nowrap}
-.xmas-bar a.pill:hover{filter:brightness(1.08)}
-.bchip{display:inline-block;margin:2px 6px 2px 0;padding:3px 10px;border-radius:999px;background:#ffffff26;border:1px solid #ffffff66;font-size:12.5px;font-weight:700}
-.card .bchip{background:color-mix(in srgb,var(--acc) 22%,var(--card));border-color:var(--acc)}
-.team-card.nice{border-color:#22c55e;background:linear-gradient(135deg,color-mix(in srgb,#16a34a 22%,var(--card)),var(--card))}
-.team-card.naughty{border-color:#a78bfa;background:linear-gradient(135deg,color-mix(in srgb,#7c3aed 24%,var(--card)),var(--card))}
-.team-card .pts{font-size:30px;font-weight:700;font-family:Fraunces,Georgia,serif}
-.dstar{position:absolute;top:5px;right:8px;color:var(--acc);font-style:normal;font-size:15px}
-.door .dprize{font-size:26px;line-height:1}
-/* the present that opens on every cash-out (and every Advent door): cash or coal pops out */
-#rf .gift-ov{position:fixed;inset:0;z-index:80;display:flex;align-items:center;justify-content:center;background:radial-gradient(circle at 50% 45%,#000a,#000d);animation:gfade .25s both;cursor:pointer;overflow:hidden}
-.gift-ov{--b1:#dc2626;--b2:#7f1d1d;--rib:#facc15}
-.gift-ov.cash{--b1:#16a34a;--b2:#14532d;--rib:#facc15}
-.gift-ov.cold{--b1:#7dd3fc;--b2:#0369a1;--rib:#f0f9ff}
-.gift-stage{position:relative;width:min(92vw,380px);height:480px}
-.gbox{position:absolute;left:50%;top:300px;margin-left:-75px;width:150px;height:130px;animation:gpop .55s cubic-bezier(.3,1.6,.5,1) both,gshake .8s .6s ease-in-out}
-.gbody{position:absolute;left:0;right:0;bottom:0;height:92px;border-radius:8px;background:linear-gradient(var(--b1),var(--b2));box-shadow:0 10px 24px #0008;animation:gvanish .35s 1.75s forwards}
-.gbody::after,.glid::after{content:'';position:absolute;left:50%;top:0;bottom:0;width:26px;margin-left:-13px;background:var(--rib)}
-.glid{position:absolute;left:-8px;right:-8px;top:0;height:42px;border-radius:8px;background:linear-gradient(var(--b1),var(--b2));box-shadow:0 4px 10px #0006;transform-origin:20% 100%;animation:glid .65s 1.5s cubic-bezier(.3,.1,.6,1) forwards}
-.gbow{position:absolute;left:50%;top:-22px;width:64px;height:26px;margin-left:-32px;z-index:2}
-.gbow::before,.gbow::after{content:'';position:absolute;top:0;width:30px;height:26px;border:7px solid var(--rib);border-radius:50% 50% 50% 0}
-.gbow::before{left:0;transform:rotate(-12deg)}
-.gbow::after{right:0;border-radius:50% 50% 0 50%;transform:rotate(12deg)}
-.gglow{position:absolute;left:50%;top:310px;margin-left:-60px;width:120px;height:120px;border-radius:50%;background:radial-gradient(circle,#fff,var(--rib) 35%,transparent 70%);opacity:0;animation:gglow .9s 1.5s ease-out forwards}
-.gitem{position:absolute;left:50%;top:315px;width:150px;margin-left:-75px;display:flex;justify-content:center;opacity:0;z-index:3;filter:drop-shadow(0 8px 14px #000a);animation:gout 1.1s 1.5s cubic-bezier(.2,1.3,.4,1) forwards}
-.gitem-in{display:flex;animation:gbob 1.5s 2.6s ease-in-out infinite alternate}
-.gcard{position:absolute;left:0;right:0;top:150px;margin:0 auto;width:max-content;max-width:100%;opacity:0;text-align:center;background:var(--card);border:var(--bw) solid var(--rib);border-radius:22px;padding:18px 26px;box-shadow:0 20px 60px #000a;animation:gcard .6s 1.7s cubic-bezier(.3,1.5,.5,1) forwards}
-.gcard .gbig{font-family:Fraunces,Georgia,serif;font-size:38px;font-weight:800;line-height:1.05}
-.gcard .gamt{font-size:22px;font-weight:700;margin:6px 0}
-.gift-ov.cash .gbig,.gift-ov.cash .gamt{color:#4ade80}
-.gift-ov.cold .gbig,.gift-ov.cold .gamt{color:#7dd3fc}
-@keyframes gfade{from{opacity:0}to{opacity:1}}
-@keyframes gpop{from{transform:scale(0) rotate(-20deg);opacity:0}to{transform:scale(1) rotate(0);opacity:1}}
-@keyframes gshake{0%,100%{transform:rotate(0)}15%{transform:rotate(-7deg) translateX(-4px)}30%{transform:rotate(7deg) translateX(4px)}45%{transform:rotate(-8deg)}60%{transform:rotate(8deg)}75%{transform:rotate(-4deg)}}
-@keyframes glid{to{transform:translateY(-150px) rotate(-35deg);opacity:0}}
-@keyframes gvanish{to{transform:scale(.2);opacity:0}}
-@keyframes gglow{0%{transform:scale(.2);opacity:1}100%{transform:scale(7);opacity:0}}
-@keyframes gout{0%{opacity:0;transform:translateY(0) scale(.3) rotate(-25deg)}15%{opacity:1}100%{opacity:1;transform:translateY(-285px) scale(1) rotate(0)}}
-@keyframes gbob{from{transform:translateY(0) rotate(-3deg)}to{transform:translateY(-6px) rotate(3deg)}}
-@keyframes gcard{from{opacity:0;transform:translateY(30px) scale(.8)}to{opacity:1;transform:none}}
-@media(prefers-reduced-motion:reduce){.gbox,.gglow{display:none}.gitem{opacity:1;transform:translateY(-285px);animation:none}.gitem-in{animation:none}.gcard{opacity:1;animation:none}}
-.present-note{border-color:#f5c542;background:linear-gradient(120deg,color-mix(in srgb,#dc2626 26%,var(--card)),var(--card))}
-.gift-in{border-color:var(--yes);background:linear-gradient(120deg,color-mix(in srgb,var(--yes) 20%,var(--card)),var(--card))}
-.pct-pill{display:inline-block;font-size:30px;font-weight:700;font-family:Fraunces,Georgia,serif;color:var(--acc)}
-.minibar{height:10px;border-radius:999px;background:color-mix(in srgb,var(--fg) 14%,var(--card));overflow:hidden;margin:8px 0}
-.minibar i{display:block;height:100%;background:linear-gradient(90deg,#f5c542,#ef4444)}
-.doors{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:12px;margin:14px 0}
-.door{position:relative;aspect-ratio:1;border-radius:14px;border:var(--bw) solid var(--bd);background:var(--card);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:6px;text-align:center;font-size:12.5px}
-.door .dn{font-family:Fraunces,Georgia,serif;font-size:30px;font-weight:700;line-height:1}
-.door.lock{opacity:.6}
-.door.miss{opacity:.4}
-.door.today{cursor:pointer;border-color:var(--acc);background:linear-gradient(135deg,color-mix(in srgb,#dc2626 35%,var(--card)),var(--card));box-shadow:0 0 0 3px color-mix(in srgb,var(--acc) 45%,transparent),0 6px 22px #f5c54255;animation:bob 1.2s ease-in-out infinite alternate}
-.door.open{border-color:var(--yes);background:linear-gradient(135deg,color-mix(in srgb,var(--yes) 24%,var(--card)),var(--card))}
-.door.jack{border-color:var(--acc);border-style:dashed}
-.burst span{position:fixed;top:-10vh;font-size:26px;animation:fall 5s linear forwards;z-index:60;pointer-events:none}
-@media(prefers-reduced-motion:reduce){#leaves{display:none}.tk,.door.today{animation:none!important}.burst{display:none}}
+@media(prefers-reduced-motion:reduce){.stk-btn{animation:none!important}}
 
 /* =============== extras =============== */
 main{padding-bottom:90px}
@@ -299,31 +187,8 @@ main{position:relative}
 nav a{white-space:nowrap;gap:9px}
 @media(min-width:861px){#shell{padding:22px}nav{top:22px;height:calc(100vh - 44px);border:var(--bw) solid var(--bd);border-radius:18px}main{padding-top:8px;padding-bottom:70px}}
 @media(max-width:860px){#shell{padding:14px}.pgstk{display:none}}
-/* rim of maple leaves around the whole screen */
-#rim{position:fixed;inset:0;pointer-events:none;z-index:5;overflow:hidden}
-#rim span{position:absolute;line-height:1;font-size:var(--s,30px);transform:rotate(var(--r,0deg));filter:drop-shadow(0 2px 2px #0a2a1a88)}
-/* stickers stuck to the PAGE: they scroll away with it instead of following you */
-.pgstk{position:absolute;z-index:3;pointer-events:none;font-size:var(--s,34px);line-height:1;transform:rotate(var(--r,0deg));filter:var(--stk)}
-/* the Present Market: highlighted in place, with the only present sticker on the page */
-.prstk{position:absolute;right:-12px;top:-20px;font-size:46px;line-height:1;transform:rotate(14deg);filter:var(--stk);z-index:3;pointer-events:none}
-.present-hl{border-color:#f5c542!important;box-shadow:0 0 0 3px #dc2626,0 8px 26px #dc262666;background:linear-gradient(135deg,color-mix(in srgb,#dc2626 28%,var(--card)),var(--card))}
-/* Christmas event banner (links to the Advent Calendar and Secret Santa) */
-.event-bar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;padding:12px 18px;margin:0 0 16px;border-radius:18px;border:var(--bw) solid var(--acc);background:linear-gradient(110deg,color-mix(in srgb,var(--acc) 30%,var(--card)),var(--card));color:var(--fg);position:relative}
-.event-bar .ev-txt{flex:1 1 260px;min-width:0}
-.event-bar .ev-txt a{color:var(--acc);font-weight:700}
-.event-bar .links{display:flex;gap:8px;flex-wrap:wrap;margin-left:auto}
-.event-bar a.pill{display:inline-flex;align-items:center;gap:7px;padding:7px 15px;border-radius:999px;background:var(--pill,linear-gradient(135deg,#22c55e,#15803d));color:#fff;text-decoration:none;font-weight:700;font-size:13.5px;box-shadow:0 2px 0 var(--pillsh,#0f5132);white-space:nowrap}
-.event-bar a.pill:hover{filter:brightness(1.08)}
-/* a bit more red, here and there */
-nav a.on{box-shadow:inset 3px 0 0 var(--hot,#dc2626)}
-.navmeter{border-color:var(--hot3,#b91c2c)}
-.card{border-top-color:var(--hot2,#c8202f)}
-.stk-panel{border-color:var(--hot,#dc2626)}
-.chip{border-color:color-mix(in srgb,var(--hot,#dc2626) 55%,var(--bd))}
-input:focus,select:focus,textarea:focus{outline:none;border-color:var(--hot4,#ef4444)}
-#rim canvas{display:block}
 </style>
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%8E%84%3C/text%3E%3C/svg%3E">
+<link rel="icon" href="/favicon.ico">
 <!-- Web Monetization (Interledger / Open Payments): invisible, no UI, no tracking.
      Paste your wallet address(es) (aka payment pointers) into WALLETS, e.g. "https://wallet.example.com/yourname".
      Empty list = does nothing. Visitors without a Web Monetization extension are unaffected. -->
@@ -342,7 +207,6 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--hot4,#ef
 </head>
 <body>
 <div id="app"></div>
-<div id="rf"></div>
 <div id="t"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script>
@@ -369,8 +233,6 @@ let SHOPERR = '', CO = {}, SHOP = [], OWN = [], STAT = null, HIST = [], IDEAS = 
 let SHOPFILE = null, SHOPFILE_URL = '';
 // special (earned) banners and icons
 let SPECIAL = [], SHELD = [], SHOLD = [], SPFILE = null, SPFILE_URL = '';
-// Christmas events (Naughty vs Nice, Advent Calendar, Secret Santa, Present Market)
-let XM = null, XMERR = '', GACK = false;
 const TRADING = new Set();   // markets where a quick bet was just placed: hides the quick-trade buttons right away, before the server answers
 let lastRender = 0;
 let LBX = true, LBSORT = 'tokens_desc';
@@ -378,387 +240,15 @@ const LBSORTS = {tokens_desc:'Most tokens', tokens_asc:'Fewest tokens', trades_d
 const LBCOL = {tokens:'Tokens', trades:'Trades', profit:'Profit'};
 
 const AV = ['🦅','🐺','🦊','🐼','🐯','🦁','🐸','🐙','🦉','🐧','🦄','🐲','🚀','⚡','🌙','🔥','🎯','🎲','🎸','📈','🧠','👾','🎨','🏀'];
-// the color theme is LOCKED to the Christmas palette that lives in :root (no theme switching, no custom colors)
+// the color theme is LOCKED to the neutral palette that lives in :root (no theme switching, no custom colors)
 const CK = {bg:'--bg', card:'--card', fg:'--fg', acc:'--acc'};
 const AVURL = SUPABASE_URL + '/storage/v1/object/public/avatars/';
 const SHOPURL = SUPABASE_URL + '/storage/v1/object/public/shop-art/';
-const PATS = {wrapping:'Wrapping paper', ornaments:'Ornaments', winter:'Winter wonderland', hanukkah:'Hanukkah', kwanzaa:'Kwanzaa', solstice:'Winter solstice', posadas:'Las Posadas', lucia:'St. Lucia Day', nye:"New Year's Eve"};
+const PATS = {none:'None', dots:'Dots', grid:'Grid', lines:'Lines'};
 const CRIT = {top_streak:'Highest daily streak (ties share it)', top_referrals:'Most referrals (ties share it)', top_trades:'Most trades in the Trading Frenzy (ties share it)'};
-const IC = {markets:'M3 17l6-6 4 4 8-8M15 7h6v6', portfolio:'M3 8h18v12H3zM8 8V5h8v3', leaderboard:'M6 20V10M12 20V4M18 20v-7', shop:'M5 7h14l-1 13H6zM9 7a3 3 0 016 0', rules:'M6 3h12v18H6zM9 8h6M9 12h6', suggest:'M12 5v14M5 12h14', create:'M12 5v14M5 12h14', review:'M5 12l5 5 9-10', admin:'M12 3l8 3v6c0 5-4 8-8 9-4-1-8-4-8-9V6z', ideas:'M9 18h6M10 21h4M12 3a6 6 0 00-4 10.5c.7.7 1 1.5 1 2.5h6c0-1 .3-1.8 1-2.5A6 6 0 0012 3z', teams:'M4 4l16 16M20 4L4 20M3 8l5-5M16 21l5-5M21 8l-5-5M8 21l-5-5', advent:'M5 5h14a1 1 0 011 1v14H4V6a1 1 0 011-1zM4 10h16M8 3v4M16 3v4M8 14h1M12 14h1M16 14h1M8 17h1M12 17h1', santa:'M4 11h16v9H4zM3 7h18v4H3zM12 7v13M12 7C9 7 7 5.5 8 4s4 1 4 3zM12 7c3 0 5-1.5 4-3s-4 1-4 3z'};
+const IC = {markets:'M3 17l6-6 4 4 8-8M15 7h6v6', portfolio:'M3 8h18v12H3zM8 8V5h8v3', leaderboard:'M6 20V10M12 20V4M18 20v-7', shop:'M5 7h14l-1 13H6zM9 7a3 3 0 016 0', rules:'M6 3h12v18H6zM9 8h6M9 12h6', suggest:'M12 5v14M5 12h14', create:'M12 5v14M5 12h14', review:'M5 12l5 5 9-10', admin:'M12 3l8 3v6c0 5-4 8-8 9-4-1-8-4-8-9V6z', ideas:'M9 18h6M10 21h4M12 3a6 6 0 00-4 10.5c.7.7 1 1.5 1 2.5h6c0-1 .3-1.8 1-2.5A6 6 0 0012 3z'};
 const svg = d => `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="${d}"/></svg>`;
 const ico = d => d[0] === '@' ? `<span class="ni">${d.slice(1)}</span>` : svg(d);
-
-// falling leaves, a rim of maple leaves around the whole screen, and stickers stuck to the page (decoration only)
-const rnd = (a, b) => a + Math.random() * (b - a);
-
-// Decorated backgrounds, drawn fresh at random on a canvas every visit: Ornaments (a ton of baubles on red stripes) and Holly (deep green leaves with red berries)
-let LEAFBG = null;
-const BG_MODES = ['ornaments', 'winter', 'hanukkah', 'kwanzaa', 'solstice', 'posadas', 'lucia', 'nye'];
-const ORN_PAL = [[45, 85, 52, 60], [140, 60, 32, 42], [210, 75, 45, 55], [275, 60, 45, 55], [330, 70, 60, 68], [210, 10, 66, 74], [175, 65, 38, 46], [0, 0, 86, 92]];
-function bauble(g, x, y, r){
-  const [hue, sat, l1, l2] = ORN_PAL[Math.floor(Math.random() * ORN_PAL.length)], lit = rnd(l1, l2);
-  g.save();
-  g.strokeStyle = 'rgba(255,255,255,.55)'; g.lineWidth = 1.2; g.beginPath(); g.moveTo(x, y - r - rnd(10, 60)); g.lineTo(x, y - r); g.stroke();
-  g.fillStyle = '#d4af37'; g.fillRect(x - r * .26, y - r - r * .22, r * .52, r * .3);
-  const gr = g.createRadialGradient(x - r * .35, y - r * .4, r * .08, x, y, r);
-  gr.addColorStop(0, `hsl(${hue},${sat}%,${Math.min(95, lit + 38)}%)`); gr.addColorStop(.45, `hsl(${hue},${sat}%,${lit}%)`); gr.addColorStop(1, `hsl(${hue},${sat}%,${Math.max(10, lit - 26)}%)`);
-  g.fillStyle = gr; g.beginPath(); g.arc(x, y, r, 0, Math.PI * 2); g.fill();
-  const t = Math.random();
-  g.globalAlpha = .55; g.strokeStyle = 'rgba(255,255,255,.9)'; g.lineWidth = Math.max(1, r * .08);
-  if (t < .3) { g.beginPath(); g.ellipse(x, y, r, r * .32, 0, 0, Math.PI * 2); g.stroke(); }
-  else if (t < .55) { g.fillStyle = '#fff'; for (let k = -1; k <= 1; k++) { g.beginPath(); g.arc(x + k * r * .45, y + r * .15, r * .07, 0, 7); g.fill(); } }
-  g.globalAlpha = .9; g.fillStyle = 'rgba(255,255,255,.85)'; g.beginPath(); g.ellipse(x - r * .35, y - r * .4, r * .16, r * .1, -.6, 0, 7); g.fill();
-  g.restore();
-}
-function star(g, x, y, R, col){
-  g.save(); g.fillStyle = col; g.beginPath();
-  for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, rr = i % 2 ? R * .45 : R; g.lineTo(x + Math.cos(a) * rr, y + Math.sin(a) * rr); }
-  g.closePath(); g.fill(); g.restore();
-}
-// one glossy holly leaf: spiky edge, light central vein
-function hollyLeaf(g, x, y, len, ang, tone){
-  g.save(); g.translate(x, y); g.rotate(ang);
-  const w = len * .27, n = 7;
-  g.beginPath(); g.moveTo(0, 0);
-  for (let k = 1; k <= n; k++) g.lineTo(len * k / (n + 1) - len * .03, -(w * Math.sin(Math.PI * k / (n + 1)) + (k % 2 ? w * .3 : 0)));
-  g.lineTo(len, 0);
-  for (let k = n; k >= 1; k--) g.lineTo(len * k / (n + 1) - len * .03, w * Math.sin(Math.PI * k / (n + 1)) + (k % 2 ? w * .3 : 0));
-  g.closePath();
-  const gr = g.createLinearGradient(0, -w, 0, w);
-  gr.addColorStop(0, `hsl(146,52%,${14 + tone}%)`); gr.addColorStop(.55, `hsl(142,50%,${25 + tone}%)`); gr.addColorStop(1, `hsl(150,48%,${12 + tone}%)`);
-  g.fillStyle = gr; g.strokeStyle = 'rgba(2,28,14,.7)'; g.lineWidth = Math.max(1, len * .03); g.lineJoin = 'round';
-  g.fill(); g.stroke();
-  g.strokeStyle = 'rgba(190,255,205,.35)'; g.lineWidth = Math.max(1, len * .025);
-  g.beginPath(); g.moveTo(len * .04, 0); g.lineTo(len * .94, 0); g.stroke();
-  g.lineWidth = Math.max(.8, len * .016);
-  for (let k = 1; k <= 5; k++) { const px = len * k / 6.2; g.beginPath(); g.moveTo(px, 0); g.lineTo(px + len * .1, -w * .55); g.moveTo(px, 0); g.lineTo(px + len * .1, w * .55); g.stroke(); }
-  g.restore();
-}
-function berry(g, x, y, r){
-  const gr = g.createRadialGradient(x - r * .35, y - r * .35, r * .1, x, y, r);
-  gr.addColorStop(0, '#ff8a8a'); gr.addColorStop(.35, '#e11d2e'); gr.addColorStop(1, '#7f0d1a');
-  g.save(); g.shadowColor = 'rgba(0,0,0,.4)'; g.shadowBlur = r * .6; g.fillStyle = gr; g.beginPath(); g.arc(x, y, r, 0, Math.PI * 2); g.fill();
-  g.shadowBlur = 0; g.fillStyle = 'rgba(255,255,255,.85)'; g.beginPath(); g.ellipse(x - r * .38, y - r * .4, r * .22, r * .13, -.6, 0, Math.PI * 2); g.fill(); g.restore();
-}
-// a sprig: three leaves fanned out, with a cluster of red berries in the middle
-function holly(g, x, y, sc, ang){
-  const L = 70 * sc;
-  hollyLeaf(g, x, y, L * rnd(.9, 1.1), ang - .8 + rnd(-.1, .1), 0);
-  hollyLeaf(g, x, y, L * rnd(.9, 1.1), ang + .8 + rnd(-.1, .1), 0);
-  hollyLeaf(g, x, y, L * rnd(.95, 1.15), ang + rnd(-.15, .15), 6);
-  const r = 7.5 * sc;
-  berry(g, x + r * .9, y - r * .5, r); berry(g, x - r * .9, y - r * .4, r); berry(g, x, y + r * .85, r);
-}
-
-// ---- seasonal backgrounds: each one is painted once on the canvas, a little different every visit ----
-const skyFill = (g, W, H, stops) => { const gr = g.createLinearGradient(0, 0, 0, H); stops.forEach(([p, c]) => gr.addColorStop(p, c)); g.fillStyle = gr; g.fillRect(0, 0, W, H); };
-const starField = (g, W, H, n, maxY, col) => { g.save(); g.fillStyle = col || '#fff'; for (let i = 0; i < n; i++) { g.globalAlpha = rnd(.3, 1); g.beginPath(); g.arc(rnd(0, W), rnd(0, maxY), rnd(.5, 1.7), 0, 7); g.fill(); } g.restore(); };
-const softGlow = (g, x, y, r, c0, c1) => { const gr = g.createRadialGradient(x, y, 0, x, y, r); gr.addColorStop(0, c0); gr.addColorStop(1, c1 || 'rgba(0,0,0,0)'); g.fillStyle = gr; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); };
-const flame = (g, x, y, s) => {
-  softGlow(g, x, y - s * .6, s * 3.2, 'rgba(255,200,90,.55)', 'rgba(255,170,60,0)');
-  g.save(); g.fillStyle = '#ffd25a'; g.beginPath(); g.moveTo(x, y - s * 1.7); g.quadraticCurveTo(x + s * .85, y - s * .5, x, y + s * .35); g.quadraticCurveTo(x - s * .85, y - s * .5, x, y - s * 1.7); g.fill();
-  g.fillStyle = '#fff6c9'; g.beginPath(); g.ellipse(x, y - s * .35, s * .26, s * .55, 0, 0, 7); g.fill(); g.restore();
-};
-const ridge = (W, base, amp) => { const p1 = rnd(0, 6), p2 = rnd(0, 6), f1 = rnd(.8, 1.6), f2 = rnd(2, 3.4); return x => base - amp * (.6 * Math.sin(x / W * Math.PI * f1 + p1) + .4 * Math.sin(x / W * Math.PI * f2 + p2)); };
-const fillRidge = (g, W, H, fn, fill) => { g.beginPath(); g.moveTo(0, H); for (let x = 0; x <= W + 8; x += 8) g.lineTo(x, fn(x)); g.lineTo(W, H); g.closePath(); g.fillStyle = fill; g.fill(); };
-
-// a snowy Christmas tree with colored lights and a star (no trunk, it is buried in the snow)
-function xmasTree(g, x, base, h, lit){
-  const tiers = Math.max(3, Math.round(h / 40)), hw0 = h * .3, tip = base - h, cols = ['#ff4d5e', '#ffd84d', '#58d6ff', '#ff8be0'];
-  const gr = g.createLinearGradient(x - hw0, 0, x + hw0, 0); gr.addColorStop(0, '#0a3b22'); gr.addColorStop(.5, '#17713f'); gr.addColorStop(1, '#0a3b22');
-  g.save();
-  for (let i = tiers - 1; i >= 0; i--) {
-    const ay = tip + h * .86 * i / tiers, by = ay + h * (.9 / tiers + .16), hw = hw0 * (.35 + .65 * (i + 1) / tiers), my = ay + (by - ay) * .5;
-    g.fillStyle = gr; g.beginPath(); g.moveTo(x, ay); g.lineTo(x + hw, by); g.quadraticCurveTo(x, by - hw * .22, x - hw, by); g.closePath(); g.fill();
-    g.fillStyle = 'rgba(255,255,255,.93)'; g.beginPath(); g.moveTo(x, ay); g.lineTo(x + hw * .5, my);
-    g.quadraticCurveTo(x + hw * .25, my + (by - ay) * .1, x, my); g.quadraticCurveTo(x - hw * .25, my + (by - ay) * .1, x - hw * .5, my); g.closePath(); g.fill();
-    if (lit) for (let k = 0; k < 3; k++) {
-      const t = (k + 1) / 4, lx = x + hw * (2 * t - 1) * .8, ly = by - hw * .14 * (1 - Math.abs(2 * t - 1)) - 1, c = cols[(i + k) % 4];
-      softGlow(g, lx, ly, 8, c + 'aa', c + '00'); g.fillStyle = c; g.beginPath(); g.arc(lx, ly, 2.1, 0, 7); g.fill();
-    }
-  }
-  g.restore();
-  softGlow(g, x, tip, Math.max(8, h * .12), 'rgba(255,226,122,.7)', 'rgba(255,226,122,0)'); star(g, x, tip, Math.max(4, h * .06), '#ffe27a');
-}
-function drawWinter(g, W, H){
-  skyFill(g, W, H, [[0, '#030820'], [.5, '#0a1d5a'], [1, '#1b4797']]);
-  starField(g, W, H, Math.round(W * H / 5000), H * .62, '#e8f0ff');
-  const mr = Math.min(W, H) * .055, mx = W * rnd(.7, .88), my = H * rnd(.1, .2);
-  softGlow(g, mx, my, mr * 5, 'rgba(190,215,255,.35)', 'rgba(190,215,255,0)');
-  g.fillStyle = '#f6f3df'; g.beginPath(); g.arc(mx, my, mr, 0, 7); g.fill();
-  g.fillStyle = 'rgba(160,170,200,.35)'; [[-.3, -.2, .22], [.25, .15, .16], [-.1, .35, .12]].forEach(([a, b, c]) => { g.beginPath(); g.arc(mx + a * mr, my + b * mr, c * mr, 0, 7); g.fill(); });
-  const layers = [
-    {base: .60, amp: .06, c0: '#6f89c4', c1: '#aec3ea', h: [.07, .11], per: 120, lit: false},
-    {base: .74, amp: .06, c0: '#a9bde6', c1: '#dce8fb', h: [.12, .18], per: 170, lit: true},
-    {base: .90, amp: .05, c0: '#e1ebfc', c1: '#ffffff', h: [.20, .30], per: 330, lit: true}
-  ];
-  for (const L of layers) {
-    const fn = ridge(W, H * L.base, H * L.amp), gr = g.createLinearGradient(0, H * (L.base - L.amp), 0, H);
-    gr.addColorStop(0, L.c1); gr.addColorStop(1, L.c0); fillRidge(g, W, H, fn, gr);
-    const n = Math.max(3, Math.round(W / L.per * 1.2)), xs = Array.from({length: n}, () => rnd(-10, W + 10)).sort((a, b) => a - b);
-    for (const x of xs) {
-      const h = H * rnd(L.h[0], L.h[1]), by = fn(x) + h * .05;
-      xmasTree(g, x, by, h, L.lit);
-      g.fillStyle = 'rgba(255,255,255,.92)'; g.beginPath(); g.ellipse(x, by, h * .2, h * .035, 0, 0, 7); g.fill();
-    }
-  }
-  g.fillStyle = 'rgba(255,255,255,.85)'; for (let i = 0; i < W * H / 9000; i++) { g.beginPath(); g.arc(rnd(0, W), rnd(H * .78, H), rnd(.6, 1.6), 0, 7); g.fill(); }
-}
-
-// one candelabra for both Hanukkah (9 candles) and Kwanzaa (7 candles)
-function candelabra(g, cx, baseY, s, n, colors, shamash){
-  const half = (n - 1) / 2, sp = 30 * s, yb = baseY - 74 * s, yo = baseY - 40 * s, gold = '#f2c14e';
-  g.save(); g.strokeStyle = gold; g.lineWidth = 6 * s; g.lineCap = 'round'; g.shadowColor = 'rgba(255,210,90,.55)'; g.shadowBlur = 14 * s;
-  for (let j = 1; j <= half; j++) for (const d of [-1, 1]) { g.beginPath(); g.moveTo(cx, yo); g.quadraticCurveTo(cx + d * j * sp, yo, cx + d * j * sp, yb); g.stroke(); }
-  g.beginPath(); g.moveTo(cx, baseY - 8 * s); g.lineTo(cx, shamash ? yb - 34 * s : yb); g.stroke();
-  g.fillStyle = gold; g.beginPath(); g.moveTo(cx - 34 * s, baseY); g.lineTo(cx + 34 * s, baseY); g.lineTo(cx + 22 * s, baseY - 14 * s); g.lineTo(cx - 22 * s, baseY - 14 * s); g.closePath(); g.fill();
-  g.restore();
-  for (let i = -half; i <= half; i++) {
-    const x = cx + i * sp, top = (shamash && i === 0) ? yb - 34 * s : yb, ch = 40 * s;
-    g.fillStyle = colors[i + half]; g.fillRect(x - 5 * s, top - ch, 10 * s, ch);
-    g.fillStyle = 'rgba(255,255,255,.28)'; g.fillRect(x - 5 * s, top - ch, 3 * s, ch);
-    g.fillStyle = gold; g.fillRect(x - 8 * s, top - 2 * s, 16 * s, 5 * s);
-    flame(g, x, top - ch - 2 * s, 5.5 * s);
-  }
-}
-function starOfDavid(g, x, y, R, col, lw, a){
-  g.save(); g.translate(x, y); g.strokeStyle = col; g.lineWidth = lw; g.globalAlpha = a; g.lineJoin = 'round';
-  for (const s of [-1, 1]) { g.beginPath(); for (let i = 0; i < 3; i++) { const ang = -Math.PI / 2 * s + i * 2 * Math.PI / 3; g.lineTo(Math.cos(ang) * R, Math.sin(ang) * R); } g.closePath(); g.stroke(); }
-  g.restore();
-}
-function drawHanukkah(g, W, H){
-  skyFill(g, W, H, [[0, '#06155a'], [.6, '#123aa8'], [1, '#2a62d9']]);
-  starField(g, W, H, Math.round(W * H / 6000), H * .9, '#dfe9ff');
-  for (let i = 0, n = Math.round(W * H / 24000); i < n; i++) starOfDavid(g, rnd(0, W), rnd(0, H), rnd(12, 42), Math.random() < .25 ? '#ffd34d' : '#e6efff', rnd(1.2, 2.6), rnd(.18, .5));
-  const s = Math.max(.7, Math.min(1.5, W / 1100));
-  softGlow(g, W / 2, H - 120 * s, 260 * s, 'rgba(255,225,140,.28)', 'rgba(255,225,140,0)');
-  candelabra(g, W / 2, H - 12, s * 1.1, 9, Array(9).fill('#eaf2ff'), true);
-}
-function drawKwanzaa(g, W, H){
-  g.fillStyle = '#0c0c10'; g.fillRect(0, 0, W, H);
-  const cols = ['#c1121f', '#0b0b0e', '#14803c', '#0b0b0e'], R = Math.hypot(W, H);
-  const mat = (ang, alpha, w) => { g.save(); g.globalAlpha = alpha; g.translate(W / 2, H / 2); g.rotate(ang); for (let i = 0, x = -R; x < R; i++, x += w) { g.fillStyle = cols[i % 4]; g.fillRect(x, -R, w, 2 * R); } g.restore(); };
-  mat(Math.PI / 4, 1, 34); mat(-Math.PI / 4, .5, 34);
-  g.fillStyle = 'rgba(245,197,66,.55)'; for (let i = 0; i < W * H / 14000; i++) { const x = rnd(0, W), y = rnd(0, H), r = rnd(2, 4); g.beginPath(); g.moveTo(x, y - r); g.lineTo(x + r, y); g.lineTo(x, y + r); g.lineTo(x - r, y); g.closePath(); g.fill(); }
-  const s = Math.max(.7, Math.min(1.5, W / 1100));
-  softGlow(g, W / 2, H - 120 * s, 240 * s, 'rgba(255,225,140,.25)', 'rgba(255,225,140,0)');
-  candelabra(g, W / 2, H - 12, s * 1.1, 7, ['#e11d2e', '#e11d2e', '#e11d2e', '#2a2a32', '#1fa152', '#1fa152', '#1fa152'], false);
-}
-
-function pineSil(g, x, base, h, col){
-  const tiers = Math.max(3, Math.round(h / 30)); g.fillStyle = col;
-  for (let i = tiers - 1; i >= 0; i--) { const ay = base - h + h * .85 * i / tiers, by = ay + h * (.9 / tiers + .12), hw = h * .22 * (.3 + .7 * (i + 1) / tiers); g.beginPath(); g.moveTo(x, ay); g.lineTo(x + hw, by); g.lineTo(x - hw, by); g.closePath(); g.fill(); }
-}
-function drawSolstice(g, W, H){
-  skyFill(g, W, H, [[0, '#14093f'], [.4, '#4b1b78'], [.66, '#c2416c'], [.82, '#ff8f4d'], [1, '#ffd27a']]);
-  starField(g, W, H, Math.round(W * H / 6000), H * .45, '#fff3ff');
-  const sx = W * rnd(.35, .65), sy = H * .8, sr = Math.min(W, H) * .07, RR = Math.max(W, H);
-  g.save(); g.translate(sx, sy); for (let i = 0; i < 28; i++) { const a = -Math.PI + (i + .5) * Math.PI / 28; g.fillStyle = 'rgba(255,224,150,.10)'; g.beginPath(); g.moveTo(0, 0); g.arc(0, 0, RR, a - .03, a + .03); g.closePath(); g.fill(); } g.restore();
-  softGlow(g, sx, sy, sr * 5, 'rgba(255,214,140,.55)', 'rgba(255,214,140,0)');
-  g.fillStyle = '#fff1b8'; g.beginPath(); g.arc(sx, sy, sr, 0, 7); g.fill();
-  for (const [base, amp, hill, pine, n, hr] of [[.84, .03, '#2a0f5a', '#1f0c4d', 9, [.06, .11]], [.93, .03, '#150836', '#0c0524', 7, [.1, .17]]]) {
-    const fn = ridge(W, H * base, H * amp); fillRidge(g, W, H, fn, hill);
-    for (let i = 0; i < Math.max(3, Math.round(W / 1100 * n)); i++) { const x = rnd(0, W), h = H * rnd(hr[0], hr[1]); pineSil(g, x, fn(x) + h * .06, h, pine); }
-  }
-}
-
-const PAPEL = ['#ff3d8b', '#ffb703', '#06d6a0', '#4cc9f0', '#ff6b35', '#b388ff', '#f94144'];
-function papelFlag(g, x, y, w, h, col){
-  g.fillStyle = col; g.beginPath(); g.moveTo(x, y); g.lineTo(x + w, y); g.lineTo(x + w, y + h);
-  const t = 5; for (let i = t; i > 0; i--) { g.lineTo(x + w * (i - .5) / t, y + h - h * .1); g.lineTo(x + w * (i - 1) / t, y + h); }
-  g.closePath(); g.fill();
-  g.fillStyle = 'rgba(30,10,60,.85)'; g.beginPath(); g.arc(x + w / 2, y + h * .42, w * .16, 0, 7); g.fill();
-  for (const dx of [.22, .78]) { g.beginPath(); g.moveTo(x + w * dx, y + h * .2); g.lineTo(x + w * dx + w * .07, y + h * .3); g.lineTo(x + w * dx, y + h * .4); g.lineTo(x + w * dx - w * .07, y + h * .3); g.closePath(); g.fill(); }
-}
-function poinsettia(g, x, y, r){
-  g.save(); g.translate(x, y);
-  g.fillStyle = '#14803c'; for (let i = 0; i < 6; i++) { g.save(); g.rotate(i * Math.PI / 3 + .3); g.beginPath(); g.ellipse(r * .95, 0, r * .62, r * .2, 0, 0, 7); g.fill(); g.restore(); }
-  for (const [k, c0, c1, n] of [[1, '#b91c2c', '#e11d38', 8], [.68, '#d62839', '#ff5a6e', 8]]) for (let i = 0; i < n; i++) {
-    g.save(); g.rotate(i * 2 * Math.PI / n + (k < 1 ? Math.PI / n : 0));
-    const gr = g.createLinearGradient(0, 0, r * k * 1.3, 0); gr.addColorStop(0, c0); gr.addColorStop(1, c1); g.fillStyle = gr;
-    g.beginPath(); g.ellipse(r * k * .62, 0, r * k * .62, r * k * .24, 0, 0, 7); g.fill(); g.restore();
-  }
-  g.fillStyle = '#f7c948'; for (let i = 0; i < 6; i++) { g.beginPath(); g.arc(Math.cos(i * 1.05) * r * .12, Math.sin(i * 1.05) * r * .12, r * .06, 0, 7); g.fill(); }
-  g.restore();
-}
-function drawPosadas(g, W, H){
-  skyFill(g, W, H, [[0, '#1a0b3d'], [.6, '#34104f'], [1, '#5b1456']]);
-  for (let i = 0; i < W * H / 14000; i++) softGlow(g, rnd(0, W), rnd(H * .3, H), rnd(10, 26), 'rgba(255,190,90,.55)', 'rgba(255,150,60,0)');
-  const arr = Array.from({length: Math.round(W * H / 42000)}, () => [rnd(0, W), rnd(H * .3, H + 10)]).sort((a, b) => a[1] - b[1]);
-  for (const [x, y] of arr) poinsettia(g, x, y, 16 + 24 * (y / H));
-  for (let r = 0; r < 3; r++) {
-    const y0 = 8 + r * H * .07, sag = 16 + r * 6, seg = W / 4, wf = 34, gap = 8, pts = [];
-    g.strokeStyle = 'rgba(255,255,255,.45)'; g.lineWidth = 1.4; g.beginPath();
-    for (let x = 0; x <= W + 4; x += 6) { const y = y0 + sag * Math.sin(Math.PI * ((x % seg) / seg)); x === 0 ? g.moveTo(x, y) : g.lineTo(x, y); }
-    g.stroke();
-    for (let x = rnd(0, 10), i = r; x < W; x += wf + gap, i++) { const y = y0 + sag * Math.sin(Math.PI * ((x % seg) / seg)); papelFlag(g, x, y, wf, 46, PAPEL[i % PAPEL.length]); }
-  }
-}
-function drawLucia(g, W, H){
-  skyFill(g, W, H, [[0, '#040a22'], [.6, '#0a1844'], [1, '#14275f']]);
-  starField(g, W, H, Math.round(W * H / 9000), H, '#dfe8ff');
-  const arr = Array.from({length: Math.round(W * H / 20000)}, () => [rnd(0, W), rnd(H * .15, H), rnd(.6, 1.5)]).sort((a, b) => a[1] - b[1]);
-  for (const [x, y, k] of arr) {
-    const cw = 10 * k, ch = rnd(38, 76) * k;
-    for (let i = 0; i < 3; i++) hollyLeaf(g, x, y, 26 * k, Math.PI / 2 + (i - 1) * .9 + rnd(-.2, .2), -4);
-    berry(g, x - 6 * k, y + 4 * k, 3 * k); berry(g, x + 6 * k, y + 4 * k, 3 * k);
-    const gr = g.createLinearGradient(x - cw / 2, 0, x + cw / 2, 0); gr.addColorStop(0, '#dfe7fb'); gr.addColorStop(.5, '#ffffff'); gr.addColorStop(1, '#c9d4f1');
-    g.fillStyle = gr; g.fillRect(x - cw / 2, y - ch, cw, ch);
-    g.fillStyle = '#d62839'; g.fillRect(x - cw / 2, y - ch * .35, cw, ch * .08);
-    flame(g, x, y - ch - 2 * k, 5.5 * k);
-  }
-}
-function lotus(g, x, y, r){
-  g.save(); g.translate(x, y); g.scale(1, .62);
-  for (const [k, n, c0, c1, off] of [[1, 9, '#f7a8c9', '#fff1f7', 0], [.74, 7, '#f48fb7', '#ffe3ef', .2], [.48, 5, '#ee77a6', '#ffd3e4', .5]]) for (let i = 0; i < n; i++) {
-    g.save(); g.rotate(i * 2 * Math.PI / n + off);
-    const gr = g.createLinearGradient(0, 0, r * k, 0); gr.addColorStop(0, c0); gr.addColorStop(1, c1); g.fillStyle = gr; g.strokeStyle = 'rgba(255,255,255,.55)'; g.lineWidth = 1;
-    g.beginPath(); g.moveTo(0, 0); g.quadraticCurveTo(r * k * .5, -r * k * .34, r * k, 0); g.quadraticCurveTo(r * k * .5, r * k * .34, 0, 0); g.fill(); g.stroke(); g.restore();
-  }
-  g.fillStyle = '#fcd34d'; g.beginPath(); g.arc(0, 0, r * .12, 0, 7); g.fill(); g.restore();
-}
-function lilyPad(g, x, y, r){
-  g.save(); g.translate(x, y); g.scale(1, .55); g.rotate(rnd(0, 6.28));
-  const gr = g.createRadialGradient(0, 0, 0, 0, 0, r); gr.addColorStop(0, '#2fb36d'); gr.addColorStop(1, '#14724a');
-  g.fillStyle = gr; g.beginPath(); g.moveTo(0, 0); g.arc(0, 0, r, .25, Math.PI * 2 - .25); g.closePath(); g.fill();
-  g.strokeStyle = 'rgba(190,255,215,.35)'; g.lineWidth = 1; for (let i = 0; i < 6; i++) { g.beginPath(); g.moveTo(0, 0); g.lineTo(Math.cos(1 + i) * r * .9, Math.sin(1 + i) * r * .9); g.stroke(); }
-  g.restore();
-}
-function burst(g, x, y, R, hue){
-  const n = Math.round(rnd(34, 60)), white = Math.random() < .3;
-  softGlow(g, x, y, R * .5, `hsla(${hue},100%,70%,.35)`, `hsla(${hue},100%,70%,0)`);
-  g.save(); g.lineCap = 'round'; g.lineWidth = 1.8;
-  for (let i = 0; i < n; i++) {
-    const a = i * 2 * Math.PI / n + rnd(-.04, .04), r0 = R * .22, r1 = R * rnd(.8, 1), c = white ? '0,0%,100%' : `${hue + rnd(-12, 12)},100%,68%`;
-    const gr = g.createLinearGradient(x + Math.cos(a) * r0, y + Math.sin(a) * r0, x + Math.cos(a) * r1, y + Math.sin(a) * r1);
-    gr.addColorStop(0, `hsla(${c},0)`); gr.addColorStop(1, `hsla(${c},.95)`);
-    g.strokeStyle = gr; g.beginPath(); g.moveTo(x + Math.cos(a) * r0, y + Math.sin(a) * r0); g.lineTo(x + Math.cos(a) * r1, y + Math.sin(a) * r1); g.stroke();
-    g.fillStyle = `hsla(${c},1)`; g.beginPath(); g.arc(x + Math.cos(a) * r1, y + Math.sin(a) * r1, 2, 0, 7); g.fill();
-  }
-  g.restore();
-}
-function drawNye(g, W, H){
-  skyFill(g, W, H, [[0, '#02030f'], [.55, '#0b0f3a'], [1, '#1b1450']]);
-  starField(g, W, H, Math.round(W * H / 7000), H * .7, '#ffffff');
-  const hues = [45, 330, 190, 280, 10, 150];
-  for (let i = 0, n = Math.max(4, Math.round(W * H / 90000)); i < n; i++) burst(g, rnd(W * .05, W * .95), rnd(H * .08, H * .6), rnd(50, 120) * Math.max(.8, Math.min(1.4, W / 1200)), hues[Math.floor(Math.random() * hues.length)]);
-  const conf = ['#f5c542', '#e6ebff', '#ff5fa2', '#4cd7ff', '#ffe27a'];
-  for (let i = 0; i < W * H / 2600; i++) { g.save(); g.translate(rnd(0, W), rnd(0, H)); g.rotate(rnd(0, 6.28)); g.globalAlpha = rnd(.5, 1); g.fillStyle = conf[Math.floor(Math.random() * conf.length)]; g.fillRect(-3, -1.5, rnd(4, 8), rnd(2, 4)); g.restore(); }
-  for (let x = -10; x < W; ) { const w = rnd(30, 80), h = rnd(H * .05, H * .2); g.fillStyle = '#04051a'; g.fillRect(x, H - h, w, h); g.fillStyle = 'rgba(255,216,102,.75)'; for (let wx = x + 5; wx < x + w - 6; wx += 10) for (let wy = H - h + 8; wy < H - 6; wy += 12) if (Math.random() < .3) g.fillRect(wx, wy, 4, 5); x += w + rnd(0, 6); }
-}
-const BG_DRAW = {winter: drawWinter, hanukkah: drawHanukkah, kwanzaa: drawKwanzaa, solstice: drawSolstice, posadas: drawPosadas, lucia: drawLucia, nye: drawNye};
-
-// Ornaments: a tidy, repeating design. Gold garland wires hang in even rows, each with evenly spaced baubles in just three colors (red, gold, silver), over deep evergreen.
-function drawOrnaments(g, W, H){
-  const k = W > 860 ? 1 : .78, sx = 126 * k, sy = 114 * k, r = 21 * k, cx0 = W / 2, cy0 = H * .35;
-  const bg = g.createRadialGradient(cx0, cy0, 0, cx0, cy0, Math.max(W, H) * .85);
-  bg.addColorStop(0, '#17593d'); bg.addColorStop(1, '#0a2a1c'); g.fillStyle = bg; g.fillRect(0, 0, W, H);
-  const COL = [[353, 72, 50], [43, 82, 56], [210, 14, 80]], GOLD = '#e3b64a';
-  for (let i = 0; i * sy < H + sy; i++) {
-    const wy = i * sy + 12 * k, off = (i % 2) * sx / 2 - sx, hooks = [];
-    for (let x = off; x < W + sx; x += sx) hooks.push(x);
-    g.save(); g.strokeStyle = GOLD; g.lineWidth = 1.7 * k; g.lineCap = 'round'; g.shadowColor = 'rgba(0,0,0,.35)'; g.shadowBlur = 3;
-    g.beginPath(); g.moveTo(hooks[0], wy);
-    for (let h = 1; h < hooks.length; h++) g.quadraticCurveTo((hooks[h - 1] + hooks[h]) / 2, wy + 9 * k, hooks[h], wy);
-    g.stroke(); g.restore();
-    hooks.forEach((x, j) => {
-      const cy = wy + 34 * k + r, [hue, sat, lit] = COL[(j + i) % 3], v = (j + 2 * i) % 3;
-      g.save();
-      g.strokeStyle = 'rgba(227,182,74,.85)'; g.lineWidth = 1.2 * k; g.beginPath(); g.moveTo(x, wy); g.lineTo(x, cy - r - 6 * k); g.stroke();
-      g.fillStyle = GOLD; g.beginPath(); g.arc(x, wy, 2.2 * k, 0, 7); g.fill();
-      g.shadowColor = 'rgba(0,0,0,.4)'; g.shadowBlur = 7 * k; g.shadowOffsetY = 3 * k;
-      const gr = g.createRadialGradient(x - r * .35, cy - r * .4, r * .08, x, cy, r);
-      gr.addColorStop(0, `hsl(${hue},${sat}%,${Math.min(94, lit + 36)}%)`); gr.addColorStop(.5, `hsl(${hue},${sat}%,${lit}%)`); gr.addColorStop(1, `hsl(${hue},${sat}%,${Math.max(12, lit - 26)}%)`);
-      g.fillStyle = gr; g.beginPath(); g.arc(x, cy, r, 0, 7); g.fill();
-      g.shadowColor = 'transparent'; g.shadowBlur = 0; g.shadowOffsetY = 0;
-      g.strokeStyle = 'rgba(255,255,255,.6)'; g.fillStyle = 'rgba(255,255,255,.7)'; g.lineWidth = Math.max(1, r * .1);
-      if (v === 0) { g.beginPath(); g.ellipse(x, cy, r * .98, r * .3, 0, 0, 7); g.stroke(); }
-      else if (v === 1) { for (let d = -1; d <= 1; d++) { g.beginPath(); g.arc(x + d * r * .42, cy + r * .12, r * .08, 0, 7); g.fill(); } }
-      g.fillStyle = GOLD; g.fillRect(x - r * .24, cy - r - 5 * k, r * .48, 6 * k);
-      g.strokeStyle = GOLD; g.lineWidth = 1.4 * k; g.beginPath(); g.arc(x, cy - r - 7 * k, 2.4 * k, 0, 7); g.stroke();
-      g.fillStyle = 'rgba(255,255,255,.85)'; g.beginPath(); g.ellipse(x - r * .38, cy - r * .42, r * .17, r * .1, -.6, 0, 7); g.fill();
-      g.restore();
-      // a small gold sparkle halfway to the next bauble
-      const sx2 = x + sx / 2, sy2 = cy, s = 5 * k;
-      g.save(); g.globalAlpha = .5; g.fillStyle = GOLD; g.beginPath();
-      g.moveTo(sx2, sy2 - s); g.quadraticCurveTo(sx2, sy2, sx2 + s, sy2); g.quadraticCurveTo(sx2, sy2, sx2, sy2 + s); g.quadraticCurveTo(sx2, sy2, sx2 - s, sy2); g.quadraticCurveTo(sx2, sy2, sx2, sy2 - s); g.fill(); g.restore();
-    });
-  }
-}
-
-function drawLeafBg(){
-  const mode = document.documentElement.dataset.pat;
-  if (!BG_MODES.includes(mode)) return;
-  const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
-  const W = Math.max(innerWidth, LEAFBG ? LEAFBG.cssW : 0), H = Math.max(innerHeight, LEAFBG ? LEAFBG.cssH : 0);
-  const kind = mode;
-  if (LEAFBG && LEAFBG.kind === kind && W <= LEAFBG.cssW && H <= LEAFBG.cssH) return;      // already covers the screen, keep it so it does not change while you use the site
-  let cv = document.getElementById('leafbg');
-  if (!cv) { cv = document.createElement('canvas'); cv.id = 'leafbg'; cv.setAttribute('aria-hidden', 'true'); document.body.prepend(cv); }
-  cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); cv.style.width = W + 'px'; cv.style.height = H + 'px';
-  const g = cv.getContext('2d'); g.scale(dpr, dpr);
-  if (kind === 'ornaments') {
-    drawOrnaments(g, W, H);
-  } else if (BG_DRAW[kind]) {
-    BG_DRAW[kind](g, W, H);
-  }
-  LEAFBG = {cssW: W, cssH: H, kind};
-}
-let leafT;
-addEventListener('resize', () => { clearTimeout(leafT); leafT = setTimeout(() => { if (BG_MODES.includes(document.documentElement.dataset.pat)) drawLeafBg(); }, 250); });
-(() => {
-  const L = ['❄️','❅','❄️','❆','✨','❄️'], wide = innerWidth > 860, d = document.createElement('div');
-  d.id = 'leaves'; d.setAttribute('aria-hidden', 'true');
-  for (let i = 0; i < (wide ? 36 : 18); i++) {
-    const s = document.createElement('span');
-    s.textContent = L[i % L.length];
-    s.style.cssText = `left:${Math.round(rnd(0, 100))}%;--s:${Math.round(rnd(14, 40))}px;--d:${Math.round(rnd(12, 30))}s;--dl:-${Math.round(rnd(0, 30))}s;--x:${Math.round(rnd(20, 90))}px`;
-    d.appendChild(s);
-  }
-  document.body.prepend(d);
-})();
-// the rim: a slim, mixed border hugging the edge of the screen (holly, berries, baubles and a few festive emojis)
-let rimT;
-const RIM_EMO = ['🎄', '🎄', '🔔'];
-function rimEmoji(g, x, y, s, a){
-  g.save(); g.translate(x, y); g.rotate(a); g.font = `${s}px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif`;
-  g.textAlign = 'center'; g.textBaseline = 'middle'; g.shadowColor = 'rgba(0,0,0,.35)'; g.shadowBlur = 3;
-  g.fillText(RIM_EMO[Math.floor(Math.random() * RIM_EMO.length)], 0, 0); g.restore();
-}
-function buildRim(){
-  let r = $('#rim');
-  if (!r) { r = document.createElement('div'); r.id = 'rim'; r.setAttribute('aria-hidden', 'true'); document.body.appendChild(r); }
-  const W = innerWidth, H = innerHeight, wide = W > 860, dpr = Math.min(window.devicePixelRatio || 1, 1.5);
-  r.innerHTML = '<canvas></canvas>';
-  const cv = r.firstChild; cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); cv.style.cssText = `position:absolute;left:0;top:0;width:${W}px;height:${H}px`;
-  const g = cv.getContext('2d'); g.scale(dpr, dpr);
-  const k = wide ? 1 : .8, off = () => rnd(-5, 1) * k, jit = () => rnd(-.9, .9);
-  // walk the four edges in small, overlapping steps so the garland never has a gap; corners get extra pieces
-  const edge = (len, f, step) => { for (let p = -6; p < len + 6; p += step * rnd(.7, 1.1)) f(p); };
-  const dense = [], sprig = [], deco = [];
-  const slot = (list, x, y, a) => list.push([x, y, a]);
-  const sides = (list, step) => {
-    edge(W, x => { slot(list, x, off(), Math.PI / 2 + jit()); slot(list, x + rnd(-6, 6), H - off(), -Math.PI / 2 + jit()); }, step);
-    edge(H, y => { slot(list, off(), y, jit()); slot(list, W - off(), y + rnd(-6, 6), Math.PI + jit()); }, step);
-  };
-  sides(dense, 14 * k);                                  // base layer of leaves, tightly overlapped
-  sides(sprig, 30 * k);                                  // holly sprigs with berries on top
-  sides(deco, 82 * k);                                   // trees and bells now and then
-  for (const [x, y, a] of dense) hollyLeaf(g, x, y, rnd(22, 32) * k, a + rnd(-1.2, 1.2), -4);
-  for (const [x, y, a] of sprig) holly(g, x, y, rnd(.26, .4) * k, a);
-  for (const [x, y, a] of deco) rimEmoji(g, x + Math.cos(a) * rnd(9, 13), y + Math.sin(a) * rnd(9, 13), rnd(16, 21) * k, rnd(-.4, .4));
-}
-buildRim();
-addEventListener('resize', () => { clearTimeout(rimT); rimT = setTimeout(buildRim, 250); });
-// a few stickers stuck to the page itself (inside <main>), so you scroll past them. They are made once, so each stays in its spot.
-const PAGE_STICKERS = (() => {
-  const S = ['🎅','🎁','⛄','⭐','🎁','🔔','🎅','⛄'], n = S.length, out = [];
-  for (let i = 0; i < n; i++) {
-    const side = i % 2 === 0 ? 'left:-6px' : 'right:-6px', top = Math.round(7 + (i + rnd(0, .6)) * (86 / n));
-    out.push(`<span class="pgstk" aria-hidden="true" style="${side};top:${top}%;--s:${Math.round(rnd(30, 42))}px;--r:${Math.round(rnd(-24, 24))}deg">${S[i]}</span>`);
-  }
-  return out.join('');
-})();
 
 // shop art: built-in items store CSS/emoji, uploaded items store "img:<path>"
 const isImg = x => String(x.art).startsWith('img:');
@@ -798,20 +288,10 @@ function cdText(){
   const s = Math.floor(ms / 1000), d = Math.floor(s / 86400), h = Math.floor(s % 86400 / 3600), m = Math.floor(s % 3600 / 60);
   return `Season ends ${SEASON_END.toLocaleString([], {dateStyle:'medium', timeStyle:'short'})} · ${d}d ${h}h ${m}m ${s % 60}s left`;
 }
-// countdown to the sleigh leaving (the event's end time comes from the server)
-function xmasCd(){
-  if (!XM) return '';
-  const ms = new Date(XM.contest_ends_at) - Date.now();
-  if (ms <= 0) return 'The final bell has rung!';
-  const s = Math.floor(ms / 1000), d = Math.floor(s / 86400), h = Math.floor(s % 86400 / 3600), m = Math.floor(s % 3600 / 60);
-  return `${d}d ${h}h ${m}m ${s % 60}s until the final bell`;
-}
 let seasonOver = Date.now() >= SEASON_END;
 setInterval(() => {
   const e = $('#cd');
   if (e) e.textContent = cdText();
-  const f = $('#fcd');
-  if (f) f.textContent = xmasCd();
   if (!seasonOver && Date.now() >= SEASON_END) { seasonOver = true; render(); }
   // a cooldown just ran out: redraw so the Cash out / Buy buttons unlock
   if (me && CD.some(c => c.until > lastRender && c.until <= Date.now())) {
@@ -824,8 +304,7 @@ root.dataset.theme = 'dark';
 const applyLook = () => {
   for (const k in CK) root.style.removeProperty(CK[k]);   // drop any custom colors saved before the lock
   root.dataset.theme = 'dark';
-  root.dataset.pat = PATS[me.pattern] ? me.pattern : 'wrapping';                // the background pattern is the only look setting left
-  if (BG_MODES.includes(root.dataset.pat)) drawLeafBg();
+  root.dataset.pat = PATS[me.pattern] ? me.pattern : 'none';                // the background pattern is the only look setting left
 };
 
 const go = h => { location.hash = '#/' + h; };
@@ -883,9 +362,9 @@ function chart(id){
 // ---------- auth ----------
 function authView(){
   $('#app').innerHTML = `<div style="max-width:400px;margin:12vh auto;padding:16px;position:relative;z-index:1"><div class="card"><h1>EagleEye Market</h1>
-  <p class="mut">🎄 Happy Holidays! Please sign up with your Head-Royce email</p>
+  <p class="mut">Please sign up with your Head-Royce email</p>
   <input id="u" placeholder="Username (sign up only, 3-20 letters/numbers)" maxlength="20"><input id="e" type="email" placeholder="Email"><input id="p" type="password" placeholder="Password" minlength="8">
-  <div class="row" style="align-items:center"><button class="tk" onclick="auth(true)">🎄 Log in</button><button class="g" onclick="auth(false)">Sign up</button><a href="#" onclick="forgotPassword();return false" style="margin-left:auto;font-size:13px;text-decoration:underline;cursor:pointer;white-space:nowrap">Forgot Password?</a></div></div></div>`;
+  <div class="row" style="align-items:center"><button onclick="auth(true)">Log in</button><button class="g" onclick="auth(false)">Sign up</button><a href="#" onclick="forgotPassword();return false" style="margin-left:auto;font-size:13px;text-decoration:underline;cursor:pointer;white-space:nowrap">Forgot Password?</a></div></div></div>`;
 }
 
 // ---------- password reset ----------
@@ -901,7 +380,7 @@ function resetView(){
   $('#app').innerHTML = `<div style="max-width:400px;margin:12vh auto;padding:16px;position:relative;z-index:1"><div class="card"><h1>Reset password</h1>
   <p class="mut">Choose a new password for your account.</p>
   <input id="np" type="password" placeholder="New password (8+ characters)" minlength="8"><input id="np2" type="password" placeholder="Confirm new password" minlength="8">
-  <div class="row"><button class="tk" onclick="setNewPassword()">Update password</button><button class="g" onclick="cancelReset()">Cancel</button></div></div></div>`;
+  <div class="row"><button onclick="setNewPassword()">Update password</button><button class="g" onclick="cancelReset()">Cancel</button></div></div></div>`;
 }
 async function setNewPassword(){
   const a = $('#np').value, b = $('#np2').value;
@@ -938,12 +417,12 @@ async function auth(login){
 const AT = {}, LOADED = {};
 // egress: heavy, rarely-changing data (cosmetics, shop, special items) is NOT refetched after every action
 const HEAVY = new Set(['co', 'shop', 'special']);
-const COSM = new Set(['buy_item', 'equip_item', 'set_look', 'set_avatar_path', 'change_username', 'reset_avatar', 'xmas_set_prize', 'set_role', 'redeem_invite']);
+const COSM = new Set(['buy_item', 'equip_item', 'set_look', 'set_avatar_path', 'change_username', 'reset_avatar', 'set_role', 'redeem_invite']);
 let PTS = {}, PTSat = {}, IDEAN = 0;
 const bust = all => { for (const k in AT) if (all || !HEAVY.has(k)) AT[k] = 0; PTSat = {}; };
-const TTL = {ev:120e3, act:90e3, pts:60e3, lb:45e3, final:300e3, staff:120e3, inv:120e3, pr:90e3, streak:60e3, sboard:90e3, co:300e3, shop:600e3, special:300e3, te:30e3, stats:30e3, hist:30e3, ideas:60e3, xm:60e3};
-const EXTRAS = {markets:['act'], market:[], leaderboard:['lb','final','sboard'], admin:['staff','inv','final','special'], suggest:['pr'], review:['pr'], shop:['shop'], account:['stats','hist','shop'], inventory:['shop','special'], ideas:['ideas'], teams:['xm'], advent:['xm'], santa:['xm']};
-const BLOCKING = {leaderboard:1, admin:1, suggest:1, review:1, shop:1, account:1, inventory:1, ideas:1, teams:1, advent:1, santa:1};
+const TTL = {ev:120e3, act:90e3, pts:60e3, lb:45e3, final:300e3, staff:120e3, inv:120e3, pr:90e3, streak:60e3, sboard:90e3, co:300e3, shop:600e3, special:300e3, te:30e3, stats:30e3, hist:30e3, ideas:60e3};
+const EXTRAS = {markets:['act'], market:[], leaderboard:['lb','final','sboard'], admin:['staff','inv','final','special'], suggest:['pr'], review:['pr'], shop:['shop'], account:['stats','hist','shop'], inventory:['shop','special'], ideas:['ideas']};
+const BLOCKING = {leaderboard:1, admin:1, suggest:1, review:1, shop:1, account:1, inventory:1, ideas:1};
 
 const FETCH = {
   ev: async () => { const r = await sb.rpc('referral_event_info'); REV = r.data || null; return r; },
@@ -986,13 +465,6 @@ const FETCH = {
   stats: async () => { const r = await sb.rpc('my_stats'); STAT = (r.data && r.data[0]) || null; return r; },
   hist: async () => { const r = await sb.rpc('my_trades'); HIST = r.data || []; return r; },
   ideas: async () => { const r = await sb.from('site_ideas').select('id,body,status,created_at,profiles(username)').order('created_at', {ascending:false}).limit(200); IDEAS = r.data || []; IDEAN = IDEAS.filter(x => x.status === 'new').length; return r; },
-  // Christmas events: team scores, my team, today's Present Market, Advent doors, Secret Santa gifts, Golden Boosts
-  xm: async () => {
-    const r = await sb.rpc('xmas_info');
-    XMERR = (r.error && r.error.message) || '';
-    XM = r.data || null;
-    return r;
-  }
 };
 
 // number of unread ideas (only the owner can see everyone's ideas)
@@ -1002,12 +474,11 @@ async function ensureExtras(){
   if (!me) return;
   const page = (location.hash.slice(2) || 'markets').split('/')[0];
   const keys = new Set(EXTRAS[page] || []);
-  ['ev', 'streak', 'co', 'shop', 'special', 'xm'].forEach(k => keys.add(k));
+  ['ev', 'streak', 'co', 'shop', 'special'].forEach(k => keys.add(k));
   if (me.role !== 'user') keys.add('pr');
   if (me.role === 'owner') keys.add('ideas');
   const stale = [...keys].filter(k => !AT[k] || Date.now() - AT[k] > TTL[k]);
   if (!stale.length) return;
-  const firstLoad = stale.filter(k => !LOADED[k]), prevPresent = XM ? XM.present_market_id : null;
   stale.forEach(k => { AT[k] = Date.now(); });
   await Promise.all(stale.map(async k => {
     const r = await FETCH[k]();
@@ -1015,10 +486,8 @@ async function ensureExtras(){
     LOADED[k] = true;
   }));
   const cur = (location.hash.slice(2) || 'markets').split('/')[0];
-  const quiet = ['ev', 'streak', 'xm'];
-  const presentMoved = (XM ? XM.present_market_id : null) !== prevPresent;
-  if (stale.every(k => quiet.includes(k)) && !firstLoad.includes('xm') && !presentMoved && cur === page && page !== 'teams' && page !== 'advent' && page !== 'santa') {
-    const rb = $('#rb'); if (rb) rb.innerHTML = giftBanner() + xmasBanner();
+  const quiet = ['ev', 'streak'];
+  if (stale.every(k => quiet.includes(k)) && cur === page) {
     const sw = $('#stkw'); if (sw) sw.innerHTML = streakBadge();
     return;
   }
@@ -1030,7 +499,7 @@ function resetCaches(){
   for (const k in LOADED) delete LOADED[k];
   STK = null; SBD = []; STK_OPEN = false; UP = {}; UPtok = {}; CO = {}; SHOP = []; OWN = []; STAT = null; HIST = []; IDEAS = [];
   SPECIAL = []; SHELD = []; SHOLD = [];
-  XM = null; GACK = false; PTS = {}; PTSat = {}; IDEAN = 0;
+  PTS = {}; PTSat = {}; IDEAN = 0;
 }
 
 const MCOLS = 'id,question,status,outcome,money_yes,money_no,promoted_at,boosted_at,closes_at,cooldown_seconds,is_motw,created_at,creator,proposer_id,proposed_by';
@@ -1081,8 +550,6 @@ setInterval(async () => {
     const q = await sb.from('site_ideas').select('id', {count:'exact', head:true}).eq('status', 'new');
     if (!q.error && q.count != null && q.count !== IDEAN) { IDEAN = q.count; render(); }
   }
-  // keep the team scores fresh (they move as everyone cashes out)
-  if (Date.now() - (AT.xm || 0) > 55e3) { AT.xm = 0; ensureExtras(); }
   // keep earned banners/icons current (streak leaders change during the day)
   if (SPECIAL.length && Date.now() - (AT.special || 0) > 300e3) { AT.special = 0; AT.co = 0; ensureExtras(); }
 }, 30000);
@@ -1113,105 +580,8 @@ const sorters = {
 // The race page and banner are gone, but loading 'ev' (referral_event_info) is what pays the race winner
 // once the race's end time passes, so the fetch stays in FETCH.ev and ensureExtras().
 
-// ---------- Christmas event helpers ----------
 const fnum = n => Math.round(+n || 0).toLocaleString();
-const tk1 = n => Math.abs(+n) >= 10 ? fnum(n) : String(Math.round(+n * 10) / 10);
-const isXmasReward = x => /^(bn|ic)_(xmas|adv)_/.test(x.id);
-const isPresent = m => !!(XM && XM.active && XM.present_market_id === m.id && !m.is_motw);
-const presentIcon = () => '';
-const giftsUnseen = () => (XM && XM.santa) ? +XM.santa.unseen || 0 : 0;
-const doorReady = () => !!(XM && XM.active && XM.advent && XM.advent.open_now && !XM.advent.today_opened);
-const goldenBoost = () => XM && XM.boost_pct ? +XM.boost_pct : 0;
-const BOOST = {
-  profit: {icon:'⚡', name:'Golden Boost', desc: p => `+${p}% on the profit of your next profitable cash-out`},
-  team:   {icon:'🤝', name:'Team Spirit', desc: p => `+${p} points for your team on your next cash-out (they do not count for you)`},
-  santa:  {icon:'🎅', name:"Santa's Discount", desc: p => `pay only ${100 - p}% of your next Secret Santa gift (they still get the full amount)`},
-  shield: {icon:'🛡️', name:'Coal Shield', desc: () => 'your team loses nothing on your next cold cash-out'}
-};
-const boostList = () => (XM && XM.boosts) || [];
-const boostCount = k => boostList().filter(b => b.kind === k).reduce((a, b) => a + (+b.count || 0), 0);
-const boostPct = k => { const b = boostList().find(x => x.kind === k); return b ? +b.pct : 0; };
-const boostChips = () => boostList().map(b => { const B = BOOST[b.kind]; if (!B) return ''; return `<span class="bchip" title="${esc(B.desc(b.pct))}">${B.icon} ${B.name}${b.kind === 'profit' ? ' +' + b.pct + '%' : b.kind === 'team' ? ' +' + b.pct : ''}${+b.count > 1 ? ' ×' + b.count : ''}</span>`; }).join('');
-const TEAMS = {nice:{name:'Team Nice', emoji:'😇', blurb:'The good list.'}, naughty:{name:'Team Naughty', emoji:'😈', blurb:'The bad list.'}};
-const contestOver = () => !XM || Date.now() >= new Date(XM.contest_ends_at).getTime();
-const eventEnd = () => XM ? new Date(XM.ends_at).toLocaleString([], {dateStyle:'medium', timeStyle:'short'}) : '';
-const contestEnd = () => XM ? new Date(XM.contest_ends_at).toLocaleString([], {dateStyle:'medium', timeStyle:'short'}) : '';
-// the tug of war: the knot slides toward the team that is ahead (Nice pulls left, Naughty pulls right)
-const ropePos = () => 50 - 42 * Math.tanh(((+XM.nice.points) - (+XM.naughty.points)) / 500);
-const tug = () => {
-  const p = ropePos().toFixed(1);
-  return `<div class="tug" role="img" aria-label="Team Nice ${fnum(XM.nice.points)} points, Team Naughty ${fnum(XM.naughty.points)} points"><div class="tug-bar" style="background:linear-gradient(90deg,#16a34a ${p}%,#7c3aed ${p}%)"><span class="tug-knot" style="left:${p}%">🎁</span></div></div>`;
-};
-// a Secret Santa gift waiting for you shows at the top of every page (the tokens are already in your balance)
-const giftBanner = () => {
-  if (!XM || !XM.active || !giftsUnseen()) return '';
-  const n = giftsUnseen(), sum = ((XM.santa || {}).in || []).filter(g => g.unseen).reduce((a, g) => a + (+g.amount || 0), 0);
-  return `<div class="card gift-in"><span class="pct-pill">🎁</span> <b>A Secret Santa left you ${n > 1 ? n + ' gifts' : 'a gift'}${sum ? ` worth ${fnum(sum)} tokens` : ''}!</b> <span class="mut">${n > 1 ? 'They are' : 'It is'} already in your balance.</span> <a href="#/santa">See ${n > 1 ? 'your gifts' : 'your gift'} →</a></div>`;
-};
-// ONE Christmas banner: the Naughty vs Nice tug of war, today's Present Market, your power-ups and the Advent / Secret Santa links
-function xmasBanner(){
-  if (!XM) return '';
-  const endMs = new Date(XM.ends_at).getTime(), cMs = new Date(XM.contest_ends_at).getTime();
-  if (Date.now() > endMs + 3 * 864e5) return '';
-  const over = Date.now() >= endMs, cOver = Date.now() >= cMs, me = XM.me, R = XM.rewards || {};
-  const pm = XM.present_market_id ? markets.find(m => m.id === XM.present_market_id) : null;
-  const msg = cOver
-    ? (XM.rolled ? (XM.winner === 'tie' ? "It ended in a tie, so nobody's balance changed." : `${TEAMS[XM.winner].emoji} ${TEAMS[XM.winner].name} won! Their balances went up ${R.win_pct}% and the other team's went down ${R.lose_pct}%.`) : 'The final bell rang! Counting up...')
-    : me ? `You are on <b>${TEAMS[me.team].emoji} ${TEAMS[me.team].name}</b>. Every cash-out moves the rope: <b>cash</b> pulls it your way, <b>cold</b> lets it slip. At the final bell the winners gain ${R.win_pct}% and the losers lose ${R.lose_pct}%.` : '';
-  const pmLine = !over && pm ? `🎁 <b>Present Market today:</b> <a href="#/market/${pm.id}">${esc(pm.question)}</a> Cash out on it for +50% profit!` : '';
-  const chips = boostChips();
-  return `<div class="xmas-bar"><div class="fb-top"><span class="chip ev">🎄 CHRISTMAS EVENT</span><b>😇 ${fnum(XM.nice.points)} <span style="opacity:.8">vs</span> ${fnum(XM.naughty.points)} 😈</b><span class="sp"></span><a href="#/teams">Naughty vs Nice →</a></div>${tug()}`
-    + (msg ? `<div class="xb-msg">${msg}</div>` : '') + (pmLine ? `<div class="xb-msg">${pmLine}</div>` : '') + (chips ? `<div class="xb-msg">${chips}</div>` : '')
-    + (over ? '' : `<div class="xb-links"><a class="pill" href="#/advent">${ico(IC.advent)} Advent Calendar${doorReady() ? ' · NEW' : ''}</a><a class="pill" href="#/santa">${ico(IC.santa)} Secret Santa</a></div>`) + '</div>';
-}
-
-// ---------- the present that opens on every cash-out and every Advent door: cash or coal pops out ----------
-const CASH_SVG = '<svg viewBox="0 0 120 70" width="136" aria-hidden="true"><rect x="4" y="4" width="112" height="62" rx="6" fill="#86efac" stroke="#166534" stroke-width="4"/><rect x="12" y="12" width="96" height="46" rx="3" fill="none" stroke="#166534" stroke-width="2" stroke-dasharray="4 3"/><circle cx="60" cy="35" r="19" fill="#bbf7d0" stroke="#166534" stroke-width="3"/><text x="60" y="45" text-anchor="middle" font-size="27" font-weight="800" fill="#166534" font-family="Georgia,serif">$</text><circle cx="22" cy="35" r="5" fill="#166534" opacity=".5"/><circle cx="98" cy="35" r="5" fill="#166534" opacity=".5"/></svg>';
-const COAL_SVG = '<svg viewBox="0 0 120 100" width="120" aria-hidden="true"><polygon points="18,62 30,28 58,12 92,22 108,52 94,84 52,92 26,82" fill="#1f2937" stroke="#030712" stroke-width="3" stroke-linejoin="round"/><polygon points="30,28 58,12 52,40 34,50" fill="#374151"/><polygon points="58,12 92,22 80,44 52,40" fill="#4b5563" opacity=".85"/><polygon points="52,40 80,44 94,84 56,78" fill="#111827"/><polygon points="34,50 52,40 56,78 26,82" fill="#0b1220"/><path d="M62 20L76 26M40 34L46 30" stroke="#9ca3af" stroke-width="3" stroke-linecap="round" opacity=".7"/></svg>';
-let GIFT_T = null;
-const closeGift = () => { const b = $('#rf'); if (b) b.innerHTML = ''; clearTimeout(GIFT_T); };
-function giftOpen(o){
-  const box = $('#rf');
-  if (!box) return;
-  const E = o.kind === 'cold' ? ['❄️', '🥶', '❄️', '🧊'] : o.kind === 'cash' ? ['💵', '💰', '✨', '🪙'] : ['🎁', '⭐', '🎄', '🍬', '🔔'];
-  const conf = Array.from({length:34}, (_, i) => `<span style="left:${Math.round(rnd(0, 100))}%;animation-delay:${(1.5 + rnd(0, 1.2)).toFixed(2)}s">${E[i % E.length]}</span>`).join('');
-  const art = o.kind === 'cash' ? CASH_SVG : o.kind === 'cold' ? COAL_SVG : o.kind === 'even' ? '<span style="font-size:72px;line-height:1">🪙</span>' : '<span style="font-size:80px;line-height:1">🎁</span>';
-  let inner;
-  if (o.kind === 'door') {
-    const B = BOOST[o.boost_kind];
-    inner = `<div class="gbig">Door ${o.day}!</div>${+o.tokens > 0 ? `<div class="gamt">+${fnum(o.tokens)} tokens</div>` : ''}`
-      + (o.items || []).map(it => `<div style="margin:8px 0">${itemPrev(it)}<div class="mut">${esc(it.name)} · a new ${it.kind}!</div></div>`).join('')
-      + (B && o.boost_pct ? `<div style="margin:8px 0">${B.icon} <b>${B.name}${o.boost_kind === 'profit' ? ' +' + o.boost_pct + '%' : o.boost_kind === 'team' ? ' +' + o.boost_pct : ''}</b><div class="mut" style="max-width:260px">${B.desc(o.boost_pct)}.</div></div>` : '')
-      + ((o.items || []).length ? '<div class="mut">Equip your new prize in the Inventory.</div>' : '');
-  } else {
-    const cap = (XM && XM.rewards && XM.rewards.cap) || 250, mt = XM && XM.me;
-    const pts = o.shield ? 0 : Math.max(-cap, Math.min(cap, Math.round(o.profit)));
-    const team = mt && XM.contest_open ? `<div class="mut" style="margin-top:6px">${TEAMS[mt.team].emoji} ${TEAMS[mt.team].name}: <b>${pts > 0 ? '+' : ''}${pts}</b> points${o.teamBonus ? ` <b>+${o.teamBonus}</b> Team Spirit` : ''}</div>` : '';
-    const head = o.kind === 'cash' ? "It's CASH!" : o.kind === 'cold' ? "It's COLD." : 'Break even.';
-    const amt = o.kind === 'cash' ? `+${tk1(o.profit)} tokens` : o.kind === 'cold' ? `${tk1(o.profit)} tokens` : 'No gain, no loss';
-    const notes = [o.kind === 'cold' ? 'Brr. Shake it off, there is always another market.' : '', o.shield ? '🛡️ Coal Shield: your team lost nothing!' : '', o.boosted ? `⚡ Golden Boost +${o.boosted}% added` : ''].filter(Boolean);
-    inner = `<div class="gbig">${head}</div><div class="gamt">${amt}</div><div class="mut">You cashed out <b>${tk1(o.pay)}</b> tokens${o.extra >= 1 ? ` + <b>${tk1(o.extra)}</b> bonus` : ''}.</div>${notes.map(t => `<div class="mut">${t}</div>`).join('')}${team}`;
-  }
-  box.innerHTML = `<div class="gift-ov ${o.kind === 'door' ? 'door' : o.kind}" onclick="closeGift()"><div class="burst">${conf}</div><div class="gift-stage"><div class="gbox"><div class="glid"><i class="gbow"></i></div><div class="gbody"></div></div><div class="gglow"></div><div class="gitem"><div class="gitem-in">${art}</div></div><div class="gcard">${inner}<div style="margin-top:10px"><button class="g" onclick="closeGift()">${o.kind === 'cold' ? 'Ok' : 'Nice!'}</button></div></div></div></div>`;
-  clearTimeout(GIFT_T); GIFT_T = setTimeout(closeGift, 14000);
-}
-const sell = async (id, side, inv) => {
-  const m = markets.find(x => x.id === id);
-  const shieldUp = boostCount('shield') > 0, teamUp = boostPct('team'), boostUp = goldenBoost(), inTeam = !!(XM && XM.me && XM.contest_open);
-  const {error} = await sb.rpc('trade', {p_market:id, p_side:side, p_tokens:0, p_action:'sell'});
-  if (error) { toast(error.message); return; }
-  let pay = null;
-  try {
-    const r = await sb.from('trade_log').select('tokens').eq('market_id', id).eq('user_id', me.id).eq('kind', 'sell').order('id', {ascending:false}).limit(1);
-    if (r.data && r.data[0]) pay = +r.data[0].tokens;
-  } catch (e) {}
-  const profit = (pay == null ? 0 : pay) - (+inv || 0);
-  const extra = profit > 0 ? (m && isPresent(m) ? profit * .5 : 0) + (boostUp ? profit * boostUp / 100 : 0) : 0;
-  giftOpen({kind: profit > 0.005 ? 'cash' : profit < -0.005 ? 'cold' : 'even', profit, pay: pay == null ? 0 : pay, extra,
-    shield: inTeam && shieldUp && profit < -0.005, teamBonus: inTeam ? teamUp : 0, boosted: profit > 0 ? boostUp : 0});
-  bust();
-  await load();
-};
+const sell = (id, side) => rpc('trade', {p_market:id, p_side:side, p_tokens:0, p_action:'sell'});
 
 // full-width Market of the Week card shown at the top of the Markets page
 const motwCard = m => {
@@ -1228,126 +598,6 @@ const motwCard = m => {
     <div class="split"><span style="color:var(--yes)">YES ${(y*100).toFixed(0)}%</span><span style="color:var(--no)">NO ${((1-y)*100).toFixed(0)}%</span></div>
     <div class="mut" style="margin-top:6px">${mState(m)}${m.closes_at ? ' · Closes ' + new Date(m.closes_at).toLocaleString() : ''}${mine ? ' · you have a position' : ''}</div>${quick}</div>`;
 };
-
-// ---------- Naughty vs Nice page ----------
-const notSetUp = t => `<h1>${t}</h1><div class="card"><b>This is not set up yet.</b><p class="mut">${esc(XMERR || 'No event data was found.')}</p></div>`;
-function teamCol(t){
-  const T = TEAMS[t], d = XM[t], list = (XM.top || {})[t] || [], mine = XM.me && XM.me.team === t;
-  return `<div class="card team-card ${t}"><div class="split"><b style="font-size:18px">${T.emoji} ${T.name}${mine ? ' <span class="chip">YOUR TEAM</span>' : ''}</b><span class="pts">${fnum(d.points)}</span></div><div class="mut">${fnum(d.members)} players · ${fnum(d.active)} have cashed out</div>
-    ${list.length ? `<table><tr><th>#</th><th>Player</th><th>Points</th><th>💵</th><th>🥶</th></tr>${list.map((x, i) => `<tr><td>${i + 1}</td><td>${nm(x.username)}</td><td><b>${fnum(x.points)}</b></td><td>${x.cash}</td><td>${x.cold}</td></tr>`).join('')}</table>` : '<p class="mut">Nobody has cashed out yet.</p>'}</div>`;
-}
-function pgTeams(){
-  if (!XM) return notSetUp('Naughty vs Nice');
-  const R = XM.rewards || {}, over = contestOver(), me = XM.me, RS = XM.results;
-  let results = '';
-  if (XM.rolled && RS) {
-    results = `<div class="card xmas-hero"><b style="font-size:18px">🔔 The final bell</b>
-      <p style="margin:6px 0">${RS.winner === 'tie' ? `It ended in a <b>tie</b> (${fnum(RS.nice_total)} to ${fnum(RS.naughty_total)}), so nobody's balance changed.` : `${TEAMS[RS.winner].emoji} <b>${TEAMS[RS.winner].name}</b> won, ${fnum(RS.nice_total)} to ${fnum(RS.naughty_total)}! Their balances went <b>up ${R.win_pct}%</b> and the other team's went <b>down ${R.lose_pct}%</b>.`}</p>
-      ${me && RS.winner !== 'tie' ? `<p style="margin:8px 0 0"><b>Your balance ${+me.delta >= 0 ? 'went up' : 'went down'} by ${fnum(Math.abs(me.delta))} tokens.</b></p>` : ''}</div>`;
-  }
-  const mine = me ? `<div class="card xmas-hero"><b style="font-size:18px">${TEAMS[me.team].emoji} You are on ${TEAMS[me.team].name}</b>
-      <p class="mut" style="margin:6px 0 0">Everyone is put on a team automatically. Players are dealt out down the leaderboard, one to Nice, the next to Naughty, and so on, so the teams stay even. New players join whichever team is smaller.</p></div>
-    <div class="stats" style="grid-template-columns:repeat(4,1fr)"><div class="card"><div class="mut">Your points</div><div class="big">${fnum(me.points)}</div></div><div class="card"><div class="mut">Rank on your team</div><div class="big">#${me.rank || '-'}</div></div><div class="card"><div class="mut">💵 Cash-outs</div><div class="big">${fnum(me.cash)}</div></div><div class="card"><div class="mut">🥶 Cold cash-outs</div><div class="big">${fnum(me.cold)}</div></div></div>
-    ${+me.bonus > 0 ? `<div class="card">🤝 Your Team Spirit gave your team <b>${fnum(me.bonus)}</b> extra points.</div>` : ''}` : '';
-  return `<h1>Naughty vs Nice</h1>
-  <div class="card xmas-hero"><div class="split" style="flex-wrap:wrap;gap:8px"><div><div class="mut">The great tug of war</div><div class="pts">😇 ${fnum(XM.nice.points)} <span class="mut" style="font-size:16px">vs</span> ${fnum(XM.naughty.points)} 😈</div></div>
-    <div style="text-align:right"><div id="fcd" style="font-weight:600">${xmasCd()}</div><div class="mut">Final bell ${contestEnd()}</div></div></div>
-    ${tug()}</div>
-  ${results}${mine}
-  <div class="two">${teamCol('nice')}${teamCol('naughty')}</div>
-  <div class="card"><b>🎄 How it works</b>
-    <table>
-      <tr><td>⚖️</td><td>Everyone is on a team: <b>Team Nice</b> or <b>Team Naughty</b>. Your side is final.</td></tr>
-      <tr><td>💵</td><td><b>Cash</b>: every profitable cash-out adds its profit to your team's score.</td></tr>
-      <tr><td>🥶</td><td><b>Cold</b>: every losing cash-out takes its loss off your team's score.</td></tr>
-      <tr><td>🛡️</td><td>One cash-out counts for at most <b>${fnum(R.cap)}</b> points either way, so one lucky bet cannot win it.</td></tr>
-      <tr><td>🔔</td><td>At the <b>final bell</b> (${contestEnd()}), the <b>winning team's balances go up ${R.win_pct}%</b> and the <b>losing team's balances go down ${R.lose_pct}%</b>. In a tie nothing changes.</td></tr>
-      <tr><td>🎁</td><td>Advent doors can give you power-ups for this: <b>Team Spirit</b> (extra team points), <b>Coal Shield</b> (a cold cash-out costs your team nothing).</td></tr>
-    </table></div>`;
-}
-
-// ---------- Advent Calendar page ----------
-const ptMonth = () => +new Intl.DateTimeFormat('en-US', {timeZone:'America/Los_Angeles', month:'numeric'}).format(new Date());
-const openDoor = async () => {
-  const {data, error} = await sb.rpc('xmas_open_door');
-  if (error) { toast(error.message); return; }
-  giftOpen({kind:'door', day:data.day, tokens:+data.tokens, items:data.items || [], boost_kind:data.boost_kind, boost_pct:data.boost_pct});
-  bust();
-  await load();
-};
-function pgAdvent(){
-  if (!XM) return notSetUp('Advent Calendar');
-  const A = XM.advent || {}, list = A.list || [], today = A.today, opened = {}, mo = ptMonth();
-  (A.opened || []).forEach(o => { opened[o.day] = o; });
-  const isPast = d => mo === 12 && (today == null || d < today);
-  const vals = Object.values(opened), got = vals.length, earned = vals.reduce((a, o) => a + (+o.tokens || 0), 0), prizes = vals.reduce((a, o) => a + (o.items || []).length, 0), powers = vals.filter(o => o.boost_kind).length;
-  const doors = list.map(({day:d, special}) => {
-    const o = opened[d], now = d === today && !o && A.open_now, cls = o ? 'open' : now ? 'today' : isPast(d) ? 'miss' : 'lock';
-    const big = d === 25 || d === 31;
-    let face;
-    if (o) {
-      const B = BOOST[o.boost_kind];
-      const art = (o.items || []).map(it => it.kind === 'icon' ? iconHtml(it, 26) : '🏅').join('') + (B ? B.icon : '') || '🎁';
-      const label = +o.tokens > 0 ? '+' + fnum(o.tokens) + (B ? ' · ' + B.icon : '') : (B ? B.name : '');
-      face = `<span class="dprize" title="${esc((o.items || []).map(it => it.name).concat(B ? [B.name] : []).join(', '))}">${art}</span><span>${label}</span>`;
-    } else if (now) face = '<span class="dprize">🎄</span><span>Tap to open!</span>';
-    else if (isPast(d)) face = '<span>Missed</span>';
-    else face = `<span class="dprize">🔒</span><span>Dec ${d}</span>`;
-    return `<div class="door ${cls}${big ? ' jack' : ''}"${now ? ' role="button" tabindex="0" onclick="openDoor()" onkeydown="if(event.key===\'Enter\'||event.key===\' \'){event.preventDefault();openDoor()}"' : ''}>${special && !o ? '<i class="dstar" title="Something special is hiding behind this door">★</i>' : ''}<span class="dn">${d}</span>${face}${big && !o ? '<span class="mut">BIG ONE</span>' : ''}</div>`;
-  }).join('');
-  const status = !XM.active ? 'The Advent Calendar is closed.'
-    : mo !== 12 ? 'The calendar opens on <b>December 1</b>. Come back then to open the first door!'
-    : !A.open_now ? 'All the doors are done for this year.'
-    : A.today_opened ? `You opened door ${today} today. Come back tomorrow for the next one!`
-    : `<b>Door ${today} is ready!</b> Tap it to open it.`;
-  const mine = boostList().length ? `<div class="card"><b>⚡ Your power-ups</b><p style="margin:8px 0 0">${boostList().map(b => `<span class="bchip">${BOOST[b.kind].icon} ${BOOST[b.kind].name}${+b.count > 1 ? ' ×' + b.count : ''}</span> <span class="mut">${BOOST[b.kind].desc(b.pct)}.</span><br>`).join('')}</p></div>` : '';
-  return `<h1>Advent Calendar</h1>
-  <div class="card xmas-hero"><b style="font-size:18px">🎄 31 doors, 31 days</b>
-    <p style="margin:6px 0 0">${status}</p>
-    <p class="mut" style="margin:6px 0 0">Open one door a day, December 1 to 31 (today's door only, Pacific time, so a missed door stays closed). Behind the doors: <b>tokens</b>, <b>collectible banners and icons</b> you cannot get anywhere else, and <b>power-ups</b>: ⚡ <b>Golden Boosts</b> (a bonus on your next profitable cash-out), 🤝 <b>Team Spirit</b> (extra points for your Naughty vs Nice team), 🛡️ <b>Coal Shields</b> (a cold cash-out costs your team nothing) and 🎅 <b>Santa's Discounts</b> (pay only 75% of your next Secret Santa gift). The <b style="color:var(--acc)">★ doors</b> hide collectibles or big prizes, and Christmas Day (door 25) and New Year's Eve (door 31) are the big ones.</p></div>
-  ${mine}
-  <div class="stats" style="grid-template-columns:repeat(4,1fr)"><div class="card"><div class="mut">Doors opened</div><div class="big">${got} / ${list.length}</div></div><div class="card"><div class="mut">Tokens won</div><div class="big">${fnum(earned)}</div></div><div class="card"><div class="mut">Collectibles</div><div class="big">${prizes}</div></div><div class="card"><div class="mut">Power-ups</div><div class="big">${powers}</div></div></div>
-  <div class="doors">${doors}</div>`;
-}
-
-// ---------- Secret Santa page ----------
-const santaCost = amt => { const d = XM && XM.santa ? +XM.santa.discount || 0 : 0; return d ? Math.round(amt * (100 - d) / 100) : amt; };
-const updCost = () => { const e = $('#xcost'), a = $('#xa'); if (e && a) { const amt = Math.round(+a.value) || 0; e.textContent = fnum(santaCost(amt)); } };
-const setGift = v => { const a = $('#xa'), sl = $('#xs'); if (a) a.value = v; if (sl) sl.value = v; updCost(); };
-const sendGift = async () => {
-  const to = $('#xu').value.trim(), amt = Math.round(+$('#xa').value), note = $('#xn').value.trim();
-  if (!to) return toast('Type the username of the player.');
-  if (!(amt >= 5 && amt <= 1000)) return toast('Choose a gift between 5 and 1,000 tokens.');
-  const cost = santaCost(amt);
-  if (!confirm(`Secretly give ${to} ${fnum(amt)} tokens?\n\nIt comes out of YOUR balance: ${cost < amt ? `you pay only ${fnum(cost)} tokens thanks to Santa's Discount` : `${fnum(cost)} tokens`} (you have ${fnum(me.balance)}), and they will not know it was you until the event ends.`)) return;
-  await rpc('xmas_send_gift', {p_to:to, p_amount:amt, p_note:note || null}, '🎁 Gift sent!');
-};
-const fmtAt = t => new Date(t).toLocaleString([], {dateStyle:'medium', timeStyle:'short'});
-function pgSanta(){
-  if (!XM) return notSetUp('Secret Santa');
-  const S = XM.santa || {}, left = Math.max(0, (S.limit || 3) - (S.sent_today || 0)), room = Math.max(0, (S.cap || 5000) - (+S.given || 0)), disc = +S.discount || 0;
-  const inn = S.in || [], out = S.out || [];
-  const can = XM.active && left > 0 && room >= (S.min || 5);
-  const maxAmt = Math.max(S.min || 5, Math.min(S.max || 1000, room, Math.floor(+me.balance / (disc ? (100 - disc) / 100 : 1))));
-  const v0 = Math.min(25, maxAmt), presets = [25, 100, 250, 500, 1000].filter(v => v < maxAmt);
-  const form = !XM.active ? '<p class="mut" style="margin:8px 0 0">Secret Santa is over for this year.</p>' : `
-    <div class="row"><label class="mut">Who is your giftee? (username)<input id="xu" maxlength="20" placeholder="username" autocomplete="off"></label></div>
-    <div class="row"><label class="mut">Gift (tokens)<input id="xa" type="number" min="${S.min || 5}" max="${maxAmt}" step="1" value="${v0}" oninput="$('#xs').value=this.value;updCost()"></label></div>
-    <div class="row"><input id="xs" type="range" min="${S.min || 5}" max="${maxAmt}" step="1" value="${v0}" oninput="$('#xa').value=this.value;updCost()" aria-label="Gift amount"></div>
-    <div class="row">${presets.map(v => `<button class="g" onclick="setGift(${v})">${fnum(v)}</button>`).join('')}<button class="g" onclick="setGift(${maxAmt})">Max (${fnum(maxAmt)})</button></div>
-    <div class="row"><label class="mut">Secret note (optional)<input id="xn" maxlength="60" placeholder="Happy holidays!"></label></div>
-    <p class="mut" style="margin:6px 0">🎁 The gift comes out of <b>your own balance</b> (you have <b>${fnum(me.balance)}</b> tokens). It will cost you <b id="xcost">${fnum(santaCost(v0))}</b> tokens.</p>
-    ${disc ? `<p style="margin:6px 0">🎅 <b>Santa's Discount ready:</b> you pay only ${100 - disc}% of your next gift, and they still get the full amount.</p>` : ''}
-    <div class="row"><button class="tk" ${can ? '' : 'disabled'} onclick="sendGift()">🎁 Wrap and send</button><span class="mut">${left} of ${S.limit || 3} gifts left today · ${fnum(room)} of ${fnum(S.cap || 5000)} tokens left to give this season</span></div>`;
-  const rec = inn.length ? `<table><tr><th>When</th><th>From</th><th>Gift</th><th>Note</th></tr>${inn.map(g => `<tr><td>${fmtAt(g.at)}${g.unseen ? ' <span class="chip">NEW</span>' : ''}</td><td>${g.from ? nm(g.from) : '🎅 A Secret Santa'}</td><td><b>+${fnum(g.amount)}</b></td><td>${g.note ? esc(g.note) : ''}</td></tr>`).join('')}</table>` : '<p class="mut">No gifts yet. Maybe a Secret Santa is on the way!</p>';
-  const sent = out.length ? `<table><tr><th>When</th><th>To</th><th>Gift</th></tr>${out.map(g => `<tr><td>${fmtAt(g.at)}</td><td>${nm(g.to)}</td><td>${fnum(g.amount)}</td></tr>`).join('')}</table>` : '<p class="mut">You have not sent any gifts yet.</p>';
-  return `<h1>Secret Santa</h1>
-  <div class="card xmas-hero"><b style="font-size:18px">🎅 Give a gift, stay secret</b>
-    <p style="margin:6px 0 0" class="mut">Send another player ${fnum(S.min || 5)} to ${fnum(S.max || 1000)} tokens. <b>The gift comes out of your own balance</b> and lands in theirs right away. They only see that a Secret Santa sent it, and the <b>names are revealed when the event ends${S.reveal ? '' : ' (' + eventEnd() + ')'}</b>. You can send ${S.limit || 3} gifts a day and ${fnum(S.cap || 5000)} tokens in total.</p></div>
-  <div class="two"><div><div class="card"><b>Send a gift</b>${form}</div>
-    <div class="card"><b>Gifts you sent</b>${sent}</div></div>
-  <div><div class="card"><b>Gifts you received</b>${rec}</div></div></div>`;
-}
 
 // ---------- Player profile (opened from the leaderboards) ----------
 const setVisible = on => rpc('set_activity_visibility', {p_show:on}, on ? 'Your portfolio and trades are visible' : 'Your portfolio and trades are hidden');
@@ -1390,7 +640,7 @@ function marketGrid(){
   const list = markets.filter(m => m !== motw && ok(m) && (searching ? m.status === 'open' : (FILTER === 'all' || (FILTER === 'open') === (m.status === 'open')))).sort(sorters[SORT]);
   return (motw ? motwCard(motw) : '') + (list.map(m => {
     const y = py(m), mine = P.some(p => p.market_id === m.id);
-    return `<a class="card mk${isPresent(m) ? ' present-hl' : ''}" href="#/market/${m.id}">${isPresent(m) ? '<span class="prstk" title="Present Market: +50% profit when you cash out today">🎁</span>' : ''}${tags(m)}${isPresent(m) ? '<div class="tags"><span class="prbadge">Present Market · +50% profit today</span></div>' : ''}<b>${esc(m.question)}</b>${m.proposed_by ? `<div class="mut" style="margin-top:4px">Suggested by ${nm(m.proposed_by)}</div>` : ''}
+    return `<a class="card mk" href="#/market/${m.id}">${tags(m)}<b>${esc(m.question)}</b>${m.proposed_by ? `<div class="mut" style="margin-top:4px">Suggested by ${nm(m.proposed_by)}</div>` : ''}
     <div class="bar"><i style="width:${y*100}%"></i></div>
     <div class="split"><span style="color:var(--yes)">YES ${(y*100).toFixed(0)}%</span><span style="color:var(--no)">NO ${((1-y)*100).toFixed(0)}%</span></div>
     <div class="mut" style="margin-top:6px">${mState(m)}${mine ? ' · you have a position' : ''}</div></a>`;
@@ -1404,16 +654,10 @@ function pgMarkets(){
 }
 
 // total that lands in your account on cash-out: payout (2x profit on the Market of the Week)
-// + streak bonus + Present Market bonus (+50% of the profit); all on the profit only
+// + streak bonus; all on the profit only
 const cashTotal = (m, p) => {
   const c = cashValue(m, p), prof = Math.max(0, c - (+p.invested)), b = STK ? prof * (+STK.bonus_pct) / 100 : 0;
-  return c + b + (isPresent(m) ? prof * 0.5 : 0) + (goldenBoost() ? prof * goldenBoost() / 100 : 0);
-};
-const bonusNote = (m, p) => {
-  const bits = [];
-  if (isPresent(m)) bits.push('🎁 Present Market +50% profit');
-  if (goldenBoost()) bits.push('⚡ Golden Boost +' + goldenBoost() + '%');
-  return bits.length ? `<br><span class="mut">Includes ${bits.join(' · ')} (on profit)</span>` : '';
+  return c + b;
 };
 
 function pgMarket(id){
@@ -1427,18 +671,16 @@ function pgMarket(id){
   else if (mine.length) trade = `<p class="mut">You already have a position here. Cash out first to trade again.</p>`;
   else trade = `<input id="a${id}" type="number" min="1" placeholder="Tokens to invest">
     <div class="row">${[10, 50, 100].map(n => `<button class="g" onclick="$('#a${id}').value=${n}">${n}</button>`).join('')}</div>
-    <div class="row"><button class="y" onclick="buy(${id},'yes')">🎁 Buy YES</button><button class="n" onclick="buy(${id},'no')">🎁 Buy NO</button></div>`;
+    <div class="row"><button class="y" onclick="buy(${id},'yes')">Buy YES</button><button class="n" onclick="buy(${id},'no')">Buy NO</button></div>`;
   const pos = mine.map(p => {
     const v = cashTotal(m, p);
-    return `<div class="row split"><span><b>${p.side.toUpperCase()}</b><br>Invested: ${(+p.invested).toFixed(1)}<br>Bought at: ${(boughtAtPrice(m, p) * 100).toFixed(0)}%<br>Now: ${(sidePrice(m, p.side) * 100).toFixed(0)}%<br>You receive: ${v.toFixed(1)}${cashValue(m, p) > +p.invested ? bonusNote(m, p) : ''}</span>
-    <button class="g" ${i.locked || i.closed || !i.open ? 'disabled' : ''} onclick="sell(${id},'${p.side}',${+p.invested})">💵 Cash out</button></div>`;
+    return `<div class="row split"><span><b>${p.side.toUpperCase()}</b><br>Invested: ${(+p.invested).toFixed(1)}<br>Bought at: ${(boughtAtPrice(m, p) * 100).toFixed(0)}%<br>Now: ${(sidePrice(m, p.side) * 100).toFixed(0)}%<br>You receive: ${v.toFixed(1)}</span>
+    <button class="g" ${i.locked || i.closed || !i.open ? 'disabled' : ''} onclick="sell(${id},'${p.side}')">Cash out</button></div>`;
   }).join('');
   const resolve = i.open && me.role !== 'user' ? `<div class="card"><b>Resolve this market</b><div class="row">
     <button class="g" onclick="res(${id},'yes')">YES won</button><button class="g" onclick="res(${id},'no')">NO won</button><button class="g" onclick="res(${id},'void')">Cancel and refund</button></div></div>` : '';
-  const presentNote = isPresent(m) && i.open ? `<div class="card present-note"><b>🎁 PRESENT MARKET!</b> Today only, your profit when you <b>cash out</b> on this market gets a <b>+50% bonus</b>. It was picked at random at the start of the day, and it is the same market for everyone.</div>` : '';
   return `<a href="#/markets" class="mut">← All markets</a><h1>${esc(m.question)}</h1>
   <div class="mut">${mState(m)}${m.is_motw ? ' · <b>Market of the Week</b>: winners earn 2× their profit' : ''}${m.proposed_by ? ' · Suggested by ' + nm(m.proposed_by) : ''}${m.closes_at ? ' · Closes ' + new Date(m.closes_at).toLocaleString() : ''}</div>
-  ${presentNote ? `<div style="margin-top:12px">${presentNote}</div>` : ''}
   <div class="two"><div class="card"><div class="split big"><span style="color:var(--yes)">YES ${(i.y*100).toFixed(0)}%</span><span style="color:var(--no)">NO ${((1-i.y)*100).toFixed(0)}%</span></div>
     <div class="bar"><i style="width:${i.y*100}%"></i></div>${chart(id)}</div>
   <div><div class="card"><b>Trade</b><div style="margin-top:8px">${trade}</div><p class="mut">Cooldown after each buy: ${+(m.cooldown_seconds / 3600).toFixed(1)} hours</p></div>
@@ -1449,8 +691,8 @@ function pgPortfolio(){
   const rows = P.map(p => ({p, m: markets.find(x => x.id === p.market_id)})).filter(r => r.m && r.m.status === 'open' && +r.p.shares > 0);
   const tr = rows.map(({p, m}) => {
     const i = info(m);
-    return `<tr><td>${presentIcon()}<a href="#/market/${m.id}">${esc(m.question)}</a></td><td>${p.side.toUpperCase()}</td><td>${(+p.invested).toFixed(1)}</td><td>${(boughtAtPrice(m, p) * 100).toFixed(0)}%</td><td>${(sidePrice(m, p.side) * 100).toFixed(0)}%</td><td>${cashTotal(m, p).toFixed(1)}</td>
-      <td><button class="g" ${i.locked || i.closed ? 'disabled' : ''} onclick="sell(${m.id},'${p.side}',${+p.invested})">💵 Cash out</button></td></tr>`;
+    return `<tr><td><a href="#/market/${m.id}">${esc(m.question)}</a></td><td>${p.side.toUpperCase()}</td><td>${(+p.invested).toFixed(1)}</td><td>${(boughtAtPrice(m, p) * 100).toFixed(0)}%</td><td>${(sidePrice(m, p.side) * 100).toFixed(0)}%</td><td>${cashTotal(m, p).toFixed(1)}</td>
+      <td><button class="g" ${i.locked || i.closed ? 'disabled' : ''} onclick="sell(${m.id},'${p.side}')">Cash out</button></td></tr>`;
   }).join('');
   return `<h1>Portfolio</h1>${rows.length ? `<div class="card"><table><tr><th>Market</th><th>Side</th><th>Invested</th><th>Bought at</th><th>Now</th><th>You receive</th><th></th></tr>${tr}</table></div>` : '<p class="mut">No open positions yet. Pick a market to start.</p>'}`;
 }
@@ -1503,11 +745,6 @@ const pgRules = () => `<h1>Rules</h1><div class="card" style="max-width:760px">
 </ul>
   <h2>Market of the Week</h2><p>One featured market sits at the top of the Markets page each week and resolves on Friday. If you win, or cash out at a profit, you earn <b>2 times your profit</b>. If you lose or cash out at a loss, it works as usual, with no extra loss.</p>
   <h2>Rewards</h2><p>You earn <b>500 tokens</b> for every market you suggest that gets approved. You earn <b>700 tokens</b> for every friend who signs up with your referral link and confirms their email (they get 100 too).</p>
-  <h2>Naughty vs Nice</h2><p>The big Christmas contest is a tug of war between <b>Team Nice</b> and <b>Team Naughty</b>, and everyone is put on a team automatically. Players are dealt out down the leaderboard (1st is Nice, 2nd is Naughty, 3rd is Nice, and so on) so the teams are as even as possible, and new players join the smaller team. Every time you <b>cash out</b> a trade, the result moves your team's rope: a profit is <b>CASH</b> and adds points, a loss is <b>COLD</b> and takes points away. One cash-out counts for at most 250 points either way, so a single lucky bet cannot win it. The final bell rings at <b>12:00 AM Pacific on December 31</b>: every player on the <b>winning team gets 10% added to their balance</b>, and every player on the <b>losing team gets 10% taken off</b>. In a tie nothing changes.</p>
-  <h2>Cash-out presents</h2><p>Every time you cash out, a present opens. If the trade made money, it's <b>CASH</b>. If it lost money, it's <b>COLD</b>.</p>
-  <h2>Present Market</h2><p>At 12:00 AM Pacific every day, one open market becomes the <b>Present Market</b>. It is the same market for everyone, and nobody knows which one until the day begins, when it is highlighted on the Markets page. For that day, your profit when you <b>cash out</b> on it gets a <b>+50% bonus</b>. It never stacks with the Market of the Week.</p>
-  <h2>Advent Calendar</h2><p>From December 1 through December 31 you can open one door a day on the <a href="#/advent">Advent Calendar</a>. Only today's door (Pacific time) opens, so a door you miss stays closed. Doors can hold tokens, collectible banners and icons you cannot get anywhere else, and power-ups: <b>Golden Boosts</b> (a +20% to +50% bonus on the profit of your next profitable cash-out), <b>Team Spirit</b> (extra points for your team that do not count for you), <b>Coal Shields</b> (your next cold cash-out costs your team nothing) and <b>Santa's Discounts</b> (pay only 75% of your next Secret Santa gift). Christmas Day (door 25) and New Year's Eve (door 31) are the biggest doors.</p>
-  <h2>Secret Santa</h2><p>On the <a href="#/santa">Secret Santa</a> page you can send another player a gift of 5 to 1,000 tokens. <b>The gift comes out of your own balance.</b> They see that a Secret Santa sent it, and the names are revealed when the event ends. You can send 3 gifts a day and 5,000 tokens in total.</p>
   <h2>Player profiles</h2><p>Click any player on a leaderboard to see their portfolio and trade history. You can hide yours from other players on your Account page.</p>
   <h2>Daily streaks</h2><p>Make at least 5 trades in a day to build a streak. Buys and cash-outs both count, and days run midnight to midnight Pacific Time. Each streak day adds 0.1% to the profit on your cash-outs, up to 10%. Missing a day resets the bonus to 0%.</p>
   <h2>Usernames and profiles</h2><p>Keep usernames and profile choices appropriate. Names that imitate staff are not allowed.</p>
@@ -1516,12 +753,12 @@ const pgRules = () => `<h1>Rules</h1><div class="card" style="max-width:760px">
 const pgSuggest = () => `<h1>Suggest a market</h1><p class="mut">An admin reviews every suggestion before it goes live.</p>
   <div class="card narrow"><input id="sq" placeholder="Will ... happen by ...?" maxlength="300">
   <div class="row"><label class="mut">Closes (optional)<input id="sd" type="datetime-local"></label><label class="mut">Cooldown in hours (optional, default 1)<input id="sc" type="number" min="0" max="168" step="0.5" placeholder="1"></label></div>
-  <div class="row"><button class="tk" onclick="propose()">📜 Submit for review</button></div></div>
+  <div class="row"><button onclick="propose()">Submit for review</button></div></div>
   <h2>Your suggestions</h2>${PR.length ? `<div class="card"><table><tr><th>Question</th><th>Cooldown</th><th>Status</th><th>Admin comment</th></tr>${statusRows(PR)}</table></div>` : '<p class="mut">None yet.</p>'}`;
 
 const pgCreate = () => `<h1>Create market</h1><div class="card narrow"><input id="q" placeholder="Question, e.g. Will it snow on Dec 25?" maxlength="300">
   <div class="row"><label class="mut">Opening YES %<input id="o" type="number" value="50"></label><label class="mut">Cooldown (hours)<input id="c" type="number" value="1"></label></div>
-  <div class="row"><label class="mut">Closes (optional)<input id="d" type="datetime-local"></label></div><div class="row"><button class="tk" onclick="mk()">🎄 Create market</button></div></div>`;
+  <div class="row"><label class="mut">Closes (optional)<input id="d" type="datetime-local"></label></div><div class="row"><button onclick="mk()">Create market</button></div></div>`;
 
 function pgReview(){
   const pend = PR.filter(p => p.status === 'pending' && !(p.admin_made && p.proposer === me.id)), done = PR.filter(p => p.status !== 'pending');
@@ -1538,16 +775,12 @@ const pgAdmin = () => `<h1>Admin tools</h1><div class="grid"><div class="card"><
   <div class="card"><b>Promote by username</b><input id="pu" placeholder="Username"><div class="row"><button onclick="setRole($('#pu').value,'admin')">Make admin</button></div></div>
   <div class="card"><b>Reset a profile picture</b><input id="ra" placeholder="Username"><div class="row"><button onclick="rpc('reset_avatar',{p_username:$('#ra').value},'Picture reset')">Reset</button></div></div>
   <div class="card"><b>Current admins</b><table>${STAFF.filter(s => s.role === 'admin').map(s => `<tr><td>${nm(s.username)}</td><td><button class="g" data-u="${esc(s.username)}" onclick="setRole(this.dataset.u,'user')">Remove</button></td></tr>`).join('') || '<tr><td class="mut">None yet</td></tr>'}</table></div>
-  ${xmasAdminCard()}${emailAdminCard()}${prizeAdminCard()}${shopUploadCard()}${specialAdminCard()}</div>`;
+  ${emailAdminCard()}${shopUploadCard()}${specialAdminCard()}</div>`;
 
-const xmasAdminCard = () => XM ? `<div class="card" style="grid-column:1/-1"><b>🎄 Naughty vs Nice</b><p class="mut">😇 Nice ${fnum(XM.nice.points)} points (${fnum(XM.nice.members)} players) vs 😈 Naughty ${fnum(XM.naughty.points)} points (${fnum(XM.naughty.members)} players). Final bell: ${contestEnd()}${XM.rolled ? ' · <b>already paid out</b>' : ''}. At the bell the winning team's balances go up ${XM.rewards.win_pct}% and the losing team's go down ${XM.rewards.lose_pct}%. The whole Christmas event ends with the season: ${eventEnd()}.</p></div>` : '';
-// ---------- Christmas prizes (owner): edit the banners and icons that the Christmas events give out ----------
-const PRIZES = [['ic_adv_snowman', 'Door 3 icon'], ['ic_adv_bell', 'Door 6 icon'], ['bn_adv_frost', 'Door 7 banner'], ['ic_adv_candy', 'Door 9 icon'], ['ic_adv_reindeer', 'Door 12 icon'], ['bn_adv_ginger', 'Door 14 banner'], ['ic_adv_star', 'Door 15 icon'], ['ic_adv_cookie', 'Door 17 icon'], ['bn_adv_aurora', 'Door 20 banner'], ['ic_adv_stocking', 'Door 22 icon'], ['ic_adv_santa', 'Door 24 icon'], ['bn_adv_morning', 'Door 25 banner'], ['ic_adv_christmas', 'Door 25 icon'], ['bn_adv_cozy', 'Door 27 banner'], ['bn_adv_midnight', 'Door 31 banner'], ['ic_adv_fireworks', 'Door 31 icon']];
-let PRZFILE = {};
 // ---------- Owner email tool (sends through your Google Apps Script as "EagleEye Market"; the draft and every send's recipients are saved in the database) ----------
-const EM_KEYS = ['mode', 'names', 'search', 'role', 'minb', 'maxb', 'mint', 'maxt', 'team', 'subject', 'body'];
-const EM_FILT = ['mode', 'names', 'search', 'role', 'minb', 'maxb', 'mint', 'maxt', 'team'];
-const EMD = {mode:'all', names:'', search:'', role:'', minb:'', maxb:'', mint:'', maxt:'', team:'', subject:'', body:'', list:null, busy:false, loaded:false, loading:false, status:'', note:'', hist:[], open:null, rows:[]};
+const EM_KEYS = ['mode', 'names', 'search', 'role', 'minb', 'maxb', 'mint', 'maxt', 'subject', 'body'];
+const EM_FILT = ['mode', 'names', 'search', 'role', 'minb', 'maxb', 'mint', 'maxt'];
+const EMD = {mode:'all', names:'', search:'', role:'', minb:'', maxb:'', mint:'', maxt:'', subject:'', body:'', list:null, busy:false, loaded:false, loading:false, status:'', note:'', hist:[], open:null, rows:[]};
 let emTimer = null, emSaved = '';
 const emDraft = () => Object.fromEntries(EM_KEYS.map(k => [k, EMD[k]]));
 const emNote = t => { EMD.note = t; const el = $('#emsaved'); if (el) el.textContent = t; };
@@ -1564,7 +797,7 @@ const emRefresh = () => { const c = $('#emcard'); if (c && !EMD.busy) c.outerHTM
 const emodeChange = v => { emSet('mode', v); emRefresh(); };
 function emClear(){
   if (EMD.busy || !confirm('Clear the saved draft?')) return;
-  Object.assign(EMD, {mode:'all', names:'', search:'', role:'', minb:'', maxb:'', mint:'', maxt:'', team:'', subject:'', body:'', list:null, status:''});
+  Object.assign(EMD, {mode:'all', names:'', search:'', role:'', minb:'', maxb:'', mint:'', maxt:'', subject:'', body:'', list:null, status:''});
   emSaveNow(); emRefresh();
 }
 async function emInit(){
@@ -1590,7 +823,7 @@ const emailAdminCard = () => { if (!EMD.loaded) setTimeout(emInit, 0); return `<
   ${EMD.mode === 'filter' ? `<div class="row">
     <label class="mut">Username contains<input value="${esc(EMD.search)}" oninput="emSet('search',this.value)"></label>
     <label class="mut">Role<select onchange="emSet('role',this.value)">${[['', 'Any'], ['user', 'Players'], ['admin', 'Admins'], ['owner', 'Owner']].map(([v, l]) => `<option value="${v}" ${EMD.role === v ? 'selected' : ''}>${l}</option>`).join('')}</select></label>
-    <label class="mut">Team<select onchange="emSet('team',this.value)">${[['', 'Any'], ['nice', 'Nice'], ['naughty', 'Naughty']].map(([v, l]) => `<option value="${v}" ${EMD.team === v ? 'selected' : ''}>${l}</option>`).join('')}</select></label></div>
+    </div>
   <div class="row">
     <label class="mut">Min tokens<input type="number" value="${esc(EMD.minb)}" oninput="emSet('minb',this.value)"></label>
     <label class="mut">Max tokens<input type="number" value="${esc(EMD.maxb)}" oninput="emSet('maxb',this.value)"></label>
@@ -1607,7 +840,7 @@ const emailAdminCard = () => { if (!EMD.loaded) setTimeout(emInit, 0); return `<
 const emArgs = () => {
   const n = v => v === '' || v == null ? null : +v;
   if (EMD.mode === 'users') return {p_usernames: EMD.names.split(/[\s,;]+/).map(x => x.trim()).filter(Boolean)};
-  if (EMD.mode === 'filter') return {p_search: EMD.search.trim() || null, p_role: EMD.role || null, p_min_balance: n(EMD.minb), p_max_balance: n(EMD.maxb), p_min_trades: n(EMD.mint) == null ? null : Math.round(n(EMD.mint)), p_max_trades: n(EMD.maxt) == null ? null : Math.round(n(EMD.maxt)), p_team: EMD.team || null};
+  if (EMD.mode === 'filter') return {p_search: EMD.search.trim() || null, p_role: EMD.role || null, p_min_balance: n(EMD.minb), p_max_balance: n(EMD.maxb), p_min_trades: n(EMD.mint) == null ? null : Math.round(n(EMD.mint)), p_max_trades: n(EMD.maxt) == null ? null : Math.round(n(EMD.maxt))};
   return {};
 };
 async function emFetch(){
@@ -1679,48 +912,6 @@ async function emRetry(id){
   if (!data || !data.length) return toast('Nothing left to send for that one.');
   if (!confirm('Send the same email to the ' + data.length + ' player' + (data.length === 1 ? '' : 's') + ' it has not reached yet?')) return;
   await emRun(id, data, data[0].subject, data[0].body);
-}
-
-const prizeAdminCard = () => {
-  const rows = PRIZES.map(([id, label]) => {
-    const it = SHOP.find(x => x.id === id), f = PRZFILE[id];
-    if (!it) return `<tr><td colspan="4" class="mut">${label}: not found.</td></tr>`;
-    return `<tr><td>${itemPrev(it)}<div class="mut">${label}</div></td>
-      <td><label class="mut">Name<input id="pzn_${id}" maxlength="30" value="${esc(it.name)}"></label></td>
-      <td>${it.kind === 'icon' ? `<label class="mut">Emoji (or upload an image)<input id="pze_${id}" maxlength="8" placeholder="e.g. 🎄"></label>` : '<span class="mut">Upload an image (about 1000 × 100)</span>'}
-        <div class="row"><label class="up"><input type="file" accept="image/png,image/jpeg,image/webp,image/gif" onchange="pickPrize('${id}',this)" hidden><span class="btn">Choose image</span></label><span class="mut">${f ? esc(f.file.name) : ''}</span></div></td>
-      <td><button onclick="savePrize('${id}')">Save</button></td></tr>`;
-  }).join('');
-  return `<div class="card" style="grid-column:1/-1"><b>🏅 Christmas prizes</b>
-    <p class="mut">The banners and icons the top contributors win if the meter fills. Change the name, upload an image, or (for icons) type an emoji, then press Save. People who already won one see the change right away.</p>
-    <table>${rows}</table></div>`;
-};
-function pickPrize(id, inp){
-  const f = inp.files[0]; inp.value = '';
-  if (!f) return;
-  if (!/^image\/(png|jpeg|webp|gif)$/.test(f.type) || f.size > 10e6) return toast('Choose a PNG, JPG, WebP or GIF under 10 MB.');
-  if (PRZFILE[id]) URL.revokeObjectURL(PRZFILE[id].url);
-  PRZFILE[id] = {file: f, url: URL.createObjectURL(f)};
-  render();
-}
-async function savePrize(id){
-  const it = SHOP.find(x => x.id === id); if (!it) return;
-  const name = ($('#pzn_' + id).value || '').trim(), em = $('#pze_' + id) ? $('#pze_' + id).value.trim() : '', f = PRZFILE[id];
-  let path = null;
-  if (f) {
-    let p;
-    try { p = await prepImage(f.file, f.url, it.kind); } catch (e) { return toast('Could not read that image.'); }
-    if (p.blob.size > 1048576) return toast('That image is still over 1 MB after resizing. Try a smaller one.');
-    path = artPath(it.kind, p.ext);
-    const up = await sb.storage.from('shop-art').upload(path, p.blob, {contentType: p.blob.type});
-    if (up.error) return toast(up.error.message);
-  }
-  const {error} = await sb.rpc('xmas_set_prize', {p_id:id, p_name:name || null, p_path:path, p_emoji:em || null});
-  if (error) { if (path) sb.storage.from('shop-art').remove([path]); return toast(error.message); }
-  if (f) { URL.revokeObjectURL(f.url); delete PRZFILE[id]; }
-  toast('Prize updated!');
-  bust(true);
-  await load();
 }
 
 
@@ -1848,8 +1039,8 @@ function pgShop(){
       : `<button ${+me.balance < +x.price ? 'disabled' : ''} onclick="buyItem('${x.id}')">Buy · ${x.price}</button>`;
     return `<div class="card split"><div>${prev}<div class="mut" style="margin-top:4px">${esc(x.name)}${own ? ' · owned' : ''}</div></div>${btn}</div>`;
   };
-  // only items the owner has listed are for sale (the earned Christmas prizes never are)
-  const sale = SHOP.filter(x => x.listed !== false && !isXmasReward(x));
+  // only items the owner has listed are for sale
+  const sale = SHOP.filter(x => x.listed !== false);
   const by = k => sale.filter(x => x.kind === k).map(card).join('');
   const empty = SHOPERR ? `<div class="card"><b>The shop could not load.</b><p class="mut">${esc(SHOPERR)}</p></div>` : (sale.length ? '' : '<div class="card"><b>The shop is restocking.</b><p class="mut" style="margin-bottom:0">New banners and icons are coming soon. Check back later!</p></div>');
   return `<h1>Shop</h1>${empty}<p class="mut">Spend tokens on banners and icons. They show next to your name everywhere. You have <b>${(+me.balance).toFixed(1)}</b> tokens. Everything you own is in your <a href="#/inventory">Inventory</a>.</p>
@@ -1867,9 +1058,7 @@ function pgAccount(){
   const stat = (l, v) => `<div class="card"><div class="mut">${l}</div><div class="big">${v}</div></div>`;
   const hist = HIST.length ? `<table><tr><th>Time</th><th>Market</th><th>Action</th><th>Tokens</th><th>YES after</th></tr>${HIST.map(r =>
     `<tr><td>${new Date(r.ts).toLocaleString()}</td><td><a href="#/market/${r.market_id}">${esc(r.question)}</a></td><td>${r.kind === 'buy' ? 'Bought' : 'Cashed out'} ${r.side.toUpperCase()}</td><td>${(+r.tokens).toFixed(1)}</td><td>${(+r.price_yes * 100).toFixed(0)}%</td></tr>`).join('')}</table>` : '<p class="mut">No trades yet.</p>';
-  const patBtn = k => `<button class="g${(me.pattern || 'wrapping') === k ? ' sel' : ''}" onclick="look({pattern:'${k}'})">${PATS[k]}</button>`;
-  const patPick = () => `<div class="patgrid">${['winter', 'wrapping', 'ornaments', 'hanukkah', 'kwanzaa', 'solstice', 'posadas', 'lucia', 'nye'].map(patBtn).join('')}</div>`;
-  const pick = (obj, key) => `<div class="row">${Object.entries(obj).map(([k, v]) => `<button class="g${(me[key] || (key === 'pattern' ? 'wrapping' : 'light')) === k ? ' sel' : ''}" onclick="look({${key}:'${k}'})">${v}</button>`).join('')}</div>`;
+  const pick = (obj, key) => `<div class="row">${Object.entries(obj).map(([k, v]) => `<button class="g${(me[key] || (key === 'pattern' ? 'none' : 'light')) === k ? ' sel' : ''}" onclick="look({${key}:'${k}'})">${v}</button>`).join('')}</div>`;
   return `<h1>Account</h1>${acctTabs('account')}
   <div class="card split" style="background:var(--grad)"><div class="row" style="margin:0">${avatar(me.username, 48)}<div>${nm(me.username)}<div class="mut">${me.role}</div></div></div><button class="g" onclick="sb.auth.signOut().then(load)">Log out</button></div>
   <div class="stats">${stat('Tokens', (+me.balance).toFixed(1))}${stat('Net worth', (+s.net_worth || 0).toFixed(1))}${stat('Net profit', (p >= 0 ? '+' : '') + p.toFixed(1))}${stat('Trades', s.trades || 0)}</div>
@@ -1881,7 +1070,7 @@ function pgAccount(){
     <div class="card"><b>Username</b><input id="nu" value="${esc(me.username)}" maxlength="20"><div class="row"><button onclick="rpc('change_username',{p_name:$('#nu').value},'Username updated')">Save username</button></div><p class="mut" style="margin-bottom:0">3-20 letters, numbers, . _ - · once every 24 hours.</p></div>
     <div class="card"><b>Privacy</b><p class="mut">Other players can open your profile from the leaderboards. Choose whether they can see your portfolio and trade history.</p>
       <div class="row"><button class="g${me.show_activity !== false ? ' sel' : ''}" onclick="setVisible(true)">Visible</button><button class="g${me.show_activity === false ? ' sel' : ''}" onclick="setVisible(false)">Hidden</button></div></div>
-    <div class="card"><b>Background</b><p class="mut">Wrapping paper is the default. The holiday backgrounds also recolor the site.</p>${patPick()}</div>
+    <div class="card"><b>Background pattern</b><p class="mut">Pick the pattern behind the page.</p>${pick(PATS, 'pattern')}</div>
     <div class="card"><b>Banner and icon</b><p class="mut">Buy them in the <a href="#/shop">Shop</a>, then equip them from your <a href="#/inventory">Inventory</a>.</p></div>
     <div class="card"><b>Your referral link</b><p class="mut">Earn ${REFERRER_BONUS} tokens for every friend who signs up and confirms their email. They get ${FRIEND_BONUS} too.</p><input readonly value="${esc(refLink())}" onclick="this.select()"><div class="row"><button onclick="navigator.clipboard.writeText(refLink());toast('Link copied!')">Copy link</button></div></div>
     ${me.role === 'user' ? `<div class="card"><b>Have an admin invite code?</b><input id="ic" placeholder="Code"><div class="row"><button onclick="redeem()">Redeem</button></div></div>` : ''}
@@ -1891,12 +1080,11 @@ function pgAccount(){
 // ---------- Inventory ----------
 // everything you own: bought shop items + earned items you hold right now
 function pgInventory(){
-  const xmasLocked = SHOP.filter(x => isXmasReward(x) && !OWN.includes(x.id));
   const mine = SHOP.filter(x => OWN.includes(x.id)).concat(SPECIAL.filter(x => SHELD.includes(x.id)));
   const locked = SPECIAL.filter(x => !SHELD.includes(x.id));
   const card = x => {
     const on = me.icon === x.id || me.banner === x.id;
-    return `<div class="card split"><div>${itemPrev(x)}<div class="mut" style="margin-top:4px">${esc(x.name)}${(x.special || isXmasReward(x)) ? ' <span class="chip">EARNED</span>' : ''}${on ? ' <span class="chip">EQUIPPED</span>' : ''}${x.special ? `<br>${CRIT[x.criteria] || ''}` : ''}</div></div>
+    return `<div class="card split"><div>${itemPrev(x)}<div class="mut" style="margin-top:4px">${esc(x.name)}${x.special ? ' <span class="chip">EARNED</span>' : ''}${on ? ' <span class="chip">EQUIPPED</span>' : ''}${x.special ? `<br>${CRIT[x.criteria] || ''}` : ''}</div></div>
       <button class="g" onclick="equip('${x.kind}','${on ? '' : x.id}')">${on ? 'Unequip' : 'Equip'}</button></div>`;
   };
   const section = (title, kind) => {
@@ -1907,8 +1095,7 @@ function pgInventory(){
     const h = holdersOf(x);
     return `<div class="card"><div class="dim">${itemPrev(x)}</div><div class="mut" style="margin-top:6px">${esc(x.name)} <span class="chip">LOCKED</span><br>Earned by having the ${esc(CRIT[x.criteria] || '').replace(/^./, c => c.toLowerCase())}<br>Held by: ${h.length ? h.map(u => nm(u)).join(' ') : 'nobody yet'}</div></div>`;
   };
-  const xmasCard = x => `<div class="card"><div class="dim">${itemPrev(x)}</div><div class="mut" style="margin-top:6px">${esc(x.name)} <span class="chip">LOCKED</span><br>Hidden behind a door of the Advent Calendar</div></div>`;
-  const earn = locked.map(lockedCard).join('') + xmasLocked.map(xmasCard).join('');
+  const earn = locked.map(lockedCard).join('');
   return `<h1>Account</h1>${acctTabs('inventory')}
   <p class="mut">Everything you own. Equipped items show next to your name everywhere. Buy more in the <a href="#/shop">Shop</a>.</p>
   ${section('Banners', 'banner')}${section('Icons', 'icon')}
@@ -1944,7 +1131,7 @@ function pgIdeas(){
   const own = me.role === 'owner';
   const rows = IDEAS.map(x => `<tr><td>${esc(x.body)}</td>${own ? `<td>${x.profiles ? nm(x.profiles.username) : '?'}</td>` : ''}<td>${new Date(x.created_at).toLocaleDateString()}</td><td><span class="chip">${x.status}</span>${own ? `<div class="row">${['planned', 'done', 'declined'].map(s => `<button class="g" onclick="setIdea(${x.id},'${s}')">${s}</button>`).join('')}</div>` : ''}</td></tr>`).join('');
   return `<h1>Idea Box</h1><p class="mut">Got an idea for the website? New features, fixes, shop items, anything. It goes straight to the owner.</p>
-  <div class="card narrow"><textarea id="ib" rows="4" maxlength="500" placeholder="I think the site should..."></textarea><div class="row"><button class="tk" onclick="sendIdea()">❄️ Send idea</button><span class="mut">Up to 5 per day</span></div></div>
+  <div class="card narrow"><textarea id="ib" rows="4" maxlength="500" placeholder="I think the site should..."></textarea><div class="row"><button onclick="sendIdea()">Send idea</button><span class="mut">Up to 5 per day</span></div></div>
   <h2>${own ? 'All ideas' : 'Your ideas'}</h2>${IDEAS.length ? `<div class="card"><table><tr><th>Idea</th>${own ? '<th>From</th>' : ''}<th>Sent</th><th>Status</th></tr>${rows}</table></div>` : '<p class="mut">None yet.</p>'}`;
 }
 async function sendIdea(){
@@ -1957,9 +1144,8 @@ const setIdea = (id, s) => rpc('set_idea_status', {p_id:id, p_status:s});
 
 // ---------- Streak badge ----------
 const toggleStk = () => { STK_OPEN = !STK_OPEN; render(); };
-const xmasFab = () => XM ? `<a class="xmas-fab" href="#/teams" title="Naughty vs Nice"><span class="tk">${XM.me ? TEAMS[XM.me.team].emoji : '⚔️'}</span><span>${fnum(XM.nice.points)} : ${fnum(XM.naughty.points)}</span></a>` : '';
 function streakBadge(){
-  if (!STK) return XM ? `<div id="stk">${xmasFab()}</div>` : '';
+  if (!STK) return '';
   const n = +STK.streak, t = +STK.today_trades, g = +STK.goal, pct = +STK.bonus_pct;
   const need = Math.max(0, g - t);
   const status = need === 0 ? 'Today\'s goal is done. Your streak is safe.'
@@ -1967,7 +1153,7 @@ function streakBadge(){
   const panel = STK_OPEN ? `<div class="stk-panel"><b>Daily streak</b>
     <p>Streak: <b>${n}</b> day${n === 1 ? '' : 's'}</p><p>Trades today: <b>${t} / ${g}</b></p><p>Cash-out bonus: <b>${pct.toFixed(1)}%</b> of profit</p>
     <p class="mut">${status}</p><p class="mut">+0.1% per streak day, max 10%. Missing a day resets it. Days run midnight to midnight Pacific.</p></div>` : '';
-  return `<div id="stk">${panel}${xmasFab()}<button class="stk-btn${n ? '' : ' off'}" onclick="toggleStk()" aria-label="Streak details" title="Daily trading streak"><span class="tk">🔥</span><b>${n}</b></button></div>`;
+  return `<div id="stk">${panel}<button class="stk-btn${n ? '' : ' off'}" onclick="toggleStk()" aria-label="Streak details" title="Daily trading streak">🔥 <b>${n}</b></button></div>`;
 }
 
 // ---------- shell + router ----------
@@ -1982,26 +1168,24 @@ function render(){
   const pend = PR.filter(p => p.status === 'pending' && !(p.admin_made && p.proposer === me.id)).length;
   const meBn = itemById(me.banner);
   const link = (id, label, badge) => `<a href="#/${id}" class="${id === pg || (id === 'markets' && pg === 'market') || (id === 'leaderboard' && pg === 'user') ? 'on' : ''}">${ico(IC[id])}${label}${badge ? `<span class="chip">${badge}</span>` : ''}</a>`;
-  const pages = {markets: pgMarkets, market: () => pgMarket(+arg), portfolio: pgPortfolio, leaderboard: pgBoard, teams: pgTeams, advent: pgAdvent, santa: pgSanta, user: () => pgUser(decodeURIComponent(arg || '')), shop: pgShop, ideas: pgIdeas, rules: pgRules, suggest: pgSuggest, create: pgCreate, review: pgReview, admin: pgAdmin, account: pgAccount, inventory: pgInventory};
+  const pages = {markets: pgMarkets, market: () => pgMarket(+arg), portfolio: pgPortfolio, leaderboard: pgBoard, user: () => pgUser(decodeURIComponent(arg || '')), shop: pgShop, ideas: pgIdeas, rules: pgRules, suggest: pgSuggest, create: pgCreate, review: pgReview, admin: pgAdmin, account: pgAccount, inventory: pgInventory};
   const ok = {create: staff, review: staff, admin: owner, suggest: !staff};
   const waiting = BLOCKING[pg] && (EXTRAS[pg] || []).some(k => !LOADED[k]);
   const body = !pages[pg] ? '<p>Page not found.</p>' : (pg in ok && !ok[pg]) ? '<p class="mut">You do not have access to this page.</p>' : waiting ? '<p class="mut">Loading...</p>' : pages[pg]();
 
   $('#app').innerHTML = `<div id="shell"><nav><h2>EagleEye Market</h2>
-    ${link('teams', 'Naughty vs Nice')}${link('advent', 'Advent Calendar', doorReady() ? '1' : '')}${link('santa', 'Secret Santa', giftsUnseen() || '')}${link('markets', 'Markets')}${link('portfolio', 'Portfolio')}${link('leaderboard', 'Leaderboard')}${link('shop', 'Shop')}${link('ideas', 'Idea Box', ideaNew() || '')}${link('rules', 'Rules')}
+    ${link('markets', 'Markets')}${link('portfolio', 'Portfolio')}${link('leaderboard', 'Leaderboard')}${link('shop', 'Shop')}${link('ideas', 'Idea Box', ideaNew() || '')}${link('rules', 'Rules')}
     ${staff ? link('create', 'Create market') + link('review', 'Review', pend || '') : link('suggest', 'Suggest a market')}
     ${owner ? link('admin', 'Admin tools') : ''}
     <div class="navref"><span class="mut">Your referral link</span><input readonly value="${esc(refLink())}" onclick="this.select()" aria-label="Your referral link"><button onclick="navigator.clipboard.writeText(refLink());toast('Link copied!')">Copy link</button></div>
     <a href="#/account" class="me${pg === 'account' || pg === 'inventory' ? ' on' : ''}${meBn ? ' bn' : ''}"${meBn ? ` style="${esc(bannerStyle(meBn))}"` : ''}>${avatar(me.username, 30)}<span style="min-width:0"><b style="display:block;overflow:hidden;text-overflow:ellipsis">${esc(me.username)}</b><span class="mut">${(+me.balance).toFixed(0)} tokens</span></span></a>
-    </nav><main>${PAGE_STICKERS}<div id="rb">${giftBanner()}${pg === 'teams' ? '' : xmasBanner()}</div>${body}</main></div><div id="stkw">${streakBadge()}</div>`;
+    </nav><main>${body}</main></div><div id="stkw">${streakBadge()}</div>`;
 
   for (const k in keep) { const el = document.getElementById(k); if (el) el.value = keep[k]; }
   if (pg === 'admin') { showShopPreview(); showSpecialPreview(); }
   if (pg === 'market' && staff && !MTok[+arg]) fetchTrades(+arg);
   if (pg === 'market' && (!PTSat[+arg] || Date.now() - PTSat[+arg] > 60e3)) fetchPts(+arg);
   if (pg === 'user' && arg && !UPtok[decodeURIComponent(arg)]) fetchUser(decodeURIComponent(arg));
-  // opening the Secret Santa page marks your gifts as seen, so the banner goes away on the next refresh
-  if (pg === 'santa' && giftsUnseen() > 0 && !GACK) { GACK = true; sb.rpc('xmas_ack_gifts').then(() => { GACK = false; AT.xm = 0; setTimeout(() => ensureExtras(), 8000); }); }
 }
 
 addEventListener('hashchange', () => { UPtok = {}; render(); scrollTo(0, 0); ensureExtras(); });
