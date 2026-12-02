@@ -47,9 +47,10 @@ nav a.me .av{width:30px;height:30px;font-size:16px;margin:0}
 nav a.me.bn .mut{color:inherit;opacity:.9}
 main{flex:1;padding:30px 38px;min-width:0}
 .card{background:var(--card);border:var(--bw) solid var(--bd);border-radius:8px;padding:16px;margin:0 0 16px;position:relative;box-shadow:inset 0 1px 0 color-mix(in srgb,var(--acc) 26%,transparent)}
-#sbar{position:relative;z-index:2;display:flex;justify-content:center;align-items:center;gap:10px;padding:6px 14px;font-size:12px;line-height:1.2;letter-spacing:.07em;text-transform:uppercase;color:var(--mut);background:color-mix(in srgb,var(--acc) 14%,var(--bg));border-bottom:1px solid var(--bd)}
+#sbar{display:flex;align-items:center;justify-content:center;gap:10px;padding:8px 16px;margin:0 0 14px;border:var(--bw) solid var(--bd);border-radius:18px;background:var(--grad);font-size:12px;line-height:1.2;letter-spacing:.07em;text-transform:uppercase;color:var(--mut);box-shadow:inset 0 1px 0 color-mix(in srgb,var(--acc) 26%,transparent)}
 #sbar i{width:6px;height:6px;border-radius:50%;background:var(--acc);box-shadow:0 0 8px var(--acc)}
 #sbar b{color:var(--fg);font-weight:600;letter-spacing:.04em;font-variant-numeric:tabular-nums}
+@media(min-width:861px){#sbar{margin-right:108px}}   /* stay clear of the streak counter in the top-right corner */
 .tgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px;margin-top:12px}
 .tgrid label{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--mut)}
 .tgrid input[type=color]{width:100%;height:36px;padding:2px;border:var(--bw) solid var(--bd);border-radius:6px;background:var(--card);cursor:pointer}
@@ -1248,13 +1249,13 @@ function render(){
   const waiting = BLOCKING[pg] && (EXTRAS[pg] || []).some(k => !LOADED[k]);
   const body = !pages[pg] ? '<p>Page not found.</p>' : (pg in ok && !ok[pg]) ? '<p class="mut">You do not have access to this page.</p>' : waiting ? '<p class="mut">Loading...</p>' : pages[pg]();
 
-  $('#app').innerHTML = `${seasonBar()}<div id="shell"><nav><h2>EagleEye Market</h2>
+  $('#app').innerHTML = `<div id="shell"><nav><h2>EagleEye Market</h2>
     ${link('markets', 'Markets')}${link('portfolio', 'Portfolio')}${link('leaderboard', 'Leaderboard')}${link('shop', 'Shop')}${link('ideas', 'Idea Box', ideaNew() || '')}${link('rules', 'Rules')}
     ${staff ? link('create', 'Create market') + link('review', 'Review', pend || '') : link('suggest', 'Suggest a market')}
     ${owner ? link('admin', 'Admin tools') : ''}
     <div class="navref"><span class="mut">Your referral link</span><input readonly value="${esc(refLink())}" onclick="this.select()" aria-label="Your referral link"><button onclick="navigator.clipboard.writeText(refLink());toast('Link copied!')">Copy link</button></div>
     <a href="#/account" class="me${pg === 'account' || pg === 'inventory' ? ' on' : ''}${meBn ? ' bn' : ''}"${meBn ? ` style="${esc(bannerStyle(meBn))}"` : ''}>${avatar(me.username, 30)}<span style="min-width:0"><b style="display:block;overflow:hidden;text-overflow:ellipsis">${esc(me.username)}</b><span class="mut">${(+me.balance).toFixed(0)} tokens</span></span></a>
-    </nav><main>${body}</main></div><div id="stkw">${streakBadge()}</div>`;
+    </nav><main>${seasonBar()}${body}</main></div><div id="stkw">${streakBadge()}</div>`;
 
   for (const k in keep) { const el = document.getElementById(k); if (el) el.value = keep[k]; }
   if (pg === 'admin') { showShopPreview(); showSpecialPreview(); }
