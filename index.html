@@ -11,8 +11,8 @@
 <style>
 :root{--bw:1.5px;--onacc:#fff;--onyn:#fff}
 /* ---------- Color theme: players pick a preset or their own colors (Account page); applyTheme() sets the base variables below ---------- */
-:root{--bg:#0b1020;--fg:#f3f5fb;--card:#151b30;--acc:#5aa5ff;--onacc:#fff;--yes:#38b886;--no:#d96a63;--onyn:#fff;--pc:#5aa5ff;--po:.12;--pb:1;
---mut:color-mix(in srgb,var(--fg) 58%,var(--bg));--line:color-mix(in srgb,var(--card) 88%,var(--fg));--bd:color-mix(in srgb,var(--card) 70%,var(--fg));--hov:color-mix(in srgb,var(--card) 84%,var(--acc));--side:color-mix(in srgb,var(--bg) 55%,var(--card))}
+:root{--bg:#071233;--fg:#f3f6ff;--card:#102048;--acc:#3d97ff;--onacc:#fff;--yes:#38b886;--no:#d96a63;--onyn:#fff;--pc:#3d97ff;--po:.14;--pb:1;
+--mut:color-mix(in srgb,var(--fg) 58%,var(--bg));--line:color-mix(in srgb,var(--card) 80%,var(--acc));--bd:color-mix(in srgb,var(--card) 58%,var(--acc));--hov:color-mix(in srgb,var(--card) 84%,var(--acc));--side:color-mix(in srgb,var(--bg) 55%,var(--card))}
 :root{--grad:linear-gradient(120deg,color-mix(in srgb,var(--acc) 32%,var(--card)),color-mix(in srgb,var(--acc) 8%,var(--card)))}
 /* Background pattern lives on a fixed layer, so it stays put while the page scrolls */
 body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:var(--po);filter:brightness(var(--pb))}
@@ -51,7 +51,7 @@ main{flex:1;padding:30px 38px;min-width:0}
 .tgrid label{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--mut)}
 .tgrid input[type=color]{width:100%;height:36px;padding:2px;border:var(--bw) solid var(--bd);border-radius:6px;background:var(--card);cursor:pointer}
 .tsl{display:flex;flex-direction:column;gap:2px;font-size:13px;color:var(--mut);margin-top:10px}.tsl span{color:var(--fg);font-weight:600}
-.sw{display:inline-block;width:36px;height:14px;border-radius:4px;vertical-align:middle;margin-right:7px;border:1px solid #ffffff33}
+.plist{display:flex;flex-direction:column;gap:6px;margin-top:10px}.plist button{width:100%;text-align:left;padding:9px 12px}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:16px}
 .grid .card{margin:0}
 .two{display:grid;grid-template-columns:2fr 1fr;gap:18px;margin-top:16px}
@@ -146,9 +146,9 @@ th{color:var(--acc);font-weight:600;font-size:12px;border-bottom:var(--bw) solid
 .sm .lbr{min-height:46px}
 .sm .lbr .nm{font-size:14px}
 #stk{position:fixed;top:26px;right:36px;z-index:8;display:flex;flex-direction:column-reverse;align-items:flex-end;gap:10px}
-.stk-btn{display:flex;align-items:center;justify-content:center;gap:6px;min-width:112px;min-height:52px;padding:0 18px;border:0;border-radius:999px;font-size:18px;line-height:1;font-weight:700;color:#fff;background:linear-gradient(135deg,#7dd3fc,#3b82f6 55%,#1d4ed8);box-shadow:0 6px 22px #3b82f6bb,inset 0 0 0 2px #ffffff77;text-shadow:0 1px 3px #0b2a6a88}
-.stk-btn.off{background:linear-gradient(135deg,#bae6fd,#60a5fa);box-shadow:0 4px 14px #60a5fa88,inset 0 0 0 2px #ffffff77}
-.stk-btn b{font-size:18px}
+.stk-btn{display:flex;align-items:center;justify-content:center;gap:6px;box-sizing:border-box;width:112px;height:52px;padding:0;overflow:hidden;border:0;border-radius:999px;font-size:30px;line-height:1;font-weight:700;color:#fff;background:linear-gradient(135deg,#38c0ff,#1f6bff 55%,#1236d6);box-shadow:0 6px 24px #1f6bffcc,inset 0 0 0 2px #ffffff88;text-shadow:0 1px 3px #0b2a6a88}
+.stk-btn.off{background:linear-gradient(135deg,#38c0ff,#1f6bff 55%,#1236d6);box-shadow:0 6px 24px #1f6bffcc,inset 0 0 0 2px #ffffff88}
+.stk-btn b{font-size:28px}
 .stk-btn:hover{filter:brightness(1.1)}
 @keyframes stkpulse{0%,100%{transform:scale(1)}50%{transform:scale(1.05)}}
 .stk-btn:not(.off){animation:stkpulse 2.6s ease-in-out infinite}
@@ -248,7 +248,7 @@ const LBCOL = {tokens:'Tokens', trades:'Trades', profit:'Profit'};
 const AV = ['🦅','🐺','🦊','🐼','🐯','🦁','🐸','🐙','🦉','🐧','🦄','🐲','🚀','⚡','🌙','🔥','🎯','🎲','🎸','📈','🧠','👾','🎨','🏀'];
 // ---------- color theme: presets + custom colors (saved per player in profiles.colors) ----------
 const PRESETS = {
-  default:  {name:'Default',        bg:'#0b1020', card:'#151b30', fg:'#f3f5fb', btn:'#ffffff', acc:'#5aa5ff', pc:'#5aa5ff', bgv:130, bgo:100, pb:100, po:12},
+  default:  {name:'Default',        bg:'#071233', card:'#102048', fg:'#f3f6ff', btn:'#ffffff', acc:'#3d97ff', pc:'#3d97ff', bgv:150, bgo:100, pb:100, po:14},
   classic:  {name:'Classic dark',   bg:'#050506', card:'#0e0f12', fg:'#ececf0', btn:'#ffffff', acc:'#5b9bff', pc:'#3a4458', bgv:100, bgo:100, pb:100, po:30},
   violet:   {name:'Midnight violet',bg:'#0f0a24', card:'#1d1640', fg:'#f2edff', btn:'#ffffff', acc:'#a97bff', pc:'#a97bff', bgv:140, bgo:100, pb:100, po:14},
   ocean:    {name:'Ocean',          bg:'#05141d', card:'#0d2a3a', fg:'#e8f7fb', btn:'#032430', acc:'#2dd4cf', pc:'#2dd4cf', bgv:130, bgo:100, pb:100, po:12},
@@ -1150,11 +1150,11 @@ function pgInventory(){
 }
 const themeCard = () => {
   const t = DRAFT || themeOf(me.colors);
-  const presets = Object.entries(PRESETS).map(([k, p]) => `<button class="g${t.preset === k ? ' sel' : ''}" onclick="usePreset('${k}')"><span class="sw" style="background:linear-gradient(90deg,${p.bg} 0 34%,${p.card} 34% 67%,${p.acc} 67%)"></span>${p.name}</button>`).join('');
+  const presets = Object.entries(PRESETS).map(([k, p]) => `<button class="g${t.preset === k ? ' sel' : ''}" onclick="usePreset('${k}')">${p.name}</button>`).join('');
   const colors = THEME_COLORS.map(([k, l]) => `<label>${l}<input type="color" value="${t[k]}" oninput="tweak('${k}',this.value)"></label>`).join('');
   const sliders = THEME_SLIDERS.map(([k, l, mx]) => `<label class="tsl"><div class="split" style="margin:0"><span>${l}</span><span id="tv-${k}">${t[k]}%</span></div><input type="range" min="0" max="${mx}" value="${t[k]}" oninput="tweak('${k}',+this.value)"></label>`).join('');
   return `<div class="card"><b>Color theme</b><p class="mut">Start from a preset, then change anything you like. Changes preview right away; press Save to keep them.</p>
-    <div class="row">${presets}</div>
+    <div class="plist">${presets}</div>
     <div class="tgrid">${colors}</div>${sliders}
     <div class="row"><button onclick="saveTheme()">Save theme</button><button class="g" onclick="resetTheme()">Reset to default</button></div></div>`;
 };
