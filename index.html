@@ -47,6 +47,9 @@ nav a.me .av{width:30px;height:30px;font-size:16px;margin:0}
 nav a.me.bn .mut{color:inherit;opacity:.9}
 main{flex:1;padding:30px 38px;min-width:0}
 .card{background:var(--card);border:var(--bw) solid var(--bd);border-radius:8px;padding:16px;margin:0 0 16px;position:relative;box-shadow:inset 0 1px 0 color-mix(in srgb,var(--acc) 26%,transparent)}
+#sbar{position:relative;z-index:2;display:flex;justify-content:center;align-items:center;gap:10px;padding:6px 14px;font-size:12px;line-height:1.2;letter-spacing:.07em;text-transform:uppercase;color:var(--mut);background:color-mix(in srgb,var(--acc) 14%,var(--bg));border-bottom:1px solid var(--bd)}
+#sbar i{width:6px;height:6px;border-radius:50%;background:var(--acc);box-shadow:0 0 8px var(--acc)}
+#sbar b{color:var(--fg);font-weight:600;letter-spacing:.04em;font-variant-numeric:tabular-nums}
 .tgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px;margin-top:12px}
 .tgrid label{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--mut)}
 .tgrid input[type=color]{width:100%;height:36px;padding:2px;border:var(--bw) solid var(--bd);border-radius:6px;background:var(--card);cursor:pointer}
@@ -331,10 +334,11 @@ const lbRow = (i, u, val, s) => {
 const SEASON_END = new Date('2027-01-01T00:00:00-08:00');
 function cdText(){
   const ms = SEASON_END - Date.now();
-  if (ms <= 0) return 'The season has ended. Trading is closed.';
-  const s = Math.floor(ms / 1000), d = Math.floor(s / 86400), h = Math.floor(s % 86400 / 3600), m = Math.floor(s % 3600 / 60);
-  return `Season ends ${SEASON_END.toLocaleString([], {dateStyle:'medium', timeStyle:'short'})} · ${d}d ${h}h ${m}m ${s % 60}s left`;
+  if (ms <= 0) return 'Trading is closed';
+  const s = Math.floor(ms / 1000), p = n => String(n).padStart(2, '0');
+  return `${Math.floor(s / 86400)}d ${p(Math.floor(s % 86400 / 3600))}h ${p(Math.floor(s % 3600 / 60))}m ${p(s % 60)}s`;
 }
+const seasonBar = () => `<div id="sbar"><i></i><span>${Date.now() >= SEASON_END ? 'Season ended' : 'Season ends Jan 1, 2027'}</span><b id="cd">${cdText()}</b></div>`;
 let seasonOver = Date.now() >= SEASON_END;
 setInterval(() => {
   const e = $('#cd');
@@ -1244,7 +1248,7 @@ function render(){
   const waiting = BLOCKING[pg] && (EXTRAS[pg] || []).some(k => !LOADED[k]);
   const body = !pages[pg] ? '<p>Page not found.</p>' : (pg in ok && !ok[pg]) ? '<p class="mut">You do not have access to this page.</p>' : waiting ? '<p class="mut">Loading...</p>' : pages[pg]();
 
-  $('#app').innerHTML = `<div id="shell"><nav><h2>EagleEye Market</h2>
+  $('#app').innerHTML = `${seasonBar()}<div id="shell"><nav><h2>EagleEye Market</h2>
     ${link('markets', 'Markets')}${link('portfolio', 'Portfolio')}${link('leaderboard', 'Leaderboard')}${link('shop', 'Shop')}${link('ideas', 'Idea Box', ideaNew() || '')}${link('rules', 'Rules')}
     ${staff ? link('create', 'Create market') + link('review', 'Review', pend || '') : link('suggest', 'Suggest a market')}
     ${owner ? link('admin', 'Admin tools') : ''}
