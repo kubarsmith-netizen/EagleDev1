@@ -332,7 +332,7 @@ const lbRow = (i, u, val, s) => {
   return `<a class="lbr${me && u === me.username ? ' mine' : ''}" href="#/user/${encodeURIComponent(u)}"${bn ? ` style="${esc(bannerStyle(bn))}"` : ''}><span class="rank r${i < 3 ? i + 1 : 0}">${i + 1}</span><span>${nm(u, s, true)}</span><span class="val">${val}</span></a>`;
 };
 
-const SEASON_END = new Date('2027-01-01T00:00:00-08:00');
+const SEASON_END = new Date('2026-12-18T15:20:00-08:00');
 function cdText(){
   const ms = SEASON_END - Date.now();
   if (ms <= 0) return 'Trading is closed';
@@ -777,7 +777,7 @@ const hrs = s => +((+s || 3600) / 3600).toFixed(2) + 'h';
 const statusRows = (list, who) => list.map(p => `<tr><td>${esc(p.question)}</td>${who ? `<td>${p.profiles ? nm(p.profiles.username) : 'deleted user'}</td>` : ''}<td>${hrs(p.cooldown_seconds)}</td><td><span class="chip">${p.status}</span></td><td>${p.note ? esc(p.note) : '<span class="mut">none</span>'}</td></tr>`).join('');
 
 const pgRules = () => `<h1>Rules</h1><div class="card" style="max-width:760px">
-  <h2 style="margin-top:0">The season</h2><p>The season ends on <b>January 1, 2027 at 12:00 AM Pacific Time (midnight at the end of December 31)</b>. The countdown is at the top of every page. When it reaches zero, trading closes.</p>
+  <h2 style="margin-top:0">The season</h2><p>The season ends on <b>December 18, 2026 at 3:20 PM Pacific Time</b>. The countdown is at the top of every page. When it reaches zero, trading closes.</p>
   <h2>Your tokens</h2><p>Everyone starts with <b>1,000 tokens</b> (players who join during December start with <b>2,000</b>). Tokens are free, there is nothing to buy with real money, and they cannot be bought or sold. You can spend tokens on profile icons and banners in the Shop.</p>
   <h2>Trading</h2><p>You can trade on any open market. Buy YES or NO with your tokens. The odds move as people buy, so buying early at a low price pays more if you are right. You can cash out a position before the market resolves. Everyone can trade every open market, including markets they suggested.</p>
   <p><b>Cooldown:</b> after you buy in a market, you cannot buy or cash out in that same market until its cooldown ends. Cashing out does not start a new cooldown. You can hold one position per market at a time, so cash out before betting again. The length is shown on each market page.</p>
