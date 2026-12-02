@@ -47,10 +47,8 @@ nav a.me .av{width:30px;height:30px;font-size:16px;margin:0}
 nav a.me.bn .mut{color:inherit;opacity:.9}
 main{flex:1;padding:30px 38px;min-width:0}
 .card{background:var(--card);border:var(--bw) solid var(--bd);border-radius:8px;padding:16px;margin:0 0 16px;position:relative;box-shadow:inset 0 1px 0 color-mix(in srgb,var(--acc) 26%,transparent)}
-#sbar{display:flex;align-items:center;justify-content:center;gap:10px;padding:8px 16px;margin:0 0 14px;border:var(--bw) solid var(--bd);border-radius:18px;background:var(--grad);font-size:12px;line-height:1.2;letter-spacing:.07em;text-transform:uppercase;color:var(--mut);box-shadow:inset 0 1px 0 color-mix(in srgb,var(--acc) 26%,transparent)}
-#sbar i{width:6px;height:6px;border-radius:50%;background:var(--acc);box-shadow:0 0 8px var(--acc)}
-#sbar b{color:var(--fg);font-weight:600;letter-spacing:.04em;font-variant-numeric:tabular-nums}
-@media(min-width:861px){#sbar{margin-right:108px}}   /* stay clear of the streak counter in the top-right corner */
+main>.card.split:first-child{background:var(--card);border-top:var(--bw) solid var(--acc)}
+@media(min-width:861px){main>.card.split:first-child{margin-right:108px}}   /* stay clear of the streak counter in the top-right corner */
 .tgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px;margin-top:12px}
 .tgrid label{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--mut)}
 .tgrid input[type=color]{width:100%;height:36px;padding:2px;border:var(--bw) solid var(--bd);border-radius:6px;background:var(--card);cursor:pointer}
@@ -332,14 +330,14 @@ const lbRow = (i, u, val, s) => {
   return `<a class="lbr${me && u === me.username ? ' mine' : ''}" href="#/user/${encodeURIComponent(u)}"${bn ? ` style="${esc(bannerStyle(bn))}"` : ''}><span class="rank r${i < 3 ? i + 1 : 0}">${i + 1}</span><span>${nm(u, s, true)}</span><span class="val">${val}</span></a>`;
 };
 
-const SEASON_END = new Date('2026-12-18T15:20:00-08:00');
+const SEASON_END = new Date('2027-01-01T00:00:00-08:00');
 function cdText(){
   const ms = SEASON_END - Date.now();
-  if (ms <= 0) return 'Trading is closed';
-  const s = Math.floor(ms / 1000), p = n => String(n).padStart(2, '0');
-  return `${Math.floor(s / 86400)}d ${p(Math.floor(s % 86400 / 3600))}h ${p(Math.floor(s % 3600 / 60))}m ${p(s % 60)}s`;
+  if (ms <= 0) return 'The season has ended. Trading is closed.';
+  const s = Math.floor(ms / 1000), d = Math.floor(s / 86400), h = Math.floor(s % 86400 / 3600), m = Math.floor(s % 3600 / 60);
+  return `Season ends ${SEASON_END.toLocaleString([], {dateStyle:'medium', timeStyle:'short'})} · ${d}d ${h}h ${m}m ${s % 60}s left`;
 }
-const seasonBar = () => `<div id="sbar"><i></i><span>${Date.now() >= SEASON_END ? 'Season ended' : 'Season ends Jan 1, 2027'}</span><b id="cd">${cdText()}</b></div>`;
+const seasonBar = () => `<div class="card split"><span><span class="chip">SEASON</span> <b id="cd" style="font-weight:500">${cdText()}</b></span><a href="#/rules">Rules</a></div>`;
 let seasonOver = Date.now() >= SEASON_END;
 setInterval(() => {
   const e = $('#cd');
@@ -777,7 +775,7 @@ const hrs = s => +((+s || 3600) / 3600).toFixed(2) + 'h';
 const statusRows = (list, who) => list.map(p => `<tr><td>${esc(p.question)}</td>${who ? `<td>${p.profiles ? nm(p.profiles.username) : 'deleted user'}</td>` : ''}<td>${hrs(p.cooldown_seconds)}</td><td><span class="chip">${p.status}</span></td><td>${p.note ? esc(p.note) : '<span class="mut">none</span>'}</td></tr>`).join('');
 
 const pgRules = () => `<h1>Rules</h1><div class="card" style="max-width:760px">
-  <h2 style="margin-top:0">The season</h2><p>The season ends on <b>December 18, 2026 at 3:20 PM Pacific Time</b>. The countdown is at the top of every page. When it reaches zero, trading closes.</p>
+  <h2 style="margin-top:0">The season</h2><p>The season ends on <b>January 1, 2027 at 12:00 AM Pacific Time (midnight at the end of December 31)</b>. The countdown is at the top of every page. When it reaches zero, trading closes.</p>
   <h2>Your tokens</h2><p>Everyone starts with <b>1,000 tokens</b> (players who join during December start with <b>2,000</b>). Tokens are free, there is nothing to buy with real money, and they cannot be bought or sold. You can spend tokens on profile icons and banners in the Shop.</p>
   <h2>Trading</h2><p>You can trade on any open market. Buy YES or NO with your tokens. The odds move as people buy, so buying early at a low price pays more if you are right. You can cash out a position before the market resolves. Everyone can trade every open market, including markets they suggested.</p>
   <p><b>Cooldown:</b> after you buy in a market, you cannot buy or cash out in that same market until its cooldown ends. Cashing out does not start a new cooldown. You can hold one position per market at a time, so cash out before betting again. The length is shown on each market page.</p>
