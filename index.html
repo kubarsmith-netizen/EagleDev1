@@ -195,6 +195,9 @@ main{position:relative}
 nav a{white-space:nowrap;gap:9px}
 @media(min-width:861px){#shell{padding:22px}nav{top:22px;height:calc(100vh - 44px);border:var(--bw) solid var(--bd);border-radius:18px}main{padding-top:8px;padding-bottom:70px}}
 @media(max-width:860px){#shell{padding:14px}.pgstk{display:none}}
+.bk{display:flex;gap:14px;overflow-x:auto;align-items:flex-start;padding-bottom:8px}.bk .col{min-width:240px;flex:0 0 240px}.bk h3{margin:0 0 8px;font-size:14px}
+.mt{border:var(--bw) solid var(--bd);border-radius:10px;padding:8px 10px;margin-bottom:10px;font-size:14px}.mt .p{display:flex;justify-content:space-between;gap:8px;padding:2px 0}.mt .p.w b{color:var(--acc)}
+.fl{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(320px,1fr))}.fl .card{margin:0}
 </style>
 <link rel="icon" href="/favicon.ico">
 <!-- Web Monetization (Interledger / Open Payments): invisible, no UI, no tracking.
@@ -237,6 +240,7 @@ const root = document.documentElement;
 let REV = null, me = null, markets = [], P = [], CD = [], T = [], LB = [], STAFF = [], INV = [], PR = [], FINAL = [], ACT = {}, MT = {}, MTok = {}, FILTER = 'open';
 let STK = null, SBD = [], STK_OPEN = false;
 let UP = {}, UPtok = {};
+let FR = [], FRX = {trades: [], gifts: []}, H2H = [], TN = [], SE = [], TND = {}, TNOPEN = null, TNS = null, TNSIG = '', GIFT = {kind: 'tokens'};
 let SHOPERR = '', CO = {}, SHOP = [], OWN = [], STAT = null, HIST = [], IDEAS = [];
 let SHOPFILE = null, SHOPFILE_URL = '';
 // special (earned) banners and icons
@@ -295,7 +299,7 @@ const AVURL = SUPABASE_URL + '/storage/v1/object/public/avatars/';
 const SHOPURL = SUPABASE_URL + '/storage/v1/object/public/shop-art/';
 const PATS = {none:'None', dots:'Dots', grid:'Grid', lines:'Lines'};
 const CRIT = {top_streak:'Highest daily streak (ties share it)', top_referrals:'Most referrals (ties share it)', top_trades:'Most trades in the Trading Frenzy (ties share it)'};
-const IC = {markets:'M3 17l6-6 4 4 8-8M15 7h6v6', portfolio:'M3 8h18v12H3zM8 8V5h8v3', leaderboard:'M6 20V10M12 20V4M18 20v-7', shop:'M5 7h14l-1 13H6zM9 7a3 3 0 016 0', rules:'M6 3h12v18H6zM9 8h6M9 12h6', suggest:'M12 5v14M5 12h14', create:'M12 5v14M5 12h14', review:'M5 12l5 5 9-10', admin:'M12 3l8 3v6c0 5-4 8-8 9-4-1-8-4-8-9V6z', ideas:'M9 18h6M10 21h4M12 3a6 6 0 00-4 10.5c.7.7 1 1.5 1 2.5h6c0-1 .3-1.8 1-2.5A6 6 0 0012 3z'};
+const IC = {markets:'M3 17l6-6 4 4 8-8M15 7h6v6', portfolio:'M3 8h18v12H3zM8 8V5h8v3', leaderboard:'M6 20V10M12 20V4M18 20v-7', shop:'M5 7h14l-1 13H6zM9 7a3 3 0 016 0', rules:'M6 3h12v18H6zM9 8h6M9 12h6', suggest:'M12 5v14M5 12h14', create:'M12 5v14M5 12h14', review:'M5 12l5 5 9-10', admin:'M12 3l8 3v6c0 5-4 8-8 9-4-1-8-4-8-9V6z', friends:'M12 12a4 4 0 100-8 4 4 0 000 8zM4 21c0-4 3.6-7 8-7s8 3 8 7', h2h:'M4 4l16 16M20 4L4 20M9 4H4v5M15 20h5v-5', tournaments:'M8 4h8v6a4 4 0 01-8 0zM8 6H4v2a3 3 0 003 3M16 6h4v2a3 3 0 01-3 3M12 14v4M8 20h8', ideas:'M9 18h6M10 21h4M12 3a6 6 0 00-4 10.5c.7.7 1 1.5 1 2.5h6c0-1 .3-1.8 1-2.5A6 6 0 0012 3z'};
 const svg = d => `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="${d}"/></svg>`;
 const ico = d => d[0] === '@' ? `<span class="ni">${d.slice(1)}</span>` : svg(d);
 
@@ -386,7 +390,7 @@ const mState = m => m.status !== 'open' ? (m.outcome === 'void' ? 'Cancelled' : 
 function info(m){
   const cd = CD.find(c => c.market_id === m.id);
   const until = cd ? cd.until : 0;
-  return {y: py(m), open: m.status === 'open', closed: !!(m.closes_at && new Date(m.closes_at) <= Date.now()) || Date.now() >= SEASON_END, locked: until > Date.now(), until, own: m.creator === me.id, prop: m.proposer_id === me.id};
+  return {y: py(m), open: m.status === 'open', closed: !!(m.closes_at && new Date(m.closes_at) <= Date.now()) || Date.now() >= SEASON_END, locked: !(TNS && (TNS.live || TNS.ffa)) && until > Date.now(), until, own: m.creator === me.id, prop: m.proposer_id === me.id};
 }
 
 async function fetchPts(id){
@@ -469,11 +473,15 @@ const HEAVY = new Set(['co', 'shop', 'special']);
 const COSM = new Set(['buy_item', 'equip_item', 'set_look', 'set_theme', 'set_avatar_path', 'change_username', 'reset_avatar', 'set_role', 'redeem_invite']);
 let PTS = {}, PTSat = {}, IDEAN = 0;
 const bust = all => { for (const k in AT) if (all || !HEAVY.has(k)) AT[k] = 0; PTSat = {}; };
-const TTL = {ev:120e3, act:90e3, pts:60e3, lb:45e3, final:300e3, staff:120e3, inv:120e3, pr:90e3, streak:60e3, sboard:90e3, co:300e3, shop:600e3, special:300e3, te:30e3, stats:30e3, hist:30e3, ideas:60e3};
-const EXTRAS = {markets:['act'], market:[], leaderboard:['lb','final','sboard'], admin:['staff','inv','final','special'], suggest:['pr'], review:['pr'], shop:['shop'], account:['stats','hist','shop'], inventory:['shop','special'], ideas:['ideas']};
-const BLOCKING = {leaderboard:1, admin:1, suggest:1, review:1, shop:1, account:1, inventory:1, ideas:1};
+const TTL = {ev:120e3, act:90e3, pts:60e3, lb:45e3, final:300e3, staff:120e3, inv:120e3, pr:90e3, streak:60e3, sboard:90e3, co:300e3, shop:600e3, special:300e3, te:30e3, stats:30e3, hist:30e3, ideas:60e3, fr:60e3, frx:30e3, h2h:30e3, tn:30e3};
+const EXTRAS = {markets:['act'], market:[], leaderboard:['lb','final','sboard'], admin:['staff','inv','final','special'], suggest:['pr'], review:['pr'], shop:['shop'], account:['stats','hist','shop'], inventory:['shop','special'], ideas:['ideas'], friends:['fr','frx','shop'], h2h:['h2h','fr'], tournaments:['tn','fr']};
+const BLOCKING = {leaderboard:1, admin:1, suggest:1, review:1, shop:1, account:1, inventory:1, ideas:1, friends:1, h2h:1, tournaments:1};
 
 const FETCH = {
+  fr: async () => { const r = await sb.rpc('my_friends'); FR = r.data || []; return r; },
+  frx: async () => { const [a, b] = await Promise.all([sb.rpc('friend_trades'), sb.rpc('my_gifts')]); FRX = {trades: a.data || [], gifts: b.data || []}; return a.error ? a : b; },
+  h2h: async () => { const r = await sb.rpc('my_h2h'); H2H = r.data || []; return r; },
+  tn: async () => { const [a, b] = await Promise.all([sb.rpc('tournament_overview'), sb.rpc('site_events_list')]); TN = a.data || []; SE = b.data || []; return a.error ? a : b; },
   ev: async () => { const r = await sb.rpc('referral_event_info'); REV = r.data || null; return r; },
   act: async () => { const r = await sb.rpc('market_activity'); ACT = {}; (r.data || []).forEach(x => { ACT[x.market_id] = x.recent; }); return r; },
   pts: async () => { const r = await sb.rpc('price_points'); T = r.data || []; return r; },
@@ -523,7 +531,7 @@ async function ensureExtras(){
   if (!me) return;
   const page = (location.hash.slice(2) || 'markets').split('/')[0];
   const keys = new Set(EXTRAS[page] || []);
-  ['ev', 'streak', 'co', 'shop', 'special'].forEach(k => keys.add(k));
+  ['ev', 'streak', 'co', 'shop', 'special', 'fr'].forEach(k => keys.add(k));
   if (me.role !== 'user') keys.add('pr');
   if (me.role === 'owner') keys.add('ideas');
   const stale = [...keys].filter(k => !AT[k] || Date.now() - AT[k] > TTL[k]);
@@ -535,7 +543,7 @@ async function ensureExtras(){
     LOADED[k] = true;
   }));
   const cur = (location.hash.slice(2) || 'markets').split('/')[0];
-  const quiet = ['ev', 'streak'];
+  const quiet = ['ev', 'streak', 'fr'];
   if (stale.every(k => quiet.includes(k)) && cur === page) {
     const sw = $('#stkw'); if (sw) sw.innerHTML = streakBadge();
     return;
@@ -548,6 +556,7 @@ function resetCaches(){
   for (const k in LOADED) delete LOADED[k];
   STK = null; SBD = []; STK_OPEN = false; UP = {}; UPtok = {}; CO = {}; SHOP = []; OWN = []; STAT = null; HIST = []; IDEAS = [];
   SPECIAL = []; SHELD = []; SHOLD = [];
+  FR = []; FRX = {trades: [], gifts: []}; H2H = []; TN = []; SE = []; TND = {}; TNOPEN = null; TNS = null; TNSIG = '';
   PTS = {}; PTSat = {}; IDEAN = 0;
 }
 
@@ -1242,18 +1251,18 @@ function render(){
   const pend = PR.filter(p => p.status === 'pending' && !(p.admin_made && p.proposer === me.id)).length;
   const meBn = itemById(me.banner);
   const link = (id, label, badge) => `<a href="#/${id}" class="${id === pg || (id === 'markets' && pg === 'market') || (id === 'leaderboard' && pg === 'user') ? 'on' : ''}">${ico(IC[id])}${label}${badge ? `<span class="chip">${badge}</span>` : ''}</a>`;
-  const pages = {markets: pgMarkets, market: () => pgMarket(+arg), portfolio: pgPortfolio, leaderboard: pgBoard, user: () => pgUser(decodeURIComponent(arg || '')), shop: pgShop, ideas: pgIdeas, rules: pgRules, suggest: pgSuggest, create: pgCreate, review: pgReview, admin: pgAdmin, account: pgAccount, inventory: pgInventory};
+  const pages = {markets: pgMarkets, market: () => pgMarket(+arg), portfolio: pgPortfolio, leaderboard: pgBoard, user: () => pgUser(decodeURIComponent(arg || '')), shop: pgShop, ideas: pgIdeas, rules: pgRules, suggest: pgSuggest, create: pgCreate, review: pgReview, admin: pgAdmin, account: pgAccount, inventory: pgInventory, friends: pgFriends, h2h: pgH2H, tournaments: pgTournaments};
   const ok = {create: staff, review: staff, admin: owner, suggest: !staff};
   const waiting = BLOCKING[pg] && (EXTRAS[pg] || []).some(k => !LOADED[k]);
   const body = !pages[pg] ? '<p>Page not found.</p>' : (pg in ok && !ok[pg]) ? '<p class="mut">You do not have access to this page.</p>' : waiting ? '<p class="mut">Loading...</p>' : pages[pg]();
 
   $('#app').innerHTML = `<div id="shell"><nav><h2>EagleEye Market</h2>
-    ${link('markets', 'Markets')}${link('portfolio', 'Portfolio')}${link('leaderboard', 'Leaderboard')}${link('shop', 'Shop')}${link('ideas', 'Idea Box', ideaNew() || '')}${link('rules', 'Rules')}
+    ${link('markets', 'Markets')}${link('portfolio', 'Portfolio')}${link('leaderboard', 'Leaderboard')}${link('friends', 'Friends', frs('incoming').length || '')}${link('h2h', 'Head-to-Head')}${link('tournaments', 'Tournaments')}${link('shop', 'Shop')}${link('ideas', 'Idea Box', ideaNew() || '')}${link('rules', 'Rules')}
     ${staff ? link('create', 'Create market') + link('review', 'Review', pend || '') : link('suggest', 'Suggest a market')}
     ${owner ? link('admin', 'Admin tools') : ''}
     <div class="navref"><span class="mut">Your referral link</span><input readonly value="${esc(refLink())}" onclick="this.select()" aria-label="Your referral link"><button onclick="navigator.clipboard.writeText(refLink());toast('Link copied!')">Copy link</button></div>
     <a href="#/account" class="me${pg === 'account' || pg === 'inventory' ? ' on' : ''}${meBn ? ' bn' : ''}"${meBn ? ` style="${esc(bannerStyle(meBn))}"` : ''}>${avatar(me.username, 30)}<span style="min-width:0"><b style="display:block;overflow:hidden;text-overflow:ellipsis">${esc(me.username)}</b><span class="mut">${(+me.balance).toFixed(0)} tokens</span></span></a>
-    </nav><main>${seasonBar()}${body}</main></div><div id="stkw">${streakBadge()}</div>`;
+    </nav><main>${seasonBar()}<div id="lvbar">${liveBar()}</div>${body}</main></div><div id="stkw">${streakBadge()}</div>`;
 
   for (const k in keep) { const el = document.getElementById(k); if (el) el.value = keep[k]; }
   if (pg === 'admin') { showShopPreview(); showSpecialPreview(); }
@@ -1391,7 +1400,207 @@ async function checkReferralAlerts(){
 }
 setInterval(() => { if (!document.hidden) checkReferralAlerts(); }, 60000);
 
-load().then(checkReferralAlerts);
+
+// ================= Friends, Head-to-Head, Tournaments, Free-for-all =================
+const pct = v => v == null ? '–' : (v >= 0 ? '+' : '') + (v * 100).toFixed(1) + '%';
+const when = iso => new Date(iso).toLocaleString([], {month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit'});
+const mmss = ms => { const s = Math.max(0, Math.round(ms / 1000)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
+const frs = st => FR.filter(f => f.status === st);
+const defStart = () => toLocalInput(new Date(Date.now() + 10 * 60e3).toISOString());
+
+function liveBar(){
+  if (!TNS) return '';
+  let h = '';
+  if (TNS.ffa) h += `<div class="card split"><span><span class="chip">FREE-FOR-ALL</span> <b style="font-weight:500">${esc(TNS.ffa.name)}: no cooldowns, no limits until ${when(TNS.ffa.ends_at)}</b></span><a href="#/markets">Trade</a></div>`;
+  if (TNS.live) { const l = TNS.live; h += `<div class="card split"><span><span class="chip">MATCH LIVE</span> <b style="font-weight:500">${esc(l.name)}: you vs ${esc(l.opponent)} · <span id="tnt">${mmss(new Date(l.window_end) - Date.now())}</span> left · you ${pct(l.my_pct)}, them ${pct(l.opp_pct)} · no cooldowns</b></span><a href="#/markets">Trade</a></div>`; }
+  else if (TNS.next) h += `<div class="card split"><span><span class="chip">NEXT</span> <b style="font-weight:500">${esc(TNS.next.name)} ${TNS.next.kind === 'match' ? 'match' : 'starts'} ${when(TNS.next.at)}</b></span><a href="#/tournaments">View</a></div>`;
+  return h;
+}
+async function pollTn(){
+  if (!me || document.hidden) return;
+  const {data} = await sb.rpc('my_tournament_state');
+  const sig = JSON.stringify(data || null);
+  if (sig === TNSIG) return;
+  const was = !!(TNS && (TNS.live || TNS.ffa)), had = TNS && TNS.live;
+  TNS = data; TNSIG = sig;
+  const isNow = !!(TNS && (TNS.live || TNS.ffa));
+  const el = $('#lvbar'); if (el) el.innerHTML = liveBar();
+  const typing = document.activeElement && /^(INPUT|SELECT|TEXTAREA)$/.test(document.activeElement.tagName);
+  if ((was !== isNow || (had && !(TNS && TNS.live))) && !typing) { AT.tn = 0; render(); }
+}
+setInterval(pollTn, 20000);
+setInterval(() => { const e = $('#tnt'); if (e && TNS && TNS.live) e.textContent = mmss(new Date(TNS.live.window_end) - Date.now()); }, 1000);
+setInterval(() => { if (TNOPEN && !document.hidden && location.hash.startsWith('#/tournaments')) { const t = document.activeElement; if (!(t && /^(INPUT|SELECT|TEXTAREA)$/.test(t.tagName))) tnOpen(TNOPEN, true); } }, 20000);
+
+async function checkGiftAlerts(){
+  if (!me) return;
+  const {data} = await sb.rpc('claim_gift_alerts');
+  if (data && data.length) { toast('Gift! ' + data.map(g => g.username + ' sent you ' + (g.kind === 'tokens' ? Math.round(g.amount) + ' tokens' : (g.item_name || 'an item'))).join(', ')); bust(true); load(); }
+}
+setInterval(() => { if (!document.hidden) checkGiftAlerts(); }, 60000);
+
+// ---------- Friends ----------
+async function addFriend(){
+  const u = $('#fu').value.trim(); if (!u) return;
+  const r = await rpc('friend_request', {p_username: u});
+  if (r) { toast(r === 'accepted' ? 'You are now friends!' : 'Friend request sent.'); }
+  await ensureExtras();
+}
+const friendAnswer = async (id, yes) => { await rpc('friend_respond', {p_id: id, p_accept: yes}, yes ? 'Friend added!' : 'Request declined.'); await ensureExtras(); };
+const friendRemove = async u => { if (!confirm('Remove ' + u + '?')) return; await rpc('friend_remove', {p_username: u}, 'Removed.'); await ensureExtras(); };
+async function sendGift(){
+  const to = $('#gf').value, kind = GIFT.kind;
+  const args = {p_username: to, p_kind: kind};
+  if (kind === 'tokens') args.p_amount = +$('#ga').value; else args.p_item = $('#gi').value;
+  await rpc('send_gift', args, 'Gift sent!');
+  await ensureExtras();
+}
+function pgFriends(){
+  const fr = frs('friend'), inc = frs('incoming'), out = frs('outgoing');
+  const people = (list, btns) => list.length ? `<table>${list.map(f => `<tr><td>${nm(f.username)}${f.status === 'friend' && f.show_activity === false ? ' <span class="mut">(activity hidden)</span>' : ''}</td><td style="text-align:right">${btns(f)}</td></tr>`).join('')}</table>` : '';
+  const items = SHOP.filter(x => x.kind === GIFT.kind);
+  const gift = fr.length ? `<div class="card"><b>Send a gift</b><p class="mut">Tokens come out of your balance (max 500 per gift, 1,000 per 24 hours). A banner or icon is bought at its shop price and given to your friend.</p>
+    <div class="row"><select id="gt" onchange="GIFT.kind=this.value;render()">${['tokens', 'banner', 'icon'].map(k => `<option value="${k}"${GIFT.kind === k ? ' selected' : ''}>${k[0].toUpperCase() + k.slice(1)}</option>`).join('')}</select>
+    <select id="gf">${fr.map(f => `<option>${esc(f.username)}</option>`).join('')}</select>
+    ${GIFT.kind === 'tokens' ? '<input id="ga" type="number" min="1" max="500" placeholder="Tokens" style="width:120px">' : `<select id="gi">${items.map(x => `<option value="${esc(x.id)}">${esc(x.name)} · ${x.price}</option>`).join('')}</select>`}
+    <button onclick="sendGift()">Send</button></div></div>` : '';
+  const tr = FRX.trades.length ? `<table><tr><th>Time</th><th>Friend</th><th>Action</th><th>Market</th><th>Tokens</th></tr>${FRX.trades.map(t => `<tr><td>${when(t.ts)}</td><td>${nm(t.username)}</td><td>${t.kind === 'buy' ? 'Bought' : 'Cashed out'} ${t.side.toUpperCase()}</td><td><a href="#/market/${t.market_id}">${esc(t.question)}</a></td><td>${(+t.tokens).toFixed(0)}</td></tr>`).join('')}</table>` : '<p class="mut">No trades from your friends yet. Friends who hide their activity do not show up here.</p>';
+  const gl = FRX.gifts.length ? `<table>${FRX.gifts.map(g => `<tr><td>${when(g.created_at)}</td><td>${g.direction === 'received' ? nm(g.username) + ' sent you' : 'You sent ' + nm(g.username)}</td><td>${g.kind === 'tokens' ? Math.round(g.amount) + ' tokens' : esc(g.item_name || g.kind)}</td></tr>`).join('')}</table>` : '<p class="mut">No gifts yet.</p>';
+  return `<h1>Friends</h1>
+  <div class="fl"><div class="card"><b>Add a friend</b><div class="row"><input id="fu" placeholder="Username" maxlength="20" onkeydown="if(event.key==='Enter')addFriend()"><button onclick="addFriend()">Send request</button></div>
+    ${out.length ? `<p class="mut" style="margin-top:12px">Waiting for an answer</p>${people(out, f => `<button class="g" data-u="${esc(f.username)}" onclick="friendRemove(this.dataset.u)">Cancel</button>`)}` : ''}</div>
+  ${inc.length ? `<div class="card"><b>Friend requests</b>${people(inc, f => `<button class="y" onclick="friendAnswer(${f.id},true)">Accept</button> <button class="g" onclick="friendAnswer(${f.id},false)">Decline</button>`)}</div>` : ''}
+  <div class="card"><b>Your friends (${fr.length})</b>${fr.length ? people(fr, f => `<a href="#/user/${encodeURIComponent(f.username)}">Profile</a> <button class="g" data-u="${esc(f.username)}" onclick="friendRemove(this.dataset.u)">Remove</button>`) : '<p class="mut">No friends yet.</p>'}</div>
+  ${gift}</div>
+  <div class="card" style="margin-top:18px"><b>Friends' trades</b>${tr}</div>
+  <div class="card"><b>Gifts</b>${gl}</div>`;
+}
+
+// ---------- Head-to-Head ----------
+async function h2hSend(){
+  const r = await rpc('h2h_create', {p_username: $('#hu').value, p_market: +$('#hm').value, p_side: $('#hs').value, p_stake: +$('#hk').value}, 'Invite sent. Your stake is held until it is answered.');
+  await ensureExtras();
+}
+const h2hAnswer = async (id, yes) => { const r = await rpc('h2h_respond', {p_id: id, p_accept: yes}); if (r) toast(r); await ensureExtras(); };
+const h2hCancel = async id => { await rpc('h2h_cancel', {p_id: id}, 'Invite cancelled. Your stake was returned.'); await ensureExtras(); };
+function pgH2H(){
+  const held = new Set(P.filter(p => +p.shares > 0).map(p => p.market_id));
+  const opts = markets.filter(m => m.status === 'open' && !(m.closes_at && new Date(m.closes_at) <= Date.now()) && !held.has(m.id)).map(m => `<option value="${m.id}">${esc(m.question.slice(0, 90))}</option>`).join('');
+  const mq = h => `<a href="#/market/${h.market_id}">${esc(h.question)}</a>`;
+  const incoming = H2H.filter(h => h.status === 'pending' && h.role === 'opponent'), outgoing = H2H.filter(h => h.status === 'pending' && h.role === 'challenger');
+  const active = H2H.filter(h => h.status === 'active'), done = H2H.filter(h => !['pending', 'active'].includes(h.status));
+  const won = done.filter(h => h.status === 'resolved' && h.winner === me.username).length, lost = done.filter(h => h.status === 'resolved' && h.winner !== me.username).length;
+  const card = (h, extra) => `<tr><td>${mq(h)}<div class="mut">vs ${nm(h.other)} · you ${h.my_side.toUpperCase()} · ${(+h.stake).toFixed(0)} tokens each</div></td><td style="text-align:right">${extra}</td></tr>`;
+  const res = h => h.status === 'resolved' ? (h.winner === me.username ? `<span class="chip">WON +${(+h.payout - +h.stake).toFixed(0)}</span>` : `<span class="chip">LOST -${(+h.stake).toFixed(0)}</span>`) : `<span class="chip">${h.status}</span>`;
+  return `<h1>Head-to-Head</h1><p class="mut">Both players put in the same stake on one market and take opposite sides. Neither can cash out until it resolves. The winner gets their stake plus <b>2x</b> their profit. Record: <b>${won}W - ${lost}L</b></p>
+  <div class="fl"><div class="card"><b>Challenge someone</b>
+    <input id="hu" list="hfl" placeholder="Opponent's username"><datalist id="hfl">${frs('friend').map(f => `<option value="${esc(f.username)}">`).join('')}</datalist>
+    <select id="hm">${opts || '<option value="">No open market available</option>'}</select>
+    <div class="row"><select id="hs"><option value="yes">I take YES</option><option value="no">I take NO</option></select><input id="hk" type="number" min="10" step="1" placeholder="Stake (min 10)" style="width:160px"><button onclick="h2hSend()">Send invite</button></div>
+    <p class="mut">Your stake is held until they answer (invites expire after 24 hours). You can't challenge on a market you already hold.</p></div>
+  ${incoming.length ? `<div class="card"><b>Invites for you</b><table>${incoming.map(h => card(h, `<button class="y" onclick="h2hAnswer(${h.id},true)">Accept</button> <button class="g" onclick="h2hAnswer(${h.id},false)">Decline</button>`)).join('')}</table></div>` : ''}
+  ${outgoing.length ? `<div class="card"><b>Invites you sent</b><table>${outgoing.map(h => card(h, `<button class="g" onclick="h2hCancel(${h.id})">Cancel</button>`)).join('')}</table></div>` : ''}
+  <div class="card"><b>Locked in</b>${active.length ? `<table>${active.map(h => card(h, '<span class="chip">LOCKED</span>')).join('')}</table>` : '<p class="mut">Nothing active.</p>'}</div></div>
+  <div class="card" style="margin-top:18px"><b>History</b>${done.length ? `<table>${done.map(h => card(h, res(h))).join('')}</table>` : '<p class="mut">No finished Head-to-Heads yet.</p>'}</div>`;
+}
+
+// ---------- Tournaments ----------
+async function tnOpen(id, quiet){
+  TNOPEN = id;
+  const {data, error} = await sb.rpc('tournament_detail', {p_id: id});
+  if (error) return toast(error.message);
+  TND[id] = data; render();
+}
+const tnClose = () => { TNOPEN = null; render(); };
+async function tnJoinCode(){ const id = await rpc('tournament_join', {p_code: $('#tc').value}, 'You are in!'); await ensureExtras(); if (id) tnOpen(id); }
+const tnJoinId = async code => { const id = await rpc('tournament_join', {p_code: code}, 'You are in!'); await ensureExtras(); if (id) tnOpen(id); };
+const tnLeave = async id => { await rpc('tournament_leave', {p_id: id}, 'You left the tournament.'); await ensureExtras(); };
+const tnCancel = async id => { if (!confirm('Cancel this tournament for everyone?')) return; await rpc('tournament_cancel', {p_id: id}, 'Tournament cancelled.'); TNOPEN = null; await ensureExtras(); };
+const isoOf = v => { const d = new Date(v); return isNaN(d) ? null : d.toISOString(); };
+async function tnCreate(){
+  const s = isoOf($('#tn_s').value); if (!s) return toast('Pick a start time.');
+  const d = await rpc('tournament_create', {p_name: $('#tn_n').value, p_start: s, p_minutes: +$('#tn_m').value, p_gap: +$('#tn_g').value, p_prize: $('#tn_p').value, p_max: +$('#tn_x').value || 32});
+  if (d) { toast('Created! Invite code: ' + d.code); await ensureExtras(); tnOpen(d.id); }
+}
+async function emailAllPlayers(subject, body){
+  if (!EMAIL_SCRIPT_URL) return toast('Saved, but EMAIL_SCRIPT_URL is empty, so no emails went out.');
+  if (EMD.busy) return toast('Saved, but another email send is running. Send the announcement from the email tool afterwards.');
+  const {data: list, error} = await sb.rpc('email_recipients', {});
+  if (error || !list || !list.length) return toast(error ? error.message : 'Saved, but there are no recipients.');
+  const {data: id, error: e2} = await sb.rpc('email_batch_start', {p_subject: subject, p_body: body, p_mode: 'all', p_filters: {}, p_usernames: list.map(r => r.username)});
+  if (e2) return toast(e2.message);
+  toast('Emailing ' + list.length + ' players. Keep this page open until it finishes.');
+  emRun(id, list, subject, body);
+}
+const longWhen = iso => new Date(iso).toLocaleString('en-US', {timeZone: 'America/Los_Angeles', weekday: 'long', month: 'long', day: 'numeric', hour: 'numeric', minute: '2-digit'}) + ' Pacific';
+async function tnCreateSite(){
+  const s = isoOf($('#ts_s').value); if (!s) return toast('Pick a start time.');
+  const item = $('#ts_i').value, tokens = +$('#ts_t').value || 0, prize = $('#ts_p').value.trim(), mins = +$('#ts_m').value, gap = +$('#ts_g').value, name = $('#ts_n').value.trim();
+  const d = await rpc('tournament_create_sitewide', {p_name: name, p_start: s, p_minutes: mins, p_gap: gap, p_prize: prize, p_prize_tokens: tokens, p_prize_item: item || null});
+  if (!d) return;
+  await ensureExtras();
+  const itemName = item ? (itemById(item) || {}).name : '';
+  const prizes = [prize, tokens ? tokens + ' tokens' : '', itemName ? 'the ' + itemName + ' ' + ((itemById(item) || {}).kind || '') : ''].filter(Boolean).join(' + ');
+  const subj = 'EagleEye tournament: ' + name;
+  const body = 'Hi {username},\n\nA new site-wide EagleEye tournament is coming up: ' + name + '.\n\n'
+    + 'Starts: ' + longWhen(s) + '\nFormat: head-to-head bracket. Each match is ' + mins + ' minutes of trading with no cooldowns, and whoever earns the higher % return on their starting balance advances. If your opponent does not show up, you win the round automatically.\n'
+    + (prizes ? 'Prize: ' + prizes + '\n' : '') + '\nTo play, open the Tournaments tab and join before it starts (invite code: ' + d.code + ').\n\nSee you there!\nEagleEye';
+  await emailAllPlayers(subj, body);
+  tnOpen(d.id);
+}
+async function ffaCreate(){
+  const s = isoOf($('#fa_s').value); if (!s) return toast('Pick a start time.');
+  const name = $('#fa_n').value.trim(), hrs = +$('#fa_h').value;
+  const id = await rpc('ffa_start', {p_name: name, p_start: s, p_hours: hrs});
+  if (!id) return;
+  await ensureExtras(); pollTn();
+  await emailAllPlayers('EagleEye free-for-all: ' + name, 'Hi {username},\n\nIt is a free-for-all! ' + name + ' starts ' + longWhen(s) + ' and runs for ' + hrs + ' hour' + (hrs === 1 ? '' : 's') + '.\n\nNo cooldowns, no one-position limit: trade whatever you want, as often as you want.\n\nSee you on the markets!\nEagleEye');
+}
+const ffaCancel = async id => { if (!confirm('Cancel this free-for-all?')) return; await rpc('ffa_cancel', {p_id: id}, 'Cancelled.'); await ensureExtras(); pollTn(); };
+
+function tnBracket(id){
+  const d = TND[id], t = TN.find(x => x.id === id);
+  if (!d || !t) return '<p class="mut">Loading...</p>';
+  const rounds = {}; d.matches.forEach(m => (rounds[m.round] = rounds[m.round] || []).push(m));
+  const line = (name, p, m) => `<div class="p${m.winner && m.winner === name ? ' w' : ''}"><span>${name ? nm(name, 18, true) : '<span class="mut">bye</span>'}</span><b>${m.status === 'scheduled' || p == null ? '' : pct(p)}</b></div>`;
+  const col = r => `<div class="col"><h3>${+r === t.round_count ? 'Final' : 'Round ' + r}</h3>${rounds[r].map(m => `<div class="mt"><div class="mut" style="font-size:12px">${m.bye ? 'Bye' : m.status === 'live' ? 'LIVE until ' + when(m.window_end) : m.status === 'scheduled' ? 'Starts ' + when(m.window_start) : (m.decided_by || '')}</div>${line(m.p1, m.p1_pct, m)}${m.bye ? '' : line(m.p2, m.p2_pct, m)}</div>`).join('')}</div>`;
+  const alive = d.players.filter(p => p.eliminated_round == null).length;
+  return `<div class="card"><div class="split"><b>${esc(t.name)}</b><button class="g" onclick="tnClose()">Back</button></div>
+    <p class="mut">Hosted by ${nm(t.host_name)} · ${t.status}${t.status === 'running' ? ' · round ' + t.current_round + ' of ' + t.round_count : ''} · ${t.duration_minutes} min matches · starts ${when(t.start_at)} · code <b>${esc(t.code)}</b></p>
+    ${t.prize_text || +t.prize_tokens || t.prize_item_name ? `<p>Prize: ${[t.prize_text, +t.prize_tokens ? t.prize_tokens + ' tokens' : '', t.prize_item_name].filter(Boolean).map(esc).join(' + ')}</p>` : ''}
+    ${t.status === 'done' ? `<p><span class="chip">CHAMPION</span> ${nm(t.winner_name)}</p>` : ''}${t.note ? `<p class="mut">${esc(t.note)}</p>` : ''}
+    <p class="mut">${d.players.length} player${d.players.length === 1 ? '' : 's'}${t.status === 'running' ? ', ' + alive + ' still in' : ''}: ${d.players.map(p => `<span style="${p.eliminated_round != null ? 'opacity:.45' : ''}">${esc(p.username)}</span>`).join(', ')}</p></div>
+    ${d.matches.length ? `<div class="bk">${Object.keys(rounds).map(col).join('')}</div>` : '<p class="mut">The bracket is drawn when the tournament starts.</p>'}`;
+}
+function pgTournaments(){
+  if (TNOPEN) return tnBracket(TNOPEN);
+  const owner = me.role === 'owner';
+  const row = t => `<tr><td><a href="#" onclick="tnOpen(${t.id});return false"><b>${esc(t.name)}</b></a> ${t.kind === 'sitewide' ? '<span class="chip">SITE-WIDE</span>' : ''}<div class="mut">${t.status} · ${t.players} player${t.players === 1 ? '' : 's'} · ${t.duration_minutes} min matches · ${t.status === 'open' ? 'starts ' + when(t.start_at) : t.status === 'done' ? 'won by ' + esc(t.winner_name || '?') : t.status === 'running' ? 'round ' + t.current_round + '/' + t.round_count : esc(t.note || '')}${t.prize_text || +t.prize_tokens || t.prize_item_name ? ' · prize: ' + [t.prize_text, +t.prize_tokens ? t.prize_tokens + ' tokens' : '', t.prize_item_name].filter(Boolean).map(esc).join(' + ') : ''}</div></td>
+    <td style="text-align:right">${t.status === 'open' && !t.joined && !(t.kind === 'sitewide' && t.is_host) ? `<button onclick="tnJoinId('${esc(t.code)}')">Join</button>` : ''}${t.status === 'open' && t.joined && !t.is_host ? `<button class="g" onclick="tnLeave(${t.id})">Leave</button>` : ''}${(t.is_host || owner) && ['open', 'running'].includes(t.status) ? ` <button class="g" onclick="tnCancel(${t.id})">Cancel</button>` : ''} <button class="g" onclick="tnOpen(${t.id})">View</button></td></tr>`;
+  const prizeOpts = '<option value="">No banner or icon</option>' + [...SHOP, ...SPECIAL].filter(x => x.kind === 'banner' || x.kind === 'icon').map(x => `<option value="${esc(x.id)}">${esc(x.name)} (${x.kind})</option>`).join('');
+  const siteForms = owner ? `<div class="fl" style="margin-top:18px"><div class="card"><b>Host a site-wide tournament</b> <span class="mut">(emails every player)</span>
+      <input id="ts_n" placeholder="Name, e.g. Lunch Showdown" maxlength="60"><label class="mut">First round starts<input id="ts_s" type="datetime-local" value="${defStart()}"></label>
+      <div class="row"><label class="mut">Minutes per match (1-20)<input id="ts_m" type="number" min="1" max="20" value="10" style="width:90px"></label><label class="mut">Minutes between rounds<input id="ts_g" type="number" min="5" value="1440" style="width:110px"></label></div>
+      <input id="ts_p" placeholder="Cash prize / other prize text (shown to players)" maxlength="120">
+      <div class="row"><label class="mut">Token prize<input id="ts_t" type="number" min="0" value="0" style="width:100px"></label><label class="mut">Banner/icon prize<select id="ts_i">${prizeOpts}</select></label></div>
+      <div class="row"><button onclick="tnCreateSite()">Create and email everyone</button></div>
+      <p class="mut">1440 minutes between rounds = one round per day at the same time. Players join from this page; you don't play.</p></div>
+    <div class="card"><b>Host a free-for-all</b> <span class="mut">(emails every player)</span>
+      <input id="fa_n" placeholder="Name, e.g. Anything Goes Friday" maxlength="60"><label class="mut">Starts<input id="fa_s" type="datetime-local" value="${defStart()}"></label>
+      <label class="mut">Length (hours)<input id="fa_h" type="number" min="0.1" max="72" step="0.5" value="24" style="width:100px"></label>
+      <div class="row"><button onclick="ffaCreate()">Schedule and email everyone</button></div>
+      <p class="mut">No cooldowns and no one-position limit for everyone while it runs.</p>
+      ${SE.length ? `<table>${SE.map(e => `<tr><td>${esc(e.name)}<div class="mut">${when(e.starts_at)} to ${when(e.ends_at)}${e.cancelled ? ' · cancelled' : ''}</div></td><td style="text-align:right">${!e.cancelled && new Date(e.ends_at) > Date.now() ? `<button class="g" onclick="ffaCancel(${e.id})">Cancel</button>` : ''}</td></tr>`).join('')}</table>` : ''}</div></div>` : '';
+  return `<h1>Tournaments</h1><p class="mut">Head-to-head brackets scored by <b>% return</b> on your starting balance during a short trading window (20 minutes max, no cooldowns). If your opponent doesn't trade, you win the round.</p>
+  <div class="fl"><div class="card"><b>Join with a code</b><div class="row"><input id="tc" placeholder="Invite code" maxlength="8" style="text-transform:uppercase" onkeydown="if(event.key==='Enter')tnJoinCode()"><button onclick="tnJoinCode()">Join</button></div></div>
+  <div class="card"><b>Host a tournament</b><input id="tn_n" placeholder="Name" maxlength="60"><label class="mut">First round starts<input id="tn_s" type="datetime-local" value="${defStart()}"></label>
+    <div class="row"><label class="mut">Minutes per match (1-20)<input id="tn_m" type="number" min="1" max="20" value="10" style="width:90px"></label><label class="mut">Minutes between rounds<input id="tn_g" type="number" min="5" value="1440" style="width:110px"></label><label class="mut">Max players<input id="tn_x" type="number" min="2" max="64" value="32" style="width:90px"></label></div>
+    <input id="tn_p" placeholder="Prize text (optional, e.g. loser buys lunch)" maxlength="120"><div class="row"><button onclick="tnCreate()">Create</button></div></div></div>
+  ${siteForms}
+  <div class="card" style="margin-top:18px"><b>Tournaments</b>${TN.length ? `<table>${TN.map(row).join('')}</table>` : '<p class="mut">Nothing yet. Host one or join with a code.</p>'}</div>`;
+}
+
+load().then(() => { checkReferralAlerts(); checkGiftAlerts(); pollTn(); });
 // ---- password reset: expired / already-used link message ----
 if (LINK_EXPIRED) { history.replaceState(null, '', location.pathname + location.search); setTimeout(() => toast('That reset link has expired or was already used. Tap Forgot password to get a new one.'), 400); }
 </script>
