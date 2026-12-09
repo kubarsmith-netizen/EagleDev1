@@ -1433,10 +1433,692 @@ window.addEventListener('load', () => setTimeout(() => window.__boot(), 1500));
 // ---- password reset: expired / already-used link message ----
 if (LINK_EXPIRED) { history.replaceState(null, '', location.pathname + location.search); setTimeout(() => toast('That reset link has expired or was already used. Tap Forgot password to get a new one.'), 400); }
 </script>
-<script src="social_a.js?v=2"></script>
-<script src="social_b.js?v=2"></script>
-<script src="social_c.js?v=2"></script>
-<script src="social_d.js?v=2"></script>
+<script>
+
+// ================= EagleEye social + competition layer (part A: core) =================
+let TEAM = null, TBOARD = [], POLLS = [], SV = [], SVD = {}, EX = {offers: [], trades: [], prices: [], chat: []}, FEED = [], FEEDC = {}, ACH = null, PST = {}, ACHC = {};
+Object.assign(FETCH, {
+  team: async () => { const r = await sb.rpc('my_team'); TEAM = r.data || null; return r; },
+  tboard: async () => { const r = await sb.rpc('team_board'); TBOARD = r.data || []; return r; },
+  polls: async () => { const r = await sb.rpc('polls_list'); POLLS = r.data || []; return r; },
+  sv: async () => { const r = await sb.rpc('survivor_overview'); SV = r.data || []; return r; },
+  ex: async () => { const r = await sb.rpc('ex_board'); EX = r.data || EX; return r; },
+  feed: async () => { const r = await sb.rpc('feed_list', {p_limit: 80}); FEED = r.data || []; return r; },
+  ach: async () => { const r = await sb.rpc('achievements_list'); ACH = r.data || null; return r; },
+  achc: async () => { const r = await sb.rpc('achievements_catalog'); (r.data || []).forEach(a => ACHC[a.id] = a); return r; }
+});
+Object.assign(TTL, {team: 30e3, tboard: 30e3, polls: 20e3, sv: 30e3, ex: 10e3, feed: 20e3, ach: 60e3, achc: 600e3});
+Object.assign(EXTRAS, {teams: ['team', 'tboard', 'tn', 'fr'], polls: ['polls'], survivor: ['sv', 'fr', 'tn'], exchange: ['ex', 'shop'], feed: ['feed', 'frx'], achievements: ['ach'], leaderboard: (EXTRAS.leaderboard || []).concat(['tboard']), friends: ['fr', 'frx', 'shop', 'team', 'sv', 'tn'], tournaments: ['tn', 'fr', 'team', 'sv']});
+Object.assign(BLOCKING, {teams: 1, polls: 1, survivor: 1, exchange: 1, feed: 1, achievements: 1});
+
+const pct = v => v == null ? '–' : (v >= 0 ? '+' : '') + (v * 100).toFixed(1) + '%';
+const when = iso => new Date(iso).toLocaleString([], {month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit'});
+const mmss = ms => { const s = Math.max(0, Math.round(ms / 1000)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
+const hms = ms => { const s = Math.max(0, Math.round(ms / 1000)), d = Math.floor(s / 86400), h = Math.floor(s % 86400 / 3600), m = Math.floor(s % 3600 / 60); return d ? d + 'd ' + h + 'h' : h ? h + 'h ' + m + 'm' : m + 'm ' + (s % 60) + 's'; };
+const frs = st => FR.filter(f => f.status === st);
+const isFriend = u => FR.some(f => f.status === 'friend' && f.username === u);
+const defStart = () => toLocalInput(new Date(Date.now() + 10 * 60e3).toISOString());
+const isoOf = v => { const d = new Date(v); return isNaN(d) ? null : d.toISOString(); };
+const openMk = () => markets.filter(m => m.status === 'open' && !(m.closes_at && new Date(m.closes_at) <= Date.now()));
+const mkList = (id, list) => `<datalist id="${id}">${list.map(m => `<option value="${esc(m.question)}"></option>`).join('')}</datalist>`;
+const mkFind = txt => { txt = String(txt || '').trim(); if (!txt) return null; const low = txt.toLowerCase(); return markets.find(x => x.question === txt) || markets.find(x => String(x.id) === txt.replace('#', '')) || markets.find(x => x.question.toLowerCase().includes(low)) || null; };
+const val = id => { const e = document.getElementById(id); return e ? e.value : ''; };
+const chk = id => { const e = document.getElementById(id); return !!(e && e.checked); };
+const csv = s => String(s || '').split(/[,\n]/).map(x => x.trim()).filter(Boolean);
+const TITLES = {trader: 'Trader of the Week', winner: 'Weekly Winner', sharp: 'Sharpshooter of the Week', contrarian: 'Contrarian of the Week', gifter: 'Gifter of the Week'};
+const titleChips = u => { const c = CO[u] || {}; return (c.titles || []).map(t => { const [k, n] = t.split(':'); return `<span class="ttl" title="${esc(TITLES[k] || k)}${+n > 1 ? ' (' + n + ' weeks in a row)' : ''}">${esc(TITLES[k] || k)}${+n > 1 ? ' ×' + n : ''}</span>`; }).join(''); };
+
+function openModal(html){ closeModal(); const d = document.createElement('div'); d.id = 'mdl'; d.className = 'mdl'; d.innerHTML = `<div class="mdc"><button class="g mx" onclick="closeModal()" aria-label="Close">×</button>${html}</div>`; d.addEventListener('click', e => { if (e.target === d) closeModal(); }); document.body.appendChild(d); }
+function closeModal(){ const d = document.getElementById('mdl'); if (d) d.remove(); }
+addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
+
+const GL = {
+  star: 'M12 2l2.9 6.3 6.9.8-5.1 4.7 1.4 6.8L12 17l-6.1 3.6 1.4-6.8L2.2 9.1l6.9-.8z', bolt: 'M13 2L4 14h6l-1 8 9-12h-6z', crown: 'M3 18L2 7l6 5 4-8 4 8 6-5-1 11zM3 21h18',
+  flame: 'M12 2c1 4 5 5 5 10a5 5 0 01-10 0c0-2 1-3 2-4 0 2 1 3 2 3 0-3-1-5 1-9z', coin: 'M12 3a9 9 0 100 18 9 9 0 000-18zM12 7v10M9.5 9.5c0-1 1-1.5 2.5-1.5s2.5.5 2.5 1.5-1 1.5-2.5 1.5-2.5.5-2.5 1.5 1 1.5 2.5 1.5 2.5-.5 2.5-1.5',
+  chart: 'M3 20h18M5 16l4-5 4 3 6-8', heart: 'M12 20s-7-4.5-7-10a4 4 0 017-2.5A4 4 0 0119 10c0 5.5-7 10-7 10z', shield: 'M12 3l8 3v6c0 5-4 8-8 9-4-1-8-4-8-9V6z',
+  diamond: 'M6 4h12l4 6-10 11L2 10zM2 10h20M9 4l3 6 3-6', rocket: 'M12 2c3 2 5 6 5 10l-2 3H9l-2-3c0-4 2-8 5-10zM9 15l-3 4 4-1M15 15l3 4-4-1M12 9v.01',
+  target: 'M12 3a9 9 0 100 18 9 9 0 000-18zM12 7a5 5 0 100 10 5 5 0 000-10zM12 11a1 1 0 100 2 1 1 0 000-2', eye: 'M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12zM12 9a3 3 0 100 6 3 3 0 000-6',
+  clock: 'M12 3a9 9 0 100 18 9 9 0 000-18zM12 7v5l3 2', flag: 'M5 21V4M5 4h11l-2 4 2 4H5', book: 'M4 5a2 2 0 012-2h13v17H6a2 2 0 00-2 2zM8 7h7',
+  gift: 'M4 10h16v10H4zM3 7h18v3H3zM12 7v13M12 7C9 7 8 3 11 3c2 0 1 4 1 4zM12 7c3 0 4-4 1-4-2 0-1 4-1 4z', users: 'M9 11a3 3 0 100-6 3 3 0 000 6zM3 20c0-3 3-5 6-5s6 2 6 5M17 11a3 3 0 100-6M17 15c3 0 5 2 5 5',
+  swords: 'M5 3l9 9M19 3l-9 9M13 14l-4 4M11 14l4 4M4 20l3-3M20 20l-3-3', key: 'M8 15a4 4 0 110-8 4 4 0 010 8zM11 12h10M18 12v4M21 12v3', medal: 'M8 3l4 6 4-6M12 9a6 6 0 100 12 6 6 0 000-12zM12 13v4',
+  bull: 'M4 5c1 4 3 5 5 5h6c2 0 4-1 5-5M7 10v4a5 5 0 0010 0v-4M10 15h.01M14 15h.01', mountain: 'M2 20l7-12 4 6 3-4 6 10z', leaf: 'M5 19C5 9 11 4 20 4c0 9-5 15-15 15zM5 19l8-8',
+  poll: 'M12 3v9h9a9 9 0 11-9-9zM15 3a9 9 0 016 6h-6z', exchange: 'M4 8h14l-3-3M20 16H6l3 3', chat: 'M4 5h16v11H9l-5 4z', trophy: 'M8 4h8v6a4 4 0 01-8 0zM8 6H4v2a3 3 0 003 3M16 6h4v2a3 3 0 01-3 3M12 14v4M8 20h8',
+  sun: 'M12 8a4 4 0 100 8 4 4 0 000-8zM12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2'
+};
+const TIERC = {1: ['#e7a977', '#8a5a2b'], 2: ['#f1f5f9', '#8a94a6'], 3: ['#fde68a', '#b7791f'], 4: ['#bff3ff', '#3b9fc4'], 5: ['#f0abfc', '#7c3aed', '#22d3ee']};
+const TIERN = {1: 'Bronze', 2: 'Silver', 3: 'Gold', 4: 'Platinum', 5: 'Legendary'};
+let BDGN = 0;
+const burst = () => { let p = []; for (let i = 0; i < 24; i++) { const a = Math.PI * 2 * i / 24 - Math.PI / 2, r = i % 2 ? 19.5 : 23.5; p.push((24 + r * Math.cos(a)).toFixed(1) + ',' + (24 + r * Math.sin(a)).toFixed(1)); } return p.join(' '); };
+const BFRAME = {1: '<circle cx="24" cy="24" r="21"/>', 2: '<polygon points="24,2 43,13 43,35 24,46 5,35 5,13"/>', 3: '<path d="M24 2L43 9V26C43 36 35 43 24 46 13 43 5 36 5 26V9Z"/>', 4: '<polygon points="16,3 32,3 45,16 45,32 32,45 16,45 3,32 3,16"/>', 5: `<polygon points="${burst()}"/>`};
+function badgeSvg(a, s, locked){
+  if (!a) return '';
+  s = s || 44; const t = a.tier, id = 'bg' + (++BDGN), cs = TIERC[t] || TIERC[1];
+  const stops = cs.map((c, i) => `<stop offset="${Math.round(i * 100 / (cs.length - 1))}%" stop-color="${c}"/>`).join('');
+  return `<svg class="bdg t${t}${locked ? ' lk' : ''}" viewBox="0 0 48 48" width="${s}" height="${s}" role="img" aria-label="${esc(a.name)}"><title>${esc(a.name)} (${TIERN[t] || ''}): ${esc(a.descr || '')}</title>
+  <defs><linearGradient id="${id}" x1="0" y1="0" x2="1" y2="1">${stops}</linearGradient></defs>
+  <g fill="url(#${id})" stroke="rgba(0,0,0,.35)" stroke-width="1">${BFRAME[t] || BFRAME[1]}</g>
+  <g fill="#0b1226" transform="translate(24 24) scale(.8) translate(-24 -24)">${BFRAME[t] || BFRAME[1]}</g>
+  <g transform="translate(12 12)" fill="none" stroke="${esc(a.color)}" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" style="filter:drop-shadow(0 0 2.5px ${esc(a.color)})"><path d="${GL[a.glyph] || GL.star}"/></g></svg>`;
+}
+const badgesOf = (u, s) => ((CO[u] || {}).badges || []).slice(0, 3).map(id => badgeSvg(ACHC[id], s)).join('');
+
+nm = (u, s, flat) => {
+  const c = CO[u] || {}, ic = itemById(c.icon), bn = flat ? null : itemById(c.banner), bd = badgesOf(u, s && s > 30 ? 34 : 26);
+  return `<span class="nm${bn ? ' bn' : ''}"${bn ? ` style="${esc(bannerStyle(bn))}"` : ''}>${avatar(u, s)}${esc(u)}${ic ? iconHtml(ic) : ''}${bd ? `<span class="bdgs">${bd}</span>` : ''}</span>`;
+};
+lbRow = (i, u, v, s) => {
+  const c = CO[u] || {}, bn = itemById(c.banner), fr = isFriend(u);
+  return `<a class="lbr${me && u === me.username ? ' mine' : ''}${fr ? ' fr' : ''}" href="#/user/${encodeURIComponent(u)}"${bn ? ` style="${esc(bannerStyle(bn))}"` : ''}><span class="rank r${i < 3 ? i + 1 : 0}">${i + 1}</span><span>${nm(u, s, true)}${fr ? '<span class="chip frc">FRIEND</span>' : ''}${titleChips(u)}</span><span class="val">${v}</span></a>`;
+};
+
+function renderChamp(){
+  const el = document.getElementById('champ'); if (!el) return;
+  const c = TNS && TNS.champion; let dis = false;
+  try { dis = c && localStorage.getItem('champ_' + c.id); } catch (e) {}
+  if (!c || dis) { el.innerHTML = ''; return; }
+  const nameSize = c.name.length > 22 ? 24 : c.name.length > 14 ? 30 : 38;
+  el.innerHTML = `<div class="hang"><svg viewBox="0 0 1200 190" preserveAspectRatio="xMidYMin meet" role="img" aria-label="Congratulations ${esc(c.name)}">
+    <defs><linearGradient id="hg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff3bf"/><stop offset=".55" stop-color="#f7c948"/><stop offset="1" stop-color="#d99a1f"/></linearGradient>
+    <filter id="hs" x="-5%" y="-20%" width="110%" height="150%"><feDropShadow dx="0" dy="6" stdDeviation="6" flood-color="#000" flood-opacity=".45"/></filter>
+    <path id="hl1" d="M70 76 Q600 150 1130 76"/><path id="hl2" d="M70 112 Q600 186 1130 112"/></defs>
+    <g stroke="#c9a227" stroke-width="3" fill="none"><path d="M70 0V54"/><path d="M1130 0V54"/></g><g fill="#7a5a00"><circle cx="70" cy="54" r="6"/><circle cx="1130" cy="54" r="6"/></g>
+    <path d="M70 54Q600 128 1130 54L1148 86 1130 118Q600 192 70 118L52 86Z" fill="url(#hg)" stroke="#8a5a00" stroke-width="2.5" filter="url(#hs)"/>
+    <path d="M86 62Q600 134 1114 62M86 110Q600 184 1114 110" fill="none" stroke="#8a5a00" stroke-dasharray="6 6" opacity=".45"/>
+    <text font-family="Georgia,serif" font-size="17" font-weight="700" letter-spacing="9" fill="#5b2a00"><textPath href="#hl1" startOffset="50%" text-anchor="middle">CONGRATULATIONS</textPath></text>
+    <text font-family="Georgia,serif" font-size="${nameSize}" font-weight="800" fill="#3b1700" stroke="#fff6cf" stroke-width=".8"><textPath href="#hl2" startOffset="50%" text-anchor="middle">${esc(c.name)}</textPath></text></svg>
+    <div class="hsub">${esc(c.tournament)} champion</div><button class="g hx" onclick="dismissChamp(${c.id})" aria-label="Dismiss">×</button></div>`;
+}
+function dismissChamp(id){ try { localStorage.setItem('champ_' + id, '1'); } catch (e) {} renderChamp(); }
+
+function liveBar(){
+  if (!TNS) return '';
+  let h = '';
+  if (TNS.ffa) h += `<div class="card split"><span><span class="chip">FREE-FOR-ALL</span> <b style="font-weight:500">${esc(TNS.ffa.name)}: no cooldowns, no limits until ${when(TNS.ffa.ends_at)}</b></span><a href="#/markets">Trade</a></div>`;
+  if (TNS.live) { const l = TNS.live; h += `<div class="card split"><span><span class="chip">MATCH LIVE</span> <b style="font-weight:500">${esc(l.name)} vs ${esc(l.opponents || '')} · <span id="tnt">${mmss(new Date(l.window_end) - Date.now())}</span> left · you ${pct(l.my_pct)}${l.best_other_pct != null ? ', best rival ' + pct(l.best_other_pct) : ''}${l.money === 'real' ? ' · no cooldowns' : ' · tournament cash ' + Math.round(l.cash)}</b></span><a href="#/tournaments/${l.tournament_id}">${l.money === 'sandbox' ? 'Open arena' : 'View'}</a></div>`; }
+  else if (TNS.next) h += `<div class="card split"><span><span class="chip">NEXT</span> <b style="font-weight:500">${esc(TNS.next.name)} ${TNS.next.kind === 'match' ? 'match' : TNS.next.kind === 'draft' ? 'draft pick' : 'starts'} ${when(TNS.next.at)}</b></span><a href="#/tournaments/${TNS.next.tournament_id}">View</a></div>`;
+  return h;
+}
+async function pollTn(force){
+  if (!me || document.hidden) return;
+  const {data} = await sb.rpc('my_tournament_state');
+  const sig = JSON.stringify(data || null);
+  if (sig === TNSIG && !force) return;
+  const was = !!(TNS && (TNS.live || TNS.ffa)), had = TNS && TNS.live, hadChamp = TNS && TNS.champion && TNS.champion.id;
+  TNS = data; TNSIG = sig;
+  const isNow = !!(TNS && (TNS.live || TNS.ffa));
+  const el = document.getElementById('lvbar'); if (el) el.innerHTML = liveBar();
+  if (!hadChamp || (TNS && TNS.champion && TNS.champion.id !== hadChamp)) renderChamp();
+  const typing = document.activeElement && /^(INPUT|SELECT|TEXTAREA)$/.test(document.activeElement.tagName);
+  const onTn = location.hash.startsWith('#/tournaments');
+  if (((was !== isNow || (had && !(TNS && TNS.live))) || (onTn && TNS && TNS.live && TNS.live.money === 'sandbox')) && !typing) { AT.tn = 0; render(); }
+}
+setInterval(pollTn, 15000);
+setInterval(() => { const e = document.getElementById('tnt'); if (e && TNS && TNS.live) e.textContent = mmss(new Date(TNS.live.window_end) - Date.now()); }, 1000);
+setInterval(() => { if (TNOPEN && !document.hidden && location.hash.startsWith('#/tournaments')) { const t = document.activeElement; if (!(t && /^(INPUT|SELECT|TEXTAREA)$/.test(t.tagName))) tnOpen(TNOPEN, true); } }, 20000);
+
+async function loadSeason(){
+  const {data} = await sb.rpc('site_season'); if (!data) return;
+  const was = SEASON_NO;
+  SEASON_END = new Date(data.ends_at); SEASON_NO = data.number; seasonOver = Date.now() >= SEASON_END;
+  if (was && was !== SEASON_NO) { toast('A new season has started! Balances, streaks and open positions were reset.'); bust(true); await load(); }
+}
+setInterval(() => { if (me && !document.hidden) loadSeason(); }, 60000);
+
+async function checkGiftAlerts(){
+  if (!me) return;
+  const {data} = await sb.rpc('claim_gift_alerts');
+  if (data && data.length) { toast('Gift! ' + data.map(g => g.username + ' sent you ' + (g.kind === 'tokens' ? Math.round(g.amount) + ' tokens' : (g.item_name || 'an item'))).join(', ')); bust(true); load(); }
+}
+setInterval(() => { if (!document.hidden) checkGiftAlerts(); }, 60000);
+async function checkAch(){
+  if (!me) return;
+  const {data} = await sb.rpc('check_achievements');
+  if (data && data.length) {
+    AT.ach = 0; bust(true); load();
+    openModal(`<h2 style="margin-top:0">Achievement unlocked!</h2><div class="achpop">${data.map(a => `<div class="ap">${badgeSvg(ACHC[a.id] || {id: a.id, name: a.name, tier: a.tier, glyph: 'star', color: '#fbbf24'}, 84)}<b>${esc(a.name)}</b><span class="mut">${TIERN[a.tier]} · +${a.reward} tokens</span></div>`).join('')}</div><p class="mut" style="text-align:center"><a href="#/achievements" onclick="closeModal()">Choose which 3 to show on your banner</a></p>`);
+  }
+}
+setInterval(() => { if (!document.hidden) checkAch(); }, 180000);
+
+</script>
+<script>
+
+// ================= part B: friends, head-to-head, feed, achievements, profiles, leaderboard =================
+async function addFriend(){
+  const u = val('fu').trim(); if (!u) return;
+  const r = await rpc('friend_request', {p_username: u});
+  if (r) toast(r === 'accepted' ? 'You are now friends!' : 'Friend request sent.');
+  AT.fr = 0; await ensureExtras();
+}
+const friendAnswer = async (id, yes) => { await rpc('friend_respond', {p_id: id, p_accept: yes}, yes ? 'Friend added!' : 'Request declined.'); AT.fr = 0; await ensureExtras(); };
+const friendRemove = async u => { if (!confirm('Remove ' + u + '?')) return; await rpc('friend_remove', {p_username: u}, 'Removed.'); closeModal(); AT.fr = 0; await ensureExtras(); };
+const friendCard = f => {
+  const c = CO[f.username] || {}, bn = itemById(c.banner);
+  return `<div class="lbr fcard${bn ? '' : ' plain'}" role="button" tabindex="0" data-u="${esc(f.username)}" onclick="friendMenu(this.dataset.u)" onkeydown="if(event.key==='Enter')friendMenu(this.dataset.u)"${bn ? ` style="${esc(bannerStyle(bn))}"` : ''}>
+    <span class="fav">${avatar(f.username, 44)}</span><span>${nm(f.username, 34, true)}${titleChips(f.username)}${f.show_activity === false ? '<div class="mut" style="font-size:12px">activity hidden from others</div>' : ''}</span><span class="val">Options ▸</span></div>`;
+};
+function friendMenu(u){
+  const myT = (TN || []).filter(t => t.is_host && t.status === 'open'), mySv = (SV || []).filter(g => g.is_host && g.status === 'open');
+  const items = k => SHOP.filter(x => x.kind === k).map(x => `<option value="${esc(x.id)}">${esc(x.name)} · ${x.price}</option>`).join('');
+  openModal(`<div class="fmh">${avatar(u, 64)}<div><div style="font-size:20px;font-weight:700">${nm(u, 34)}</div>${titleChips(u)}</div></div>
+    <div class="acts">
+      <a class="btn g" href="#/user/${encodeURIComponent(u)}" onclick="closeModal()">View profile and stats</a>
+      <div class="act"><b>Send tokens</b><div class="row"><input id="fm_t" type="number" min="1" max="500" placeholder="1 to 500"><button data-u="${esc(u)}" onclick="fmGiftTokens(this.dataset.u)">Send</button></div></div>
+      <div class="act"><b>Gift a banner or icon</b><div class="row"><select id="fm_k" onchange="fmKind()"><option value="banner">Banner</option><option value="icon">Icon</option></select><select id="fm_bi">${items('banner')}</select><select id="fm_ii" style="display:none">${items('icon')}</select><button data-u="${esc(u)}" onclick="fmGiftItem(this.dataset.u)">Gift</button></div></div>
+      <div class="act"><b>Challenge to a Head-to-Head</b><div class="stack"><input id="fm_hm" list="fm_hml" placeholder="Type or pick a market">${mkList('fm_hml', openMk())}<div class="row"><select id="fm_hs"><option value="yes">I take YES</option><option value="no">I take NO</option></select><input id="fm_hk" type="number" min="10" placeholder="Stake" style="width:110px"><button data-u="${esc(u)}" onclick="fmH2H(this.dataset.u)">Challenge</button></div></div></div>
+      ${TEAM && TEAM.team ? `<div class="act"><b>Invite to ${esc(TEAM.team.name)}</b><div class="row"><button data-u="${esc(u)}" onclick="fmTeam(this.dataset.u)">Send team invite</button></div></div>` : ''}
+      ${myT.length ? `<div class="act"><b>Invite to a tournament</b><div class="row"><select id="fm_tn">${myT.map(t => `<option value="${t.id}">${esc(t.name)}</option>`).join('')}</select><button data-u="${esc(u)}" onclick="fmTourney(this.dataset.u)">Invite</button></div></div>` : ''}
+      ${mySv.length ? `<div class="act"><b>Invite to a Survivor game</b><div class="row"><select id="fm_sv">${mySv.map(t => `<option value="${t.id}">${esc(t.name)}</option>`).join('')}</select><button data-u="${esc(u)}" onclick="fmSurvivor(this.dataset.u)">Invite</button></div></div>` : ''}
+      <button class="g" data-u="${esc(u)}" onclick="friendRemove(this.dataset.u)">Remove friend</button></div>`);
+}
+const fmKind = () => { const k = val('fm_k'); document.getElementById('fm_bi').style.display = k === 'banner' ? '' : 'none'; document.getElementById('fm_ii').style.display = k === 'icon' ? '' : 'none'; };
+async function fmGiftTokens(u){ await rpc('send_gift', {p_username: u, p_kind: 'tokens', p_amount: +val('fm_t')}, 'Gift sent!'); AT.frx = 0; await ensureExtras(); }
+async function fmGiftItem(u){ const k = val('fm_k'); await rpc('send_gift', {p_username: u, p_kind: k, p_item: val(k === 'banner' ? 'fm_bi' : 'fm_ii')}, 'Gift sent!'); AT.frx = 0; await ensureExtras(); }
+async function fmH2H(u){
+  const m = mkFind(val('fm_hm')); if (!m) return toast('Pick a market from the list.');
+  const r = await rpc('h2h_create', {p_username: u, p_market: m.id, p_side: val('fm_hs'), p_stake: +val('fm_hk')}, 'Invite sent. Your stake is held until they answer.');
+  if (r !== undefined) closeModal(); AT.h2h = 0;
+}
+const fmTeam = async u => { await rpc('team_invite', {p_username: u}, 'Team invite sent.'); };
+const fmTourney = async u => { await rpc('tournament_invite_user', {p_id: +val('fm_tn'), p_username: u}, 'Tournament invite sent.'); };
+const fmSurvivor = async u => { await rpc('survivor_invite_user', {p_id: +val('fm_sv'), p_username: u}, 'Survivor invite sent.'); };
+function pgFriends(){
+  const fr = frs('friend'), inc = frs('incoming'), out = frs('outgoing');
+  const small = (list, btns) => `<div class="stack">${list.map(f => `<div class="row sp"><span>${nm(f.username, 28)}</span><span>${btns(f)}</span></div>`).join('')}</div>`;
+  const tr = FRX.trades.length ? `<div class="scroll"><table><tr><th>Time</th><th>Friend</th><th>Action</th><th>Market</th><th>Tokens</th></tr>${FRX.trades.map(t => `<tr><td>${when(t.ts)}</td><td>${nm(t.username, 22)}</td><td>${t.kind === 'buy' ? 'Bought' : 'Cashed out'} ${String(t.side || '').toUpperCase()}</td><td><a href="#/market/${t.market_id}">${esc(t.question)}</a></td><td>${(+t.tokens).toFixed(0)}</td></tr>`).join('')}</table></div>` : '<p class="mut">No trades from your friends yet.</p>';
+  const gl = FRX.gifts.length ? `<table>${FRX.gifts.map(g => `<tr><td>${when(g.created_at)}</td><td>${g.direction === 'received' ? nm(g.username, 22) + ' sent you' : 'You sent ' + nm(g.username, 22)}</td><td>${g.kind === 'tokens' ? Math.round(g.amount) + ' tokens' : esc(g.item_name || g.kind)}</td></tr>`).join('')}</table>` : '<p class="mut">No gifts yet.</p>';
+  return `<h1>Friends</h1>
+  <div class="fl"><div class="card"><b>Add a friend</b><div class="row"><input id="fu" placeholder="Their username" maxlength="40" onkeydown="if(event.key==='Enter')addFriend()"><button onclick="addFriend()">Send request</button></div>
+    ${out.length ? `<p class="mut" style="margin:14px 0 6px">Waiting for an answer</p>${small(out, f => `<button class="g" data-u="${esc(f.username)}" onclick="friendRemove(this.dataset.u)">Cancel</button>`)}` : ''}</div>
+  ${inc.length ? `<div class="card"><b>Friend requests</b>${small(inc, f => `<button class="y" onclick="friendAnswer(${f.id},true)">Accept</button> <button class="g" onclick="friendAnswer(${f.id},false)">Decline</button>`)}</div>` : ''}</div>
+  <div class="card"><b>Your friends (${fr.length})</b><p class="mut">Tap a friend to send gifts, challenge them, or invite them to your team and tournaments.</p>${fr.length ? `<div class="flist">${fr.map(friendCard).join('')}</div>` : '<p class="mut">No friends yet. Send a request above.</p>'}</div>
+  <div class="card"><b>Friends' trades</b><p class="mut">Friends always see each other's trades, even if activity is hidden from everyone else.</p>${tr}</div>
+  <div class="card"><b>Gifts</b>${gl}</div>`;
+}
+
+async function h2hSend(){
+  const m = mkFind(val('hm')); if (!m) return toast('Pick a market from the list.');
+  await rpc('h2h_create', {p_username: val('hu'), p_market: m.id, p_side: val('hs'), p_stake: +val('hk')}, 'Invite sent. Your stake is held until it is answered.');
+  AT.h2h = 0; await ensureExtras();
+}
+const h2hAnswer = async (id, yes) => { const r = await rpc('h2h_respond', {p_id: id, p_accept: yes}); if (r) toast(r); AT.h2h = 0; await ensureExtras(); };
+const h2hCancel = async id => { await rpc('h2h_cancel', {p_id: id}, 'Invite cancelled. Your stake was returned.'); AT.h2h = 0; await ensureExtras(); };
+function pgH2H(){
+  const held = new Set((P || []).filter(p => +p.shares > 0).map(p => p.market_id));
+  const mq = h => `<a href="#/market/${h.market_id}">${esc(h.question)}</a>`;
+  const incoming = H2H.filter(h => h.status === 'pending' && h.role === 'opponent'), outgoing = H2H.filter(h => h.status === 'pending' && h.role === 'challenger');
+  const active = H2H.filter(h => h.status === 'active'), done = H2H.filter(h => !['pending', 'active'].includes(h.status));
+  const won = done.filter(h => h.status === 'resolved' && h.winner === me.username).length, lost = done.filter(h => h.status === 'resolved' && h.winner !== me.username).length;
+  const row = (h, extra) => `<tr><td>${mq(h)}<div class="mut">vs ${nm(h.other, 22)} · you ${h.my_side.toUpperCase()} · ${(+h.stake).toFixed(0)} tokens each${h.status === 'pending' ? ' · expires ' + when(h.expires_at) : ''}</div></td><td style="text-align:right">${extra}</td></tr>`;
+  const res = h => h.status === 'resolved' ? (h.winner === me.username ? `<span class="chip">WON +${(+h.payout - +h.stake).toFixed(0)}</span>` : `<span class="chip">LOST -${(+h.stake).toFixed(0)}</span>`) : `<span class="chip">${h.status}</span>`;
+  const sect = (title, list, f, empty) => `<div class="card"><b>${title}</b>${list.length ? `<table>${list.map(f).join('')}</table>` : `<p class="mut">${empty}</p>`}</div>`;
+  return `<h1>Head-to-Head</h1><p class="mut">Both players put the same stake on one market and take opposite sides. Neither can cash out until it resolves. The winner gets their stake plus <b>2x</b> their profit. Your record: <b>${won}W - ${lost}L</b></p>
+  <div class="card"><b>Challenge someone</b><div class="stack" style="margin-top:12px">
+    <div><label class="mut">Opponent</label><input id="hu" list="hfl" placeholder="Username (friends suggested)" autocomplete="off"><datalist id="hfl">${frs('friend').map(f => `<option value="${esc(f.username)}"></option>`).join('')}</datalist></div>
+    <div><label class="mut">Market</label><input id="hm" list="hml" placeholder="Type to search, or pick from the list" autocomplete="off">${mkList('hml', openMk().filter(m => !held.has(m.id)))}</div>
+    <div class="row"><select id="hs"><option value="yes">I take YES</option><option value="no">I take NO</option></select><input id="hk" type="number" min="10" step="1" placeholder="Stake each (min 10)" style="width:190px"><button onclick="h2hSend()">Send invite</button></div></div>
+    <p class="mut">Your stake is held until they answer (invites expire after 24 hours). You can't challenge on a market you already hold.</p></div>
+  <div class="fl">${sect('Invites for you', incoming, h => row(h, `<button class="y" onclick="h2hAnswer(${h.id},true)">Accept</button> <button class="g" onclick="h2hAnswer(${h.id},false)">Decline</button>`), 'No invites waiting.')}
+  ${sect('Invites you sent', outgoing, h => row(h, `<button class="g" onclick="h2hCancel(${h.id})">Cancel</button>`), 'No pending invites.')}</div>
+  ${sect('Locked in', active, h => row(h, '<span class="chip">LOCKED</span>'), 'Nothing active.')}
+  ${sect('History', done, h => row(h, res(h)), 'No finished Head-to-Heads yet.')}`;
+}
+
+const RX = {fire: '🔥', clap: '👏', wow: '😮', laugh: '😂', skull: '💀'};
+const FKIND = {market: 'target', tournament: 'trophy', survivor: 'leaf', achievement: 'medal', title: 'crown', poll: 'poll', team: 'users', exchange: 'exchange', trade: 'chart', season: 'sun'};
+async function feedReact(id, k){ await rpc('feed_react', {p_event: id, p_emoji: k}); AT.feed = 0; await ensureExtras(); }
+async function feedToggle(id){ if (FEEDC[id]) { delete FEEDC[id]; render(); return; } const {data} = await sb.rpc('feed_comments_list', {p_event: id}); FEEDC[id] = data || []; render(); }
+async function feedSend(id){ const b = val('fc' + id).trim(); if (!b) return; await rpc('feed_comment', {p_event: id, p_body: b}); const {data} = await sb.rpc('feed_comments_list', {p_event: id}); FEEDC[id] = data || []; AT.feed = 0; await ensureExtras(); }
+function pgFeed(){
+  const ev = e => `<div class="fev${e.big ? ' big' : ''}"><div class="fei">${badgeSvg({id: 'f' + e.kind, name: e.kind, tier: e.big ? 4 : 2, glyph: FKIND[e.kind] || 'star', color: '#fbbf24'}, e.big ? 52 : 38)}</div>
+    <div class="feb"><div>${e.actor ? nm(e.actor, 26) + ' ' : ''}<span>${esc(e.text)}</span></div><div class="mut" style="font-size:12px">${when(e.created_at)}</div>
+    <div class="rxs">${Object.keys(RX).map(k => `<button class="rx${(e.mine || []).includes(k) ? ' on' : ''}" onclick="feedReact(${e.id},'${k}')">${RX[k]} ${(e.reactions || {})[k] || ''}</button>`).join('')}<button class="rx" onclick="feedToggle(${e.id})">Comments ${e.comments || ''}</button></div>
+    ${FEEDC[e.id] ? `<div class="cms">${FEEDC[e.id].map(c => `<div><b>${nm(c.username, 20, true)}</b> ${esc(c.body)}</div>`).join('') || '<div class="mut">No comments yet.</div>'}<div class="row"><input id="fc${e.id}" placeholder="Add a comment" maxlength="300" onkeydown="if(event.key==='Enter')feedSend(${e.id})"><button onclick="feedSend(${e.id})">Post</button></div></div>` : ''}</div></div>`;
+  return `<h1>Activity</h1><div class="fl2"><div>${FEED.length ? FEED.map(ev).join('') : '<p class="mut">Nothing yet. Resolve a market, win a tournament or earn an achievement and it shows up here.</p>'}</div>
+  <div class="card"><b>Friends' latest trades</b>${FRX.trades.length ? `<div class="stack">${FRX.trades.slice(0, 14).map(t => `<div style="font-size:13px">${nm(t.username, 20, true)} ${t.kind === 'buy' ? 'bought' : 'cashed out'} ${String(t.side || '').toUpperCase()}<br><a href="#/market/${t.market_id}">${esc(t.question)}</a></div>`).join('')}</div>` : '<p class="mut">Add friends to see their trades here.</p>'}</div></div>`;
+}
+
+let EQ = null;
+function pgAchievements(){
+  if (!ACH) return '<p class="mut">Loading...</p>';
+  if (EQ === null) EQ = (ACH.equipped || []).slice();
+  const cat = ACH.catalog || [], users = cat.filter(a => a.scope === 'user'), teamA = cat.filter(a => a.scope === 'team');
+  const earned = users.filter(a => a.earned_at).length;
+  const card = (a, equip) => { const e = !!a.earned_at, p = Math.min(1, a.progress / a.threshold);
+    return `<div class="acard${e ? ' got' : ''}${equip && EQ.includes(a.id) ? ' eq' : ''}"${equip && e ? ` role="button" tabindex="0" onclick="toggleEq('${a.id}')"` : ''}>${badgeSvg(a, 64, !e)}<div><b>${esc(a.name)}</b><div class="mut" style="font-size:12px">${esc(a.descr)}</div><div class="pbar"><i style="width:${Math.round(p * 100)}%"></i></div><div class="mut" style="font-size:11px">${e ? 'Earned ' + new Date(a.earned_at).toLocaleDateString() : Math.min(Math.round(a.progress * 100) / 100, a.threshold) + ' / ' + a.threshold} · ${TIERN[a.tier]} · +${a.reward} tokens</div></div></div>`; };
+  return `<h1>Achievements</h1><p class="mut">${earned} of ${users.length} earned. Tap up to 3 earned badges to show them on your banner, the leaderboard and everywhere your name appears.</p>
+  <div class="card"><b>On your banner</b><div class="eqrow">${[0, 1, 2].map(i => EQ[i] ? badgeSvg(ACHC[EQ[i]], 64) : '<div class="eqempty">empty</div>').join('')}<button onclick="saveEq()">Save showcase</button></div></div>
+  <div class="agrid">${users.map(a => card(a, true)).join('')}</div>
+  ${teamA.length ? `<h2 style="margin-top:26px">Team achievements</h2>${TEAM && TEAM.team ? '' : '<p class="mut">Join a team to unlock these together.</p>'}<div class="agrid">${teamA.map(a => card(a, false)).join('')}</div>` : ''}`;
+}
+function toggleEq(id){ EQ = EQ || []; const i = EQ.indexOf(id); if (i >= 0) EQ.splice(i, 1); else if (EQ.length < 3) EQ.push(id); else return toast('You can show up to 3 badges.'); render(); }
+async function saveEq(){ await rpc('equip_badges', {p_ids: EQ || []}, 'Badges updated!'); EQ = null; AT.ach = 0; bust(true); await load(); }
+
+async function ensureProfileStats(u){ if (PST[u] === undefined) { PST[u] = null; const {data} = await sb.rpc('profile_stats', {p_username: u}); PST[u] = data || {hidden: true}; render(); } }
+function profileExtra(u){
+  const d = PST[u]; if (!d) return '<div class="card"><p class="mut">Loading career stats...</p></div>';
+  if (d.hidden) return '';
+  const s = d.stats, f = (x, n = 0) => (+x).toFixed(n), line = (k, v) => `<tr><td class="mut">${k}</td><td style="text-align:right"><b>${v}</b></td></tr>`;
+  const ach = (d.achievements || []).map(id => ACHC[id]).filter(Boolean);
+  return `<div class="card"><b>Career</b><div class="pgrid"><table>${line('Career profit', (d.career_profit >= 0 ? '+' : '') + f(d.career_profit) + ' tokens')}${line('Career return', (d.career_return_pct >= 0 ? '+' : '') + f(d.career_return_pct, 1) + '%')}${line('Trades', s.trades)}${line('Win rate', s.win_rate ? f(s.win_rate) + '%' : 'n/a')}${line('Right / wrong', s.wins + ' / ' + s.losses)}${line('Biggest winning trade', d.biggest_win ? '+' + f(d.biggest_win.profit) : 'n/a')}${line('Biggest comeback', f(s.comeback) + '%')}</table>
+  <table>${line('Tournament wins', s.tourney_wins + ' (' + s.tourney_played + ' played)')}${line('Head-to-Head', s.h2h_wins + 'W - ' + d.h2h_losses + 'L')}${line('Survivor wins', s.survivor_wins)}${line('Current streak', s.streak + ' days')}${line('Hot streak', s.hot_streak + ' days')}${line('Contrarian wins', s.contrarian)}${line('Longshot wins', s.longshot_wins)}${line('Friends', s.friends)}${line('Team', d.team ? esc(d.team) : 'none')}</table></div>
+  ${(d.titles || []).length ? `<p>${d.titles.slice(0, 6).map(t => `<span class="ttl">${esc(TITLES[t.title] || t.title)}${t.weeks > 1 ? ' ×' + t.weeks : ''}</span>`).join('')}</p>` : ''}
+  ${d.biggest_win ? `<p class="mut">Best call: ${esc(d.biggest_win.question)}</p>` : ''}</div>
+  <div class="card"><b>Achievements (${ach.length})</b><div class="bwall">${ach.length ? ach.map(a => badgeSvg(a, 52)).join('') : '<span class="mut">None yet.</span>'}</div></div>`;
+}
+function pgUserX(u){
+  const name = decodeURIComponent(u || ''), fr = isFriend(name);
+  const act = name && me && name !== me.username ? `<div class="card split"><span>${fr ? 'You are friends.' : 'Not friends yet.'}</span>${fr ? `<button data-u="${esc(name)}" onclick="friendMenu(this.dataset.u)">Friend options</button>` : `<button data-u="${esc(name)}" onclick="fpAdd(this.dataset.u)">Add friend</button>`}</div>` : '';
+  return pgUser(u) + act + profileExtra(name);
+}
+async function fpAdd(u){ const r = await rpc('friend_request', {p_username: u}); if (r) toast(r === 'accepted' ? 'You are now friends!' : 'Friend request sent.'); AT.fr = 0; await ensureExtras(); }
+
+function pgTeamBoard(){
+  return `<div class="card"><p class="mut">Teams pool their balances. Every member's public score is the team's total divided by the number of members.</p>${TBOARD.length ? `<div class="lbl">${TBOARD.map((t, i) => `<div class="lbr${TEAM && TEAM.team && TEAM.team.id === t.id ? ' mine' : ''}"><span class="rank r${i < 3 ? i + 1 : 0}">${i + 1}</span><span><b>${esc(t.name)}</b><div class="mut" style="font-size:12px">${t.members} member${t.members === 1 ? '' : 's'}: ${t.names.map(esc).join(', ')} · ${t.achievements} achievements</div></span><span class="val">${(+t.avg).toFixed(0)}<div class="mut" style="font-size:11px">total ${(+t.total).toFixed(0)}</div></span></div>`).join('')}</div>` : '<p class="mut">No teams yet.</p>'}</div>`;
+}
+let LBTAB = 'players';
+const pgLeaderboard = () => `<div class="tabs"><button class="${LBTAB === 'players' ? 'on' : 'g'}" onclick="LBTAB='players';render()">Players</button><button class="${LBTAB === 'teams' ? 'on' : 'g'}" onclick="LBTAB='teams';render()">Teams</button></div>` + (LBTAB === 'teams' ? '<h1>Team leaderboard</h1>' + pgTeamBoard() : pgBoard());
+
+</script>
+<script>
+
+// ================= part C: tournaments, free-for-all, survivor =================
+async function tnFetch(id){ const {data, error} = await sb.rpc('tournament_detail', {p_id: id}); if (error) return toast(error.message); TND[id] = data; render(); }
+const tnOpen = id => { if (location.hash === '#/tournaments/' + id) tnFetch(id); else location.hash = '#/tournaments/' + id; };
+const tnClose = () => { location.hash = '#/tournaments'; };
+async function tnJoin(code){ const id = await rpc('tournament_join', {p_code: code}, 'You are in!'); AT.tn = 0; await ensureExtras(); if (id) tnOpen(id); }
+async function tnJoinCode(){ await tnJoin(val('tc')); }
+async function tnJoinTeam(code){ const id = await rpc('tournament_join_team', {p_code: code}, 'Your team is signed up!'); AT.tn = 0; await ensureExtras(); if (id) tnOpen(id); }
+const tnLeave = async id => { await rpc('tournament_leave', {p_id: id}, 'You left the tournament.'); AT.tn = 0; await ensureExtras(); };
+const tnCancel = async id => { if (!confirm('Cancel this tournament for everyone?')) return; await rpc('tournament_cancel', {p_id: id}, 'Tournament cancelled.'); AT.tn = 0; await ensureExtras(); tnClose(); };
+async function tnAnswer(t, yes){ if (t.entrants === 'team') await rpc('tournament_team_invite_respond', {p_tournament: t.id, p_accept: yes}, yes ? 'Your team is signed up!' : 'Declined.'); else await rpc('tournament_user_invite_respond', {p_id: t.id, p_accept: yes}, yes ? 'You are in!' : 'Declined.'); AT.tn = 0; await ensureExtras(); }
+async function tnInviteUser(id){ const u = val('tiu').trim(); if (!u) return; await rpc('tournament_invite_user', {p_id: id, p_username: u}, 'Invite sent.'); tnFetch(id); }
+async function tnInviteTeam(id){ const u = val('tit').trim(); if (!u) return; await rpc('tournament_invite_team', {p_id: id, p_team: u}, 'Team invited.'); tnFetch(id); }
+async function tnPick(id, u){ await rpc('tournament_draft_pick', {p_id: id, p_username: u}, 'Picked ' + u + '!'); tnFetch(id); }
+
+async function emailAllPlayers(subject, body){
+  if (!EMAIL_SCRIPT_URL) return toast('Saved, but EMAIL_SCRIPT_URL is empty, so no emails went out.');
+  if (EMD.busy) return toast('Saved, but another email send is running. Send the announcement from the email tool afterwards.');
+  const {data: list, error} = await sb.rpc('email_recipients', {});
+  if (error || !list || !list.length) return toast(error ? error.message : 'Saved, but there are no recipients.');
+  const {data: id, error: e2} = await sb.rpc('email_batch_start', {p_subject: subject, p_body: body, p_mode: 'all', p_filters: {}, p_usernames: list.map(r => r.username)});
+  if (e2) return toast(e2.message);
+  toast('Emailing ' + list.length + ' players. Keep this page open until it finishes.');
+  emRun(id, list, subject, body);
+}
+const longWhen = iso => new Date(iso).toLocaleString('en-US', {timeZone: 'America/Los_Angeles', weekday: 'long', month: 'long', day: 'numeric', hour: 'numeric', minute: '2-digit'}) + ' Pacific';
+const tnDescribe = o => {
+  const who = {solo: 'individual players', team: 'teams', group: 'groups', draft: 'drafted teams'}[o.entrants];
+  const how = o.format === 'ffa' ? 'everyone trades at once and the highest % return wins' : 'a head-to-head bracket, higher % return advances (a no-show loses the round)';
+  const money = o.money === 'sandbox' ? 'Everyone trades the same ' + o.bankroll + ' tournament tokens (they do not come from your balance)' : 'You trade your real balance, with no cooldowns during the window';
+  return 'Format: ' + how + ', for ' + who + '.\n' + money + '. Each match is ' + o.minutes + ' minutes.';
+};
+function tfSync(){
+  const e = val('tf_e'), pr = val('tf_pr'), f = val('tf_f'), site = chk('tf_site'), money = document.getElementById('tf_mo');
+  const show = (id, on) => { const el = document.getElementById(id); if (el) el.style.display = on ? '' : 'none'; };
+  const forceSand = e !== 'solo' || pr === 'last_stander';
+  if (money) { if (forceSand) money.value = 'sandbox'; money.disabled = forceSand; }
+  show('tf_groups_w', e === 'group'); show('tf_cap_w', e === 'draft'); show('tf_gap_w', f === 'bracket'); show('tf_bank_w', val('tf_mo') === 'sandbox' || forceSand); show('tf_site_w', site);
+  show('tf_seed_w', f === 'bracket'); show('tf_max_w', e !== 'group');
+}
+async function tnSubmit(){
+  const site = chk('tf_site'), s = isoOf(val('tf_s')); if (!s) return toast('Pick a start time.');
+  const o = {name: val('tf_n').trim(), start: s, minutes: +val('tf_m'), gap: +val('tf_g') || 1440, entrants: val('tf_e'), format: val('tf_f'), money: val('tf_mo'), bankroll: +val('tf_b') || 1000, preset: val('tf_pr'),
+    seeding: val('tf_sd'), max: +val('tf_x') || 32, max_bet_pct: val('tf_mb') ? +val('tf_mb') : null, invite_only: chk('tf_io'), invite_users: csv(val('tf_iu')), prize: val('tf_p'), pick_seconds: +val('tf_ps') || 90};
+  const sel = document.getElementById('tf_mk'); if (sel) { const ids = [...sel.selectedOptions].map(x => +x.value); if (ids.length) o.markets_only = ids; }
+  if (o.preset === 'last_stander') { o.entrants = 'solo'; o.format = 'bracket'; o.money = 'sandbox'; }
+  if (o.entrants !== 'solo') o.money = 'sandbox';
+  if (o.entrants === 'group') o.groups = val('tf_gr').split('\n').map(l => l.trim()).filter(Boolean).map(l => { const i = l.indexOf(':'); return {name: l.slice(0, i).trim(), members: csv(l.slice(i + 1))}; });
+  if (o.entrants === 'draft') o.captains = csv(val('tf_cp'));
+  if (site) { o.prize_tokens = +val('tf_pt') || 0; o.prize_item = val('tf_pi') || null; o.champion = chk('tf_ch'); }
+  const d = await rpc(site ? 'tournament_create_sitewide' : 'tournament_create', {p_opts: o});
+  if (!d) return;
+  toast('Created! Invite code: ' + d.code); AT.tn = 0; await ensureExtras();
+  if (site && chk('tf_mail')) {
+    const itemName = o.prize_item ? (itemById(o.prize_item) || {}).name : '';
+    const prizes = [o.prize, o.prize_tokens ? o.prize_tokens + ' tokens' : '', itemName ? 'the ' + itemName : '', o.champion ? 'the Champion banner and icon' : ''].filter(Boolean).join(' + ');
+    await emailAllPlayers('EagleEye tournament: ' + o.name, 'Hi {username},\n\nA new site-wide EagleEye tournament is coming up: ' + o.name + '.\n\nStarts: ' + longWhen(s) + '\n' + tnDescribe(o) + (prizes ? '\nPrize: ' + prizes : '') + '\n\nTo play, open the Tournaments tab and join before it starts (invite code: ' + d.code + ').\n\nSee you there!\nEagleEye');
+  }
+  tnOpen(d.id);
+}
+async function ffaCreate(){
+  const s = isoOf(val('fa_s')); if (!s) return toast('Pick a start time.');
+  const name = val('fa_n').trim(), hrs = +val('fa_h');
+  const id = await rpc('ffa_start', {p_name: name, p_start: s, p_hours: hrs}); if (!id) return;
+  AT.tn = 0; await ensureExtras(); pollTn(true);
+  await emailAllPlayers('EagleEye free-for-all: ' + name, 'Hi {username},\n\nIt is a free-for-all! ' + name + ' starts ' + longWhen(s) + ' and runs for ' + hrs + ' hour' + (hrs === 1 ? '' : 's') + '.\n\nNo cooldowns, no one-position limit: trade whatever you want, as often as you want.\n\nSee you on the markets!\nEagleEye');
+}
+const ffaCancel = async id => { if (!confirm('Cancel this free-for-all?')) return; await rpc('ffa_cancel', {p_id: id}, 'Cancelled.'); AT.tn = 0; await ensureExtras(); pollTn(true); };
+
+let ARQ = '';
+function arenaRows(list){
+  return list.slice(0, 40).map(m => `<div class="arow"><div class="aq">${esc(m.question)}</div><div class="ap2"><span class="chip">YES ${(py(m) * 100).toFixed(0)}%</span><span class="chip">NO ${((1 - py(m)) * 100).toFixed(0)}%</span></div><div class="row"><input id="ar_${m.id}" type="number" min="1" placeholder="Tokens" style="width:90px"><button onclick="arenaTrade(${m.id},'yes','buy')">Buy YES</button><button class="g" onclick="arenaTrade(${m.id},'no','buy')">Buy NO</button></div></div>`).join('') || '<p class="mut">No matching markets.</p>';
+}
+function arenaList(){
+  const l = TNS && TNS.live; if (!l) return '';
+  let list = openMk().filter(m => !l.markets_only || l.markets_only.includes(m.id)); const q = ARQ.toLowerCase(); if (q) list = list.filter(m => m.question.toLowerCase().includes(q));
+  return arenaRows(list);
+}
+function arenaFilter(){ const el = document.getElementById('arlist'); if (el) el.innerHTML = arenaList(); }
+async function arenaTrade(market, side, action){
+  const l = TNS && TNS.live; if (!l) return;
+  const {error} = await sb.rpc('t_trade', {p_match: l.match_id, p_market: market, p_side: side, p_tokens: action === 'buy' ? +val('ar_' + market) : 0, p_action: action});
+  if (error) return toast(error.message);
+  toast(action === 'buy' ? 'Bought in the arena.' : 'Cashed out.'); await pollTn(true); render();
+}
+function arenaHtml(){
+  const l = TNS && TNS.live; if (!l || l.money !== 'sandbox') return '';
+  const pos = l.positions || [], mk = id => markets.find(m => m.id === id);
+  return `<div class="card arena"><div class="split"><b>Arena: ${esc(l.name)}</b><span class="chip"><span id="tnt">${mmss(new Date(l.window_end) - Date.now())}</span> left</span></div>
+    <p class="mut">Tournament cash <b>${Math.round(l.cash)}</b> · return <b>${pct(l.my_pct)}</b> vs ${esc(l.opponents || '')}${l.max_bet ? ' · max bet ' + Math.round(l.max_bet) : ''}. These trades use live market prices and never touch your real balance.</p>
+    ${pos.length ? `<table>${pos.map(p => `<tr><td>${mk(p.market_id) ? esc(mk(p.market_id).question) : '#' + p.market_id}<div class="mut">${p.side.toUpperCase()} · invested ${Math.round(p.invested)} · worth ${Math.round(p.value)}</div></td><td style="text-align:right"><button class="g" onclick="arenaTrade(${p.market_id},'${p.side}','sell')">Cash out</button></td></tr>`).join('')}</table>` : ''}
+    <input id="arq" placeholder="Search markets" value="${esc(ARQ)}" oninput="ARQ=this.value;arenaFilter()"><div id="arlist">${arenaList()}</div></div>`;
+}
+
+function tnChips(t){
+  const c = [];
+  c.push({solo: 'Solo', team: 'Teams', group: 'Groups', draft: 'Draft'}[t.entrants] || t.entrants); c.push(t.format === 'ffa' ? 'Free-for-all' : 'Bracket'); c.push(t.money === 'sandbox' ? t.bankroll + ' tournament tokens' : 'Real balance');
+  if (t.preset === 'last_stander') c.unshift('Last Stander'); if (t.invite_only) c.push('Invite only'); if (t.seeding === 'balance') c.push('Seeded'); if (t.max_bet_pct) c.push('Max bet ' + t.max_bet_pct + '%'); if (t.champion_prize) c.push('Champion banner');
+  return c.map(x => `<span class="chip">${esc(x)}</span>`).join(' ');
+}
+const tnPrize = t => [t.prize_text, +t.prize_tokens ? t.prize_tokens + ' tokens' : '', t.prize_item_name, t.champion_prize ? 'Champion banner and icon' : ''].filter(Boolean).map(esc).join(' + ');
+
+function tnDetail(id){
+  const d = TND[id], t = TN.find(x => x.id === id);
+  if (!t) return `<div class="card split"><span class="mut">Loading tournament...</span><button class="g" onclick="tnClose()">Back</button></div>`;
+  if (!d) return `<div class="card split"><b>${esc(t.name)}</b><button class="g" onclick="tnClose()">Back</button></div><p class="mut">Loading...</p>`;
+  const rounds = {}; d.matches.forEach(m => (rounds[m.round] = rounds[m.round] || []).push(m));
+  const mine = d.entries.find(e => e.members.includes(me.username));
+  const line = (e, m) => `<div class="p${m.winner && e && m.winner === e.label ? ' w' : ''}"><span>${e ? esc(e.label) : '<span class="mut">bye</span>'}</span><b>${m.status === 'scheduled' || !e || e.pct == null ? '' : pct(e.pct)}</b></div>`;
+  const col = r => `<div class="col"><h3>${t.format === 'bracket' && +r === t.round_count ? 'Final' : t.format === 'ffa' ? 'Results' : 'Round ' + r}</h3>${rounds[r].map(m => `<div class="mt"><div class="mut" style="font-size:12px">${m.bye ? 'Bye' : m.status === 'live' ? 'LIVE until ' + when(m.window_end) : m.status === 'scheduled' ? 'Starts ' + when(m.window_start) : (m.decided_by || '')}</div>${(m.entries || []).slice().sort((a, b) => (b.pct || 0) - (a.pct || 0)).map(e => line(e, m)).join('')}</div>`).join('')}</div>`;
+  const canHost = t.is_host || me.role === 'owner';
+  const myTeamOwner = TEAM && TEAM.team && TEAM.team.is_owner;
+  const ans = JSON.stringify({id: t.id, entrants: t.entrants});
+  const act = [];
+  if (t.invited && !t.joined && t.status === 'open') act.push(`<button class="y" onclick='tnAnswer(${ans},true)'>Accept invite</button><button class="g" onclick='tnAnswer(${ans},false)'>Decline</button>`);
+  if (t.status === 'open' && !t.joined && !(t.kind === 'sitewide' && t.is_host) && ['solo', 'draft'].includes(t.entrants) && (!t.invite_only || t.invited)) act.push(`<button onclick="tnJoin('${esc(t.code)}')">Join</button>`);
+  if (t.status === 'open' && t.entrants === 'team' && myTeamOwner && !t.joined) act.push(`<button onclick="tnJoinTeam('${esc(t.code)}')">Sign my team up</button>`);
+  if (t.status === 'open' && t.joined && !t.is_host) act.push(`<button class="g" onclick="tnLeave(${t.id})">Leave</button>`);
+  if (canHost && ['open', 'drafting', 'running'].includes(t.status)) act.push(`<button class="g" onclick="tnCancel(${t.id})">Cancel tournament</button>`);
+  const hostTools = canHost && t.status === 'open' ? `<div class="card"><b>Invite</b><p class="mut">${t.entrants === 'team' ? 'Invite a team by its name, or a player (their team gets the invite).' : 'Invite players by username. They see it on this page.'}</p><div class="row"><input id="tiu" placeholder="Username" list="hfl2"><datalist id="hfl2">${frs('friend').map(f => `<option value="${esc(f.username)}"></option>`).join('')}</datalist><button onclick="tnInviteUser(${t.id})">Invite player</button></div>${t.entrants === 'team' ? `<div class="row"><input id="tit" placeholder="Team name"><button onclick="tnInviteTeam(${t.id})">Invite team</button></div>` : ''}${(d.invited_users || []).length || (d.invites || []).length ? `<p class="mut">Invited: ${[...(d.invited_users || []), ...(d.invites || [])].map(esc).join(', ')}</p>` : ''}</div>` : '';
+  let draft = '';
+  if (t.status === 'drafting' && d.draft) {
+    const te = d.entries.find(e => e.id === d.draft.turn_entry), myTurn = te && (te.captain === me.username || canHost);
+    draft = `<div class="card"><div class="split"><b>Draft</b><span class="chip">${te ? esc(te.label) : ''} is on the clock · ${hms(new Date(d.draft.deadline) - Date.now())}</span></div><p class="mut">Captains pick in snake order. Skip a turn and a random player is picked.</p>
+      <div class="pool">${d.pool.map(u => `<div class="pk">${nm(u, 24, true)}${myTurn ? `<button data-u="${esc(u)}" onclick="tnPick(${t.id},this.dataset.u)">Pick</button>` : ''}</div>`).join('') || '<span class="mut">Pool is empty.</span>'}</div></div>`;
+  }
+  const entriesCard = t.entrants !== 'solo' && d.entries.length ? `<div class="card"><b>${t.entrants === 'team' ? 'Teams' : t.entrants === 'draft' ? 'Draft teams' : 'Groups'} (${d.entries.length})</b><div class="ents">${d.entries.map(e => `<div class="ent${e.eliminated_round != null ? ' out' : ''}"><b>${esc(e.label)}</b>${e.captain ? `<div class="mut" style="font-size:12px">Captain ${esc(e.captain)}</div>` : ''}<div class="mut" style="font-size:12px">${e.members.map(esc).join(', ') || 'no members yet'}</div></div>`).join('')}</div></div>` : '';
+  const arena = TNS && TNS.live && TNS.live.tournament_id === t.id ? arenaHtml() : '';
+  return `<div class="card"><div class="split"><b style="font-size:20px">${esc(t.name)}</b><button class="g" onclick="tnClose()">All tournaments</button></div>
+    <p>${tnChips(t)}</p><p class="mut">Hosted by ${nm(t.host_name, 22)} · ${t.status}${t.status === 'running' ? ' · round ' + t.current_round + ' of ' + t.round_count : ''} · ${t.duration_minutes} min ${t.format === 'ffa' ? 'window' : 'matches'} · ${t.status === 'open' ? 'starts ' + when(t.start_at) + ' (' + hms(new Date(t.start_at) - Date.now()) + ')' : 'started ' + when(t.start_at)} · code <b>${esc(t.code)}</b>${t.markets_only ? ' · restricted markets' : ''}</p>
+    ${tnPrize(t) ? `<p>Prize: ${tnPrize(t)}</p>` : ''}${t.status === 'done' ? `<p><span class="chip">CHAMPION</span> <b>${esc(t.winner_name || '')}</b></p>` : ''}${t.note ? `<p class="mut">${esc(t.note)}</p>` : ''}
+    ${act.length ? `<div class="row">${act.join(' ')}</div>` : ''}${mine ? `<p class="mut">You are in as <b>${esc(mine.label)}</b>.</p>` : ''}
+    ${t.entrants === 'solo' || t.status === 'open' ? `<p class="mut">${d.players.length ? d.players.length + ' signed up: ' + d.players.map(esc).join(', ') : ''}</p>` : ''}</div>
+    ${arena}${hostTools}${draft}${entriesCard}
+    ${d.matches.length ? `<div class="bk">${Object.keys(rounds).map(col).join('')}</div>` : (t.status === 'open' ? '<p class="mut">The bracket is drawn when the tournament starts.</p>' : '')}`;
+}
+
+function tnForm(owner){
+  const prizeOpts = '<option value="">No banner or icon</option>' + [...SHOP, ...SPECIAL].filter(x => x.kind === 'banner' || x.kind === 'icon').map(x => `<option value="${esc(x.id)}">${esc(x.name)} (${x.kind})</option>`).join('');
+  return `<div class="card"><b>Host a tournament</b><p class="mut">Everything is yours to set up. Matches are 1 to 20 minutes of trading.</p>
+  <div class="tform" oninput="tfSync()" onchange="tfSync()">
+    <label>Name<input id="tf_n" placeholder="Lunch Showdown" maxlength="60"></label>
+    <label>First round starts<input id="tf_s" type="datetime-local" value="${defStart()}"></label>
+    <label>Minutes per match (1-20)<input id="tf_m" type="number" min="1" max="20" value="10"></label>
+    <label>Who plays<select id="tf_e"><option value="solo">Individual players</option><option value="team">Teams (permanent teams sign up)</option><option value="group">Groups you define (grade vs grade...)</option><option value="draft">Drafted teams (captains pick players)</option></select></label>
+    <label>Structure<select id="tf_f"><option value="bracket">Head-to-head bracket</option><option value="ffa">Free-for-all (one window, highest % wins)</option></select></label>
+    <label>Preset<select id="tf_pr"><option value="custom">Custom</option><option value="last_stander">Last Stander (equal tournament tokens, solo bracket)</option></select></label>
+    <label>Money<select id="tf_mo"><option value="real">Your real balance (no cooldowns in the window)</option><option value="sandbox">Equal tournament tokens (not from balances)</option></select></label>
+    <label id="tf_bank_w" style="display:none">Starting tokens each match<input id="tf_b" type="number" min="100" max="100000" value="1000"></label>
+    <label id="tf_gap_w">Minutes between rounds (1440 = daily)<input id="tf_g" type="number" min="5" value="1440"></label>
+    <label id="tf_seed_w">Seeding<select id="tf_sd"><option value="random">Random draw</option><option value="balance">By balance (strong vs weak)</option></select></label>
+    <label id="tf_max_w">Max players or teams<input id="tf_x" type="number" min="2" max="64" value="32"></label>
+    <label>Max single bet, % of bankroll (arena only, optional)<input id="tf_mb" type="number" min="1" max="100" placeholder="no cap"></label>
+    <label id="tf_groups_w" style="display:none;grid-column:1/-1">Groups, one per line as "Name: user1, user2"<textarea id="tf_gr" rows="3" placeholder="Seniors: alex, sam&#10;Juniors: jo, kim"></textarea></label>
+    <label id="tf_cap_w" style="display:none;grid-column:1/-1">Captains, comma separated (2 to 8)<input id="tf_cp" placeholder="captain1, captain2"><span class="mut">Seconds per pick</span><input id="tf_ps" type="number" min="15" max="600" value="90"></label>
+    <label style="grid-column:1/-1">Only these markets (optional, arena only; hold Ctrl or Cmd to pick several)<select id="tf_mk" multiple size="4">${openMk().map(m => `<option value="${m.id}">${esc(m.question.slice(0, 90))}</option>`).join('')}</select></label>
+    <label>Invite-only<span><input id="tf_io" type="checkbox"> only invited players can join</span></label>
+    <label>Invite players now (usernames)<input id="tf_iu" placeholder="optional, comma separated" list="hfl3"><datalist id="hfl3">${frs('friend').map(f => `<option value="${esc(f.username)}"></option>`).join('')}</datalist></label>
+    <label style="grid-column:1/-1">Prize note (optional)<input id="tf_p" placeholder="loser buys lunch" maxlength="120"></label>
+    ${owner ? `<label style="grid-column:1/-1"><span><input id="tf_site" type="checkbox"> <b>Site-wide tournament</b> (you host, everyone can join)</span></label>
+    <div id="tf_site_w" class="tform" style="display:none;grid-column:1/-1;padding:0"><label>Cash or token prize (tokens)<input id="tf_pt" type="number" min="0" value="0"></label><label>Banner or icon prize<select id="tf_pi">${prizeOpts}</select></label>
+    <label><span><input id="tf_ch" type="checkbox"> Champion banner and icon, plus the big congratulations banner on the site</span></label><label><span><input id="tf_mail" type="checkbox" checked> Email every player</span></label></div>` : ''}
+  </div><div class="row" style="margin-top:12px"><button onclick="tnSubmit()">Create tournament</button></div></div>`;
+}
+function tnHome(){
+  const owner = me.role === 'owner';
+  const invited = TN.filter(t => t.invited && !t.joined && t.status === 'open');
+  const row = t => `<tr><td><a href="#/tournaments/${t.id}"><b>${esc(t.name)}</b></a> ${t.kind === 'sitewide' ? '<span class="chip">SITE-WIDE</span>' : ''}<div class="mut">${tnChips(t)}</div><div class="mut">${t.status} · ${t.players} ${t.entrants === 'solo' || t.entrants === 'draft' ? 'player' : 'team'}${t.players === 1 ? '' : 's'} · ${t.duration_minutes} min · ${t.status === 'open' ? 'starts ' + when(t.start_at) : t.status === 'done' ? 'won by ' + esc(t.winner_name || '?') : t.status === 'running' || t.status === 'drafting' ? (t.status === 'drafting' ? 'drafting' : 'round ' + t.current_round + '/' + t.round_count) : esc(t.note || '')}${tnPrize(t) ? ' · prize: ' + tnPrize(t) : ''}</div></td>
+    <td style="text-align:right;white-space:nowrap"><a class="btn g" href="#/tournaments/${t.id}">View</a></td></tr>`;
+  const ev = owner ? `<div class="card"><b>Host a free-for-all day</b> <span class="mut">(emails every player)</span><div class="tform"><label>Name<input id="fa_n" placeholder="Anything Goes Friday" maxlength="60"></label><label>Starts<input id="fa_s" type="datetime-local" value="${defStart()}"></label><label>Length (hours)<input id="fa_h" type="number" min="0.1" max="72" step="0.5" value="24"></label></div><div class="row" style="margin-top:10px"><button onclick="ffaCreate()">Schedule and email everyone</button></div><p class="mut">No cooldowns and no one-position limit for everyone while it runs.</p>
+    ${SE.length ? `<table>${SE.map(e => `<tr><td>${esc(e.name)}<div class="mut">${when(e.starts_at)} to ${when(e.ends_at)}${e.cancelled ? ' · cancelled' : ''}</div></td><td style="text-align:right">${!e.cancelled && new Date(e.ends_at) > Date.now() ? `<button class="g" onclick="ffaCancel(${e.id})">Cancel</button>` : ''}</td></tr>`).join('')}</table>` : ''}</div>` : '';
+  return `<h1>Tournaments</h1><p class="mut">Brackets and free-for-alls scored by <b>% return</b>. Real-balance rounds have no cooldowns for up to 20 minutes. Arena rounds give everyone equal tournament tokens. A no-show loses the round.</p>
+  ${arenaHtml()}
+  ${invited.length ? `<div class="card"><b>You're invited</b><table>${invited.map(t => `<tr><td><a href="#/tournaments/${t.id}"><b>${esc(t.name)}</b></a><div class="mut">${tnChips(t)} · starts ${when(t.start_at)}</div></td><td style="text-align:right"><button class="y" onclick='tnAnswer(${JSON.stringify({id: t.id, entrants: t.entrants})},true)'>Accept</button> <button class="g" onclick='tnAnswer(${JSON.stringify({id: t.id, entrants: t.entrants})},false)'>Decline</button></td></tr>`).join('')}</table></div>` : ''}
+  <div class="card"><b>Join with a code</b><div class="row"><input id="tc" placeholder="Invite code" maxlength="8" style="text-transform:uppercase" onkeydown="if(event.key==='Enter')tnJoinCode()"><button onclick="tnJoinCode()">Join</button></div></div>
+  <div class="card"><b>All tournaments</b>${TN.length ? `<table>${TN.map(row).join('')}</table>` : '<p class="mut">Nothing yet. Host one below or join with a code.</p>'}</div>
+  ${tnForm(owner)}${ev}`;
+}
+function pgTournaments(arg){
+  if (arg && +arg) { if (TNOPEN !== +arg) { TNOPEN = +arg; if (!TND[+arg]) tnFetch(+arg); } } else TNOPEN = null;
+  return TNOPEN ? tnDetail(TNOPEN) : tnHome();
+}
+
+async function svFetch(id){ const {data, error} = await sb.rpc('survivor_detail', {p_id: id}); if (error) return toast(error.message); SVD[id] = data; render(); }
+const svOpen = id => { if (location.hash === '#/survivor/' + id) svFetch(id); else location.hash = '#/survivor/' + id; };
+const svClose = () => { location.hash = '#/survivor'; };
+async function svJoinCode(){ const id = await rpc('survivor_join', {p_code: val('svc')}, 'You are in!'); AT.sv = 0; await ensureExtras(); if (id) svOpen(id); }
+async function svJoin(code){ const id = await rpc('survivor_join', {p_code: code}, 'You are in!'); AT.sv = 0; await ensureExtras(); if (id) svOpen(id); }
+const svLeave = async id => { await rpc('survivor_leave', {p_id: id}, 'You left.'); AT.sv = 0; await ensureExtras(); };
+const svCancel = async id => { if (!confirm('Cancel this Survivor game?')) return; await rpc('survivor_cancel', {p_id: id}, 'Cancelled.'); AT.sv = 0; await ensureExtras(); svClose(); };
+const svAnswer = async (id, yes) => { await rpc('survivor_invite_respond', {p_id: id, p_accept: yes}, yes ? 'You are in!' : 'Declined.'); AT.sv = 0; await ensureExtras(); };
+async function svInvite(id){ const u = val('svi').trim(); if (!u) return; await rpc('survivor_invite_user', {p_id: id, p_username: u}, 'Invite sent.'); svFetch(id); }
+async function svPick(id){ const m = mkFind(val('svm')); if (!m) return toast('Pick a market from the list.'); await rpc('survivor_pick', {p_id: id, p_market: m.id, p_side: val('svs')}, 'Pick locked in. You can change it until the deadline.'); AT.sv = 0; await ensureExtras(); svFetch(id); }
+async function svCreate(){
+  const s = isoOf(val('sv_s')); if (!s) return toast('Pick a start time.');
+  const site = chk('sv_site'), o = {name: val('sv_n').trim(), start: s, pick_hours: +val('sv_h') || 24, max: +val('sv_x') || 64, invite_only: chk('sv_io'), invite_users: csv(val('sv_iu')), prize: val('sv_p')};
+  if (site) { o.prize_tokens = +val('sv_pt') || 0; o.prize_item = val('sv_pi') || null; o.champion = chk('sv_ch'); }
+  const d = await rpc(site ? 'survivor_create_sitewide' : 'survivor_create', {o}); if (!d) return;
+  toast('Created! Invite code: ' + d.code); AT.sv = 0; await ensureExtras();
+  if (site && chk('sv_mail')) { const prizes = [o.prize, o.prize_tokens ? o.prize_tokens + ' tokens' : '', o.prize_item ? (itemById(o.prize_item) || {}).name : '', o.champion ? 'the Champion banner and icon' : ''].filter(Boolean).join(' + ');
+    await emailAllPlayers('EagleEye Survivor: ' + o.name, 'Hi {username},\n\nSurvivor is back: ' + o.name + '.\n\nStarts: ' + longWhen(s) + '\nEach day you pick ONE market and a side. When the market resolves, anyone who was wrong is eliminated. Last players standing win' + (prizes ? ': ' + prizes : '') + '.\n\nJoin in the Survivor tab before it starts (invite code: ' + d.code + ').\n\nGood luck!\nEagleEye'); }
+  svOpen(d.id);
+}
+const SVF = {};
+function pgSurvivor(arg){
+  const id = arg && +arg ? +arg : null; if (id && !SVD[id] && !SVF[id]) { SVF[id] = 1; svFetch(id); }
+  const owner = me.role === 'owner';
+  if (id) {
+    const g = SV.find(x => x.id === id), d = SVD[id];
+    if (!g || !d) return `<div class="card split"><span class="mut">Loading...</span><button class="g" onclick="svClose()">Back</button></div>`;
+    const alive = d.players.filter(p => p.alive), out = d.players.filter(p => !p.alive);
+    const canHost = g.is_host || owner;
+    const pickUi = g.status === 'running' && g.me_alive && new Date(g.day_deadline) > Date.now() ? `<div class="card"><b>Your pick for day ${g.day}</b><p class="mut">Pick one market and a side. If the market resolves against you, you're out. Deadline in ${hms(new Date(g.day_deadline) - Date.now())}.${g.my_pick ? ' Current pick: ' + esc((markets.find(m => m.id === g.my_pick.market_id) || {}).question || '#' + g.my_pick.market_id) + ' (' + g.my_pick.side.toUpperCase() + ')' : ''}</p>
+      <div class="stack"><input id="svm" list="svml" placeholder="Type to search markets">${mkList('svml', markets.filter(m => m.status === 'open'))}<div class="row"><select id="svs"><option value="yes">YES</option><option value="no">NO</option></select><button onclick="svPick(${id})">Lock in pick</button></div></div></div>` : '';
+    return `<div class="card"><div class="split"><b style="font-size:20px">${esc(g.name)}</b><button class="g" onclick="svClose()">All games</button></div>
+      <p class="mut">Hosted by ${nm(g.host_name, 22)} · ${g.status}${g.status === 'running' ? ' · day ' + g.day + ' · picks close in ' + hms(new Date(g.day_deadline) - Date.now()) : ''}${g.status === 'open' ? ' · starts ' + when(g.start_at) : ''} · code <b>${esc(g.code)}</b></p>
+      <p class="mut">${g.pick_hours}h per day · ${g.players} player${g.players === 1 ? '' : 's'} · ${g.alive_count} alive${g.status === 'running' ? ' · ' + d.picked_today + ' picked today' : ''}${g.invite_only ? ' · invite only' : ''}</p>
+      ${(g.prize_text || +g.prize_tokens || g.prize_item_name || g.champion_prize) ? `<p>Prize: ${[g.prize_text, +g.prize_tokens ? g.prize_tokens + ' tokens' : '', g.prize_item_name, g.champion_prize ? 'Champion banner and icon' : ''].filter(Boolean).map(esc).join(' + ')}</p>` : ''}${g.note ? `<p class="mut">${esc(g.note)}</p>` : ''}
+      <div class="row">${g.status === 'open' && !g.joined && !(g.kind === 'sitewide' && g.is_host) && (!g.invite_only || g.invited) ? `<button onclick="svJoin('${esc(g.code)}')">Join</button>` : ''}${g.invited && !g.joined && g.status === 'open' ? `<button class="y" onclick="svAnswer(${g.id},true)">Accept invite</button><button class="g" onclick="svAnswer(${g.id},false)">Decline</button>` : ''}${g.status === 'open' && g.joined && !g.is_host ? `<button class="g" onclick="svLeave(${g.id})">Leave</button>` : ''}${canHost && ['open', 'running'].includes(g.status) ? `<button class="g" onclick="svCancel(${g.id})">Cancel</button>` : ''}</div></div>
+      ${pickUi}${canHost && g.status === 'open' ? `<div class="card"><b>Invite a player</b><div class="row"><input id="svi" placeholder="Username" list="hfl4"><datalist id="hfl4">${frs('friend').map(f => `<option value="${esc(f.username)}"></option>`).join('')}</datalist><button onclick="svInvite(${g.id})">Invite</button></div></div>` : ''}
+      <div class="fl"><div class="card"><b>Still standing (${alive.length})</b><div class="pool">${alive.map(p => `<div class="pk">${nm(p.username, 24, true)}</div>`).join('') || '<span class="mut">Nobody yet.</span>'}</div></div>
+      <div class="card"><b>Eliminated (${out.length})</b><div class="pool">${out.map(p => `<div class="pk" style="opacity:.55">${nm(p.username, 22, true)}<span class="mut">day ${p.eliminated_day}</span></div>`).join('') || '<span class="mut">Nobody yet.</span>'}</div></div></div>
+      <div class="card"><b>Picks</b>${d.picks.length ? `<div class="scroll"><table><tr><th>Day</th><th>Player</th><th>Market</th><th>Side</th><th></th></tr>${d.picks.map(k => `<tr><td>${k.day}</td><td>${nm(k.username, 20, true)}</td><td><a href="#/market/${k.market_id}">${esc(k.question)}</a></td><td>${k.side.toUpperCase()}</td><td>${k.correct === true ? '<span class="chip">SAFE</span>' : k.correct === false ? '<span class="chip">OUT</span>' : 'pending'}</td></tr>`).join('')}</table></div>` : '<p class="mut">Picks from today are revealed when the day closes.</p>'}</div>`;
+  }
+  const invited = SV.filter(g => g.invited && !g.joined && g.status === 'open');
+  const row = g => `<tr><td><a href="#/survivor/${g.id}"><b>${esc(g.name)}</b></a> ${g.kind === 'sitewide' ? '<span class="chip">SITE-WIDE</span>' : ''}<div class="mut">${g.status} · ${g.players} players${g.status === 'running' ? ' · ' + g.alive_count + ' alive · day ' + g.day : ''} · ${g.status === 'open' ? 'starts ' + when(g.start_at) : ''}${g.prize_text ? ' · ' + esc(g.prize_text) : ''}</div></td><td style="text-align:right">${g.me_alive && g.status === 'running' && !g.my_pick ? '<span class="chip">PICK NOW</span> ' : ''}<a class="btn g" href="#/survivor/${g.id}">Open</a></td></tr>`;
+  const prizeOpts = '<option value="">No banner or icon</option>' + [...SHOP, ...SPECIAL].filter(x => x.kind === 'banner' || x.kind === 'icon').map(x => `<option value="${esc(x.id)}">${esc(x.name)}</option>`).join('');
+  return `<h1>Survivor</h1><p class="mut">Every day each player picks <b>one market and a side</b> to survive on. When it resolves, everyone who was wrong is eliminated and everyone who was right moves on. Last players standing win.</p>
+  ${invited.length ? `<div class="card"><b>You're invited</b><table>${invited.map(g => `<tr><td><a href="#/survivor/${g.id}"><b>${esc(g.name)}</b></a></td><td style="text-align:right"><button class="y" onclick="svAnswer(${g.id},true)">Accept</button> <button class="g" onclick="svAnswer(${g.id},false)">Decline</button></td></tr>`).join('')}</table></div>` : ''}
+  <div class="card"><b>Join with a code</b><div class="row"><input id="svc" placeholder="Invite code" maxlength="8" style="text-transform:uppercase"><button onclick="svJoinCode()">Join</button></div></div>
+  <div class="card"><b>Games</b>${SV.length ? `<table>${SV.map(row).join('')}</table>` : '<p class="mut">No games yet. Host one below.</p>'}</div>
+  <div class="card"><b>Host a Survivor game</b><div class="tform"><label>Name<input id="sv_n" placeholder="Friday Survivor" maxlength="60"></label><label>Starts<input id="sv_s" type="datetime-local" value="${defStart()}"></label><label>Hours per day<input id="sv_h" type="number" min="1" max="168" value="24"></label><label>Max players<input id="sv_x" type="number" min="2" max="500" value="64"></label>
+    <label>Invite-only<span><input id="sv_io" type="checkbox"> only invited players can join</span></label><label>Invite players now<input id="sv_iu" placeholder="comma separated usernames"></label><label style="grid-column:1/-1">Prize note<input id="sv_p" maxlength="120" placeholder="optional"></label>
+    ${owner ? `<label style="grid-column:1/-1"><span><input id="sv_site" type="checkbox" onchange="document.getElementById('sv_site_w').style.display=this.checked?'':'none'"> <b>Site-wide game</b> (you host, everyone can join)</span></label><div id="sv_site_w" class="tform" style="display:none;grid-column:1/-1;padding:0"><label>Token prize (split between survivors)<input id="sv_pt" type="number" min="0" value="0"></label><label>Banner or icon prize<select id="sv_pi">${prizeOpts}</select></label><label><span><input id="sv_ch" type="checkbox"> Champion banner and icon, plus the site banner</span></label><label><span><input id="sv_mail" type="checkbox" checked> Email every player</span></label></div>` : ''}</div>
+    <div class="row" style="margin-top:12px"><button onclick="svCreate()">Create game</button></div></div>`;
+}
+
+</script>
+<script>
+
+// ================= part D: teams, polls, exchange =================
+const teamDone = async () => { AT.team = 0; AT.tboard = 0; await ensureExtras(); };
+async function teamCreate(){ await rpc('team_create', {p_name: val('tmn'), p_pct: +val('tmp')}, 'Team created!'); await teamDone(); }
+async function teamInviteSend(){ const u = val('tmi').trim(); if (!u) return; await rpc('team_invite', {p_username: u}, 'Invite sent.'); await teamDone(); }
+async function teamAnswer(id, yes){ await rpc('team_invite_respond', {p_id: id, p_accept: yes, p_pct: +val('tip' + id) || 0}, yes ? 'Welcome to the team!' : 'Declined.'); await teamDone(); }
+async function teamContribute(){ await rpc('team_contribute', {p_amount: +val('tmc')}, 'Added to the pool.'); await teamDone(); }
+async function teamLeave(){ if (!confirm('Leave the team? You get back your share of the pool cash.')) return; await rpc('team_leave', {}, 'You left the team.'); await teamDone(); }
+async function teamKick(u){ if (!confirm('Remove ' + u + '?')) return; await rpc('team_kick', {p_username: u}, 'Removed.'); await teamDone(); }
+async function teamTrade(market, side, action){ await rpc('team_trade', {p_market: market, p_side: side, p_tokens: action === 'buy' ? +val('tt_' + market) : 0, p_action: action}, action === 'buy' ? 'The team bought in.' : 'The team cashed out.'); await teamDone(); }
+let TQ = '';
+function teamMarkets(){
+  let list = openMk(); const q = TQ.toLowerCase(); if (q) list = list.filter(m => m.question.toLowerCase().includes(q));
+  return list.slice(0, 30).map(m => `<div class="arow"><div class="aq">${esc(m.question)}</div><div class="ap2"><span class="chip">YES ${(py(m) * 100).toFixed(0)}%</span><span class="chip">NO ${((1 - py(m)) * 100).toFixed(0)}%</span></div><div class="row"><input id="tt_${m.id}" type="number" min="10" placeholder="Tokens" style="width:90px"><button onclick="teamTrade(${m.id},'yes','buy')">Buy YES</button><button class="g" onclick="teamTrade(${m.id},'no','buy')">Buy NO</button></div></div>`).join('') || '<p class="mut">No matching markets.</p>';
+}
+const teamFilter = () => { const el = document.getElementById('tmlist'); if (el) el.innerHTML = teamMarkets(); };
+function pgTeams(){
+  if (!TEAM) return '<p class="mut">Loading...</p>';
+  const tinv = TN.filter(t => t.invited && !t.joined && t.entrants === 'team' && t.status === 'open');
+  if (!TEAM.team) {
+    return `<h1>Teams</h1><p class="mut">A team is permanent. Members share a trading pool, and every member's public score becomes the team total divided by the number of members. There's no size limit.</p>
+    <div class="fl"><div class="card"><b>Start a team</b><div class="stack" style="margin-top:12px"><input id="tmn" placeholder="Team name" maxlength="24"><label class="mut">Share <b id="tmpl">33</b>% of my balance with the pool<input id="tmp" type="range" min="0" max="100" value="33" oninput="document.getElementById('tmpl').textContent=this.value"></label><button onclick="teamCreate()">Create team</button></div></div>
+    ${(TEAM.invites || []).length ? `<div class="card"><b>Team invites</b><div class="stack">${TEAM.invites.map(i => `<div><b>${esc(i.team)}</b> <span class="mut">${i.members} members, invited by ${esc(i.by || '?')}</span><div class="row"><input id="tip${i.id}" type="number" min="0" max="100" value="33" style="width:80px"><span class="mut">% of my balance to share</span><button class="y" onclick="teamAnswer(${i.id},true)">Join</button><button class="g" onclick="teamAnswer(${i.id},false)">Decline</button></div></div>`).join('')}</div></div>` : ''}</div>
+    <h2 style="margin-top:22px">Team ranking</h2>${pgTeamBoard()}`;
+  }
+  const t = TEAM.team, mem = TEAM.members, tx = TEAM.tx, pos = TEAM.positions;
+  const stat = (k, v) => `<div class="stat"><div class="mut">${k}</div><b>${v}</b></div>`;
+  const txl = {contribute: 'Added', withdraw: 'Withdrew', buy: 'Bought', sell: 'Cashed out', win: 'Won', loss: 'Lost', refund: 'Refund', achievement: 'Achievement reward', reset: 'Season reset'};
+  return `<h1>${esc(t.name)}</h1>
+  <div class="stats">${stat('Team pool (cash)', Math.round(t.pool))}${stat('In open positions', Math.round(t.invested))}${stat('Team total', Math.round(t.total))}${stat('Public score per member', Math.round(t.avg))}</div>
+  ${tinv.length ? `<div class="card"><b>Tournament invites for your team</b><table>${tinv.map(x => `<tr><td><a href="#/tournaments/${x.id}">${esc(x.name)}</a><div class="mut">starts ${when(x.start_at)}</div></td><td style="text-align:right">${t.is_owner ? `<button class="y" onclick='tnAnswer(${JSON.stringify({id: x.id, entrants: 'team'})},true)'>Accept</button> <button class="g" onclick='tnAnswer(${JSON.stringify({id: x.id, entrants: 'team'})},false)'>Decline</button>` : '<span class="mut">owner answers</span>'}</td></tr>`).join('')}</table></div>` : ''}
+  <div class="fl"><div class="card"><b>Members (${mem.length})</b><table>${mem.map(m => `<tr><td>${nm(m.username, 26)}${m.role === 'owner' ? ' <span class="chip">OWNER</span>' : ''}</td><td class="mut">shared ${Math.round(m.contributed)}</td><td style="text-align:right">${t.is_owner && m.role !== 'owner' ? `<button class="g" data-u="${esc(m.username)}" onclick="teamKick(this.dataset.u)">Remove</button>` : ''}</td></tr>`).join('')}</table>
+    <div class="row" style="margin-top:12px"><input id="tmi" placeholder="Invite a player" list="hfl5"><datalist id="hfl5">${frs('friend').map(f => `<option value="${esc(f.username)}"></option>`).join('')}</datalist><button onclick="teamInviteSend()">Invite</button></div>${(TEAM.invited || []).length ? `<p class="mut">Waiting on: ${TEAM.invited.map(esc).join(', ')}</p>` : ''}</div>
+  <div class="card"><b>Pool</b><p class="mut">Add tokens from your balance. If you leave, you get your proportional share of the pool cash.</p><div class="row"><input id="tmc" type="number" min="1" placeholder="Tokens" style="width:120px"><button onclick="teamContribute()">Add to pool</button></div><div class="row" style="margin-top:16px"><button class="g" onclick="teamLeave()">Leave team</button></div></div></div>
+  ${(TEAM.achievements || []).length ? `<div class="card"><b>Team achievements</b><div class="bwall">${TEAM.achievements.map(id => badgeSvg(ACHC[id], 56)).join('')}</div></div>` : ''}
+  <div class="card"><b>Trade with the team pool</b><p class="mut">Any member can trade the pool. If the team trades a market, members can't trade it personally, and the other way around.</p>
+    ${pos.length ? `<table>${pos.map(p => { const m = markets.find(x => x.id === p.market_id); return `<tr><td>${m ? `<a href="#/market/${m.id}">${esc(m.question)}</a>` : '#' + p.market_id}<div class="mut">${p.side.toUpperCase()} · invested ${Math.round(p.invested)}</div></td><td style="text-align:right"><button class="g" onclick="teamTrade(${p.market_id},'${p.side}','sell')">Cash out</button></td></tr>`; }).join('')}</table>` : ''}
+    <input id="tmq" placeholder="Search markets" value="${esc(TQ)}" oninput="TQ=this.value;teamFilter()"><div id="tmlist">${teamMarkets()}</div></div>
+  <div class="card"><b>Pool history</b>${tx.length ? `<div class="scroll"><table><tr><th>When</th><th>What</th><th>Who</th><th>Tokens</th></tr>${tx.map(x => `<tr><td>${when(x.ts)}</td><td>${txl[x.kind] || x.kind}${x.note ? ' · ' + esc(x.note) : ''}${x.market_id ? ` <a href="#/market/${x.market_id}">market</a>` : ''}</td><td>${x.username ? esc(x.username) : ''}</td><td>${Math.round(x.amount)}</td></tr>`).join('')}</table></div>` : '<p class="mut">No activity yet.</p>'}</div>
+  <h2 style="margin-top:22px">Team ranking</h2>${pgTeamBoard()}`;
+}
+
+const isStaff = () => me && ['owner', 'admin'].includes(me.role);
+const pollDone = async () => { AT.polls = 0; await ensureExtras(); };
+async function pollVote(id, i){ await rpc('poll_vote', {p_id: id, p_option: i}, 'Vote counted.'); await pollDone(); }
+async function pollBet(id){ const r = document.querySelector(`input[name="pb${id}"]:checked`); if (!r) return toast('Pick which option you think will win.'); await rpc('poll_bet', {p_id: id, p_option: +r.value, p_amount: +val('pa' + id)}, 'Bet placed.'); await pollDone(); }
+async function pollCreate(){ const opts = val('pcq_o').split('\n').map(x => x.trim()).filter(Boolean); await rpc('poll_create', {p_question: val('pcq'), p_options: opts, p_hours: +val('pch') || 48}, 'Poll opened.'); await pollDone(); }
+async function pollSuggest(){ const opts = val('psq_o').split('\n').map(x => x.trim()).filter(Boolean); await rpc('poll_suggest', {p_question: val('psq'), p_options: opts}, 'Suggestion sent for review.'); await pollDone(); }
+async function pollReview(id, ok){ await rpc('poll_review', {p_id: id, p_approve: ok, p_hours: +val('prh' + id) || 48}, ok ? 'Poll approved and open.' : 'Rejected.'); await pollDone(); }
+async function pollClose(id){ if (!confirm('Close this poll now and pay out bets?')) return; await rpc('poll_close', {p_id: id}, 'Poll closed.'); await pollDone(); }
+function pgPolls(){
+  const open = POLLS.filter(p => p.status === 'open'), closed = POLLS.filter(p => p.status === 'closed'), pending = POLLS.filter(p => p.status === 'pending');
+  const bars = p => { const tv = p.tally.reduce((a, x) => a + x.votes, 0) || 1;
+    return p.options.map((o, i) => `<div class="pbr${p.result === i ? ' win' : ''}"><div class="pbf" style="width:${Math.round(p.tally[i].votes / tv * 100)}%"></div><span>${esc(o)}${p.result === i ? ' (winner)' : ''}</span><b>${Math.round(p.tally[i].votes / tv * 100)}% · ${p.tally[i].votes} vote${p.tally[i].votes === 1 ? '' : 's'} · ${Math.round(p.tally[i].bets)} bet</b></div>`).join(''); };
+  const card = p => `<div class="card"><div class="split"><b>${esc(p.question)}</b><span class="chip">${p.status === 'open' ? 'closes ' + when(p.closes_at) : p.result == null ? 'tie, bets refunded' : 'closed'}</span></div>
+    <p class="mut">${p.by_name ? (p.suggested ? 'Suggested by ' : 'By ') + esc(p.by_name) + ' · ' : ''}${p.votes} vote${p.votes === 1 ? '' : 's'} · ${p.bets} bet${p.bets === 1 ? '' : 's'} · pool ${Math.round(p.status === 'closed' ? p.pool || 0 : p.bet_total)}</p>
+    ${p.tally ? bars(p) : '<p class="mut">Results are hidden until you place your bet (or the poll closes) so the odds can\'t sway you.</p>'}
+    ${p.status === 'open' ? `<div class="pgrid2"><div><b>1. Vote</b><p class="mut">Your honest answer. The most-voted option wins the poll.</p><div class="stack">${p.options.map((o, i) => `<button class="${p.my_vote === i ? '' : 'g'}" onclick="pollVote(${p.id},${i})">${p.my_vote === i ? '✓ ' : ''}${esc(o)}</button>`).join('')}</div></div>
+      <div><b>2. Bet on the result</b><p class="mut">Which option do you think will WIN the vote? Winners split the pool.</p>${p.my_bet ? `<p>You bet <b>${Math.round(p.my_bet.amount)}</b> on <b>${esc(p.options[p.my_bet.option])}</b>.</p>` : `<div class="stack">${p.options.map((o, i) => `<label class="rad"><input type="radio" name="pb${p.id}" value="${i}"> ${esc(o)}</label>`).join('')}<div class="row"><input id="pa${p.id}" type="number" min="10" max="200" placeholder="10 to 200" style="width:110px"><button onclick="pollBet(${p.id})">Place bet</button></div></div>`}</div></div>` : (p.my_bet ? `<p>${p.my_bet.payout != null ? 'Your bet paid <b>' + Math.round(p.my_bet.payout) + '</b> tokens.' : ''}</p>` : '')}
+    ${isStaff() && p.status === 'open' ? `<div class="row"><button class="g" onclick="pollClose(${p.id})">Close now</button></div>` : ''}</div>`;
+  return `<h1>Polls</h1><p class="mut">Vote, and bet on how the vote will turn out. No peeking: the percentages stay hidden until you've placed your bet.</p>
+  ${isStaff() && pending.length ? `<div class="card"><b>Suggestions to review</b><table>${pending.map(p => `<tr><td>${esc(p.question)}<div class="mut">${p.options.map(esc).join(' / ')} · by ${esc(p.by_name || '?')}</div></td><td style="text-align:right;white-space:nowrap"><input id="prh${p.id}" type="number" value="48" style="width:70px" title="hours open"> <button class="y" onclick="pollReview(${p.id},true)">Approve</button> <button class="g" onclick="pollReview(${p.id},false)">Reject</button></td></tr>`).join('')}</table></div>` : ''}
+  ${open.map(card).join('') || '<p class="mut">No open polls right now.</p>'}
+  <div class="fl">${isStaff() ? `<div class="card"><b>Create a poll</b><div class="stack" style="margin-top:10px"><input id="pcq" placeholder="Question" maxlength="160"><textarea id="pcq_o" rows="4" placeholder="One option per line (2 to 6)"></textarea><div class="row"><input id="pch" type="number" value="48" style="width:90px"><span class="mut">hours open</span><button onclick="pollCreate()">Open poll</button></div></div></div>` : ''}
+  <div class="card"><b>Suggest a poll</b><div class="stack" style="margin-top:10px"><input id="psq" placeholder="Your question" maxlength="160"><textarea id="psq_o" rows="4" placeholder="One option per line (2 to 6)"></textarea><button onclick="pollSuggest()">Send for review</button>${pending.filter(p => p.suggested && p.by_name === me.username).length ? `<p class="mut">Waiting for review: ${pending.filter(p => p.by_name === me.username).map(p => esc(p.question)).join('; ')}</p>` : ''}</div></div></div>
+  ${closed.length ? `<h2>Finished</h2>${closed.map(card).join('')}` : ''}`;
+}
+
+let EXV = {tab: 'offers', sel: '', cdata: null}, XB = {give: [], want: []}, XCB = {}, XOPEN = null;
+const exItem = id => itemById(id) || {name: id};
+const xLabel = it => it.kind === 'tokens' ? Math.round(it.amount) + ' tokens' : it.kind === 'item' ? exItem(it.item_id).name : String(it.side).toUpperCase() + ' · ' + ((markets.find(m => m.id === +it.market_id) || {}).question || '#' + it.market_id).slice(0, 56);
+const xList = key => key === 'give' ? XB.give : key === 'want' ? XB.want : (XCB[key] = XCB[key] || []);
+const myTradable = () => (OWN || []).filter(id => SHOP.some(x => x.id === id));
+const myPositions = () => (P || []).filter(p => +p.shares > 0 && markets.some(m => m.id === p.market_id && m.status === 'open'));
+function xBuilder(key, mode){
+  const list = xList(key);
+  const chips = list.map((it, i) => `<span class="xchip">${esc(xLabel(it))}<button class="g" onclick="xRemove('${key}',${i})" aria-label="Remove">×</button></span>`).join('') || '<span class="mut">nothing added yet</span>';
+  const items = mode === 'give' ? myTradable().map(id => `<option value="${esc(id)}">${esc(exItem(id).name)}</option>`).join('') : SHOP.map(x => `<option value="${esc(x.id)}">${esc(x.name)} (${x.kind})</option>`).join('');
+  const posUi = mode === 'give' ? `<select id="${key}_p"><option value="">Pick one of your open positions</option>${myPositions().map(p => `<option value="${p.market_id}:${p.side}">${p.side.toUpperCase()} · ${esc(((markets.find(m => m.id === p.market_id) || {}).question || '').slice(0, 50))}</option>`).join('')}</select><button class="g" onclick="xAdd('${key}','position')">Add position</button>`
+    : `<input id="${key}_m" list="${key}_ml" placeholder="Market (type to search)"><select id="${key}_s" style="width:80px"><option value="yes">YES</option><option value="no">NO</option></select><button class="g" onclick="xAdd('${key}','position')">Add position</button>${mkList(key + '_ml', openMk())}`;
+  return `<div class="xb"><div class="xchips">${chips}</div><div class="row"><input id="${key}_t" type="number" min="1" placeholder="Tokens" style="width:100px"><button class="g" onclick="xAdd('${key}','tokens')">Add tokens</button></div>
+    <div class="row"><select id="${key}_i"><option value="">${mode === 'give' ? 'Pick a banner or icon you own' : 'Pick a banner or icon'}</option>${items}</select><button class="g" onclick="xAdd('${key}','item')">Add item</button></div><div class="row">${posUi}</div></div>`;
+}
+function xAdd(key, kind){
+  const list = xList(key);
+  if (kind === 'tokens') { const n = Math.floor(+val(key + '_t')); if (!(n >= 1)) return toast('Enter a whole number of tokens.'); const e = list.find(x => x.kind === 'tokens'); if (e) e.amount += n; else list.push({kind: 'tokens', amount: n}); }
+  else if (kind === 'item') { const id = val(key + '_i'); if (!id) return toast('Pick an item.'); if (!list.some(x => x.kind === 'item' && x.item_id === id)) list.push({kind: 'item', item_id: id}); }
+  else {
+    let mid, side; const pv = val(key + '_p');
+    if (pv) [mid, side] = pv.split(':');
+    else { const m = mkFind(val(key + '_m')); if (!m) return toast('Pick a position or a market from the list.'); mid = m.id; side = val(key + '_s'); }
+    if (!list.some(x => x.kind === 'position' && x.market_id === +mid && x.side === side)) list.push({kind: 'position', market_id: +mid, side});
+  }
+  render();
+}
+const xRemove = (key, i) => { xList(key).splice(i, 1); render(); };
+async function xPost(){ if (!XB.give.length) return toast('Add something to offer first.'); const id = await rpc('ex_post', {p_give: XB.give, p_want: XB.want, p_note: val('xnote')}, 'Offer posted!'); if (id) XB = {give: [], want: []}; AT.ex = 0; await ensureExtras(); }
+const xAccept = async id => { await rpc('ex_accept', {p_id: id}, 'Trade complete!'); AT.ex = 0; bust(true); await load(); await ensureExtras(); };
+const xCancel = async id => { await rpc('ex_cancel', {p_id: id}, 'Offer cancelled.'); AT.ex = 0; await ensureExtras(); };
+async function xCounter(id){ const key = 'c' + id, list = xList(key); if (!list.length) return toast('Add what you will give.'); await rpc('ex_counter', {p_offer: id, p_give: list, p_note: val('cn' + id)}, 'Counter offer sent.'); XCB[key] = []; XOPEN = null; AT.ex = 0; await ensureExtras(); }
+async function xCounterAnswer(id, yes){ await rpc('ex_counter_respond', {p_counter: id, p_accept: yes}, yes ? 'Trade complete!' : 'Counter rejected.'); AT.ex = 0; bust(true); await load(); await ensureExtras(); }
+async function xCounterWithdraw(id){ await rpc('ex_counter_withdraw', {p_counter: id}, 'Counter withdrawn.'); AT.ex = 0; await ensureExtras(); }
+async function xChatSend(){ const b = val('xchat').trim(); if (!b) return; await rpc('ex_chat_send', {p_body: b}); AT.ex = 0; await ensureExtras(); }
+async function exShow(quiet){
+  const v = EXV.sel; if (!v) return; const [k, id] = v.split('|');
+  const {data, error} = await sb.rpc('ex_chart', {p_kind: k, p_id: id}); if (error) return toast(error.message);
+  EXV.cdata = data; if (!quiet || location.hash.startsWith('#/exchange')) render();
+}
+setInterval(() => { if (EXV.tab === 'charts' && EXV.sel && !document.hidden && location.hash.startsWith('#/exchange')) { const t = document.activeElement; if (!(t && t.tagName === 'SELECT')) exShow(true); } }, 10000);
+function lineChart(pts, o){
+  if (!pts.length) return '<p class="mut">No price history yet.</p>';
+  const W = 660, H = 250, L = 46, R = 14, T = 14, B = 28, xs = pts.map(p => +new Date(p.t)), ys = pts.map(p => p.v);
+  let x0 = Math.min(...xs), x1 = Math.max(...xs); if (x1 === x0) x1 = x0 + 60000;
+  let y0 = o.min != null ? o.min : Math.min(...ys, o.base != null ? o.base : Infinity), y1 = o.max != null ? o.max : Math.max(...ys, o.base != null ? o.base : -Infinity); if (y1 === y0) { y1 += 1; y0 -= 1; }
+  if (o.min == null) { const pad = (y1 - y0) * .1; y0 -= pad; y1 += pad; }
+  const X = t => L + (t - x0) / (x1 - x0) * (W - L - R), Y = v => T + (1 - (v - y0) / (y1 - y0)) * (H - T - B);
+  const path = pts.map((p, i) => (i ? 'L' : 'M') + X(+new Date(p.t)).toFixed(1) + ' ' + Y(p.v).toFixed(1)).join('');
+  const area = path + `L${X(xs[xs.length - 1]).toFixed(1)} ${H - B}L${X(xs[0]).toFixed(1)} ${H - B}Z`;
+  const grid = [0, .25, .5, .75, 1].map(f => { const v = y0 + (y1 - y0) * f; return `<line x1="${L}" x2="${W - R}" y1="${Y(v).toFixed(1)}" y2="${Y(v).toFixed(1)}" stroke="currentColor" opacity=".12"/><text x="${L - 6}" y="${(Y(v) + 4).toFixed(1)}" text-anchor="end" font-size="11" fill="currentColor" opacity=".6">${o.fmt(v)}</text>`; }).join('');
+  const dots = (o.dots || []).map(d => `<circle cx="${X(+new Date(d.t)).toFixed(1)}" cy="${Y(d.v).toFixed(1)}" r="5" fill="#fbbf24" stroke="#111" stroke-width="1"><title>Exchange trade ${esc(o.fmt(d.v))}</title></circle>`).join('');
+  const last = pts[pts.length - 1];
+  return `<svg class="lchart" viewBox="0 0 ${W} ${H}" role="img" aria-label="price chart"><defs><linearGradient id="lca" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--acc)" stop-opacity=".35"/><stop offset="1" stop-color="var(--acc)" stop-opacity="0"/></linearGradient></defs>${grid}
+    ${o.base != null ? `<line x1="${L}" x2="${W - R}" y1="${Y(o.base).toFixed(1)}" y2="${Y(o.base).toFixed(1)}" stroke="#fbbf24" stroke-dasharray="5 5"/><text x="${W - R}" y="${(Y(o.base) - 5).toFixed(1)}" text-anchor="end" font-size="11" fill="#fbbf24">shop price ${o.fmt(o.base)}</text>` : ''}
+    <path d="${area}" fill="url(#lca)"/><path d="${path}" fill="none" stroke="var(--acc)" stroke-width="2.4" stroke-linejoin="round"/>${dots}<circle cx="${X(+new Date(last.t)).toFixed(1)}" cy="${Y(last.v).toFixed(1)}" r="4.5" fill="var(--acc)"/>
+    <text x="${L}" y="${H - 8}" font-size="11" fill="currentColor" opacity=".6">${when(new Date(x0))}</text><text x="${W - R}" y="${H - 8}" text-anchor="end" font-size="11" fill="currentColor" opacity=".6">${when(new Date(x1))}</text></svg>`;
+}
+function exChartHtml(){
+  const d = EXV.cdata; if (!d) return '<p class="mut">Pick any market, banner or icon to see its price history. Market charts come from every trade; banner charts come from what players have paid on the Exchange.</p>';
+  if (d.kind === 'market') {
+    const pts = d.points.map(p => ({t: p.ts, v: +p.yes})), dots = d.ex.map(e => { const pps = e.qty ? +e.price / +e.qty : null; if (pps == null) return null; const yes = e.key.endsWith(':yes') ? pps : 1 - pps; return {t: e.ts, v: Math.min(1, Math.max(0, yes))}; }).filter(Boolean);
+    return `<h3 style="margin:6px 0">${esc(d.title)}</h3><p class="mut">YES price now <b>${(d.current * 100).toFixed(1)}%</b> · ${pts.length} trades · gold dots are Exchange trades${d.status !== 'open' ? ' · market ' + d.status : ''}</p>${lineChart(pts, {min: 0, max: 1, fmt: v => (v * 100).toFixed(0) + '%', dots})}`;
+  }
+  const pts = d.points.map(p => ({t: p.ts, v: +p.price}));
+  return `<h3 style="margin:6px 0">${esc(d.title)} <span class="chip">${d.item_kind}</span></h3><p class="mut">${d.last != null ? 'Last paid <b>' + Math.round(d.last) + '</b> tokens' : 'No Exchange trades yet'}${d.base != null ? ' · shop price ' + d.base : ''} · ${pts.length} trade${pts.length === 1 ? '' : 's'}</p>${pts.length ? lineChart(pts, {fmt: v => Math.round(v), base: d.base}) : (d.base != null ? `<p class="mut">The shop sells it for ${d.base} tokens. Trade it on the Exchange to start a price history.</p>` : '')}`;
+}
+function pgExchange(){
+  const tabs = [['offers', 'Offers'], ['post', 'Post an offer'], ['charts', 'Price charts'], ['prices', 'Prices and trades'], ['chat', 'Chat']];
+  const tabbar = `<div class="tabs">${tabs.map(([k, n]) => `<button class="${EXV.tab === k ? 'on' : 'g'}" onclick="EXV.tab='${k}';render()">${n}</button>`).join('')}</div>`;
+  const chipsOf = items => (items || []).map(it => `<span class="xchip">${esc(xLabel(it))}</span>`).join('') || '<span class="mut">open to offers</span>';
+  const offer = o => `<div class="card"><div class="split"><span>${nm(o.poster, 26)}</span><span class="mut">expires ${when(o.expires_at)}</span></div>
+    <div class="xdeal"><div><div class="mut">Gives</div>${chipsOf(o.give)}</div><div class="xarrow">⇄</div><div><div class="mut">Wants</div>${chipsOf(o.want)}</div></div>${o.note ? `<p class="mut">"${esc(o.note)}"</p>` : ''}${o.live ? '' : '<p class="mut">The poster no longer has everything in this offer.</p>'}
+    <div class="row">${o.mine ? `<button class="g" onclick="xCancel(${o.id})">Cancel offer</button>` : `${(o.want || []).length ? `<button onclick="xAccept(${o.id})"${o.live ? '' : ' disabled'}>Accept</button>` : ''}<button class="g" onclick="XOPEN=XOPEN===${o.id}?null:${o.id};render()">Counter offer</button>`}</div>
+    ${o.my_counter ? `<p class="mut">Your counter is pending: ${(o.my_counter.give || []).map(xLabel).join(', ')} <button class="g" onclick="xCounterWithdraw(${o.my_counter.id})">Withdraw</button></p>` : ''}
+    ${XOPEN === o.id && !o.mine ? `<div class="xcounter"><b>Your counter offer</b><p class="mut">What will you give for their offer?</p>${xBuilder('c' + o.id, 'give')}<input id="cn${o.id}" placeholder="Optional message" maxlength="140"><div class="row"><button onclick="xCounter(${o.id})">Send counter</button></div></div>` : ''}
+    ${o.mine && (o.counters || []).length ? `<div class="xcounter"><b>Counter offers</b>${o.counters.map(c => `<div class="split"><span>${nm(c.from, 22, true)} offers ${(c.give || []).map(x => `<span class="xchip">${esc(xLabel(x))}</span>`).join('')}${c.note ? ' <span class="mut">"' + esc(c.note) + '"</span>' : ''}</span><span><button class="y" onclick="xCounterAnswer(${c.id},true)">Accept</button> <button class="g" onclick="xCounterAnswer(${c.id},false)">Reject</button></span></div>`).join('')}</div>` : ''}</div>`;
+  let body = '';
+  if (EXV.tab === 'offers') body = (EX.offers || []).map(offer).join('') || '<p class="mut">No open offers. Post the first one!</p>';
+  else if (EXV.tab === 'post') body = `<div class="card"><b>You give</b>${xBuilder('give', 'give')}<div style="height:14px"></div><b>You want</b><p class="mut">Leave empty to invite counter offers only.</p>${xBuilder('want', 'want')}<input id="xnote" placeholder="Optional note" maxlength="140" style="margin-top:10px"><div class="row" style="margin-top:12px"><button onclick="xPost()">Post offer</button></div><p class="mut">Nothing is locked while an offer is open; the swap is checked again the moment someone accepts. Positions you trade away move the real market's odds toward the price paid.</p></div>`;
+  else if (EXV.tab === 'charts') { const ms = markets.slice().sort((a, b) => (b.status === 'open') - (a.status === 'open')); body = `<div class="card"><div class="row"><select id="exsel" onchange="EXV.sel=this.value;exShow()"><option value="">Pick a market, banner or icon</option><optgroup label="Markets">${ms.map(m => `<option value="market|${m.id}"${EXV.sel === 'market|' + m.id ? ' selected' : ''}>${esc(m.question.slice(0, 80))}${m.status !== 'open' ? ' (' + m.status + ')' : ''}</option>`).join('')}</optgroup><optgroup label="Banners">${SHOP.filter(x => x.kind === 'banner').map(x => `<option value="item|${esc(x.id)}"${EXV.sel === 'item|' + x.id ? ' selected' : ''}>${esc(x.name)}</option>`).join('')}</optgroup><optgroup label="Icons">${SHOP.filter(x => x.kind === 'icon').map(x => `<option value="item|${esc(x.id)}"${EXV.sel === 'item|' + x.id ? ' selected' : ''}>${esc(x.name)}</option>`).join('')}</optgroup></select><span class="chip">LIVE</span></div>${exChartHtml()}</div>`; }
+  else if (EXV.tab === 'prices') body = `<div class="card"><b>Last prices paid</b>${(EX.prices || []).length ? `<div class="scroll"><table><tr><th>Asset</th><th>Last</th><th>Average</th><th>High</th><th>Low</th><th>Trades</th></tr>${EX.prices.map(p => `<tr><td>${esc(p.label)}</td><td><b>${Math.round(p.last)}</b></td><td>${p.avg}</td><td>${Math.round(p.high)}</td><td>${Math.round(p.low)}</td><td>${p.n}</td></tr>`).join('')}</table></div>` : '<p class="mut">No priced trades yet. A trade of tokens for a single banner, icon or position sets a price.</p>'}</div>
+    <div class="card"><b>Recent trades</b>${(EX.trades || []).length ? `<table>${EX.trades.map(t => `<tr><td>${when(t.ts)}</td><td>${nm(t.a || '?', 20, true)} and ${nm(t.b || '?', 20, true)}</td><td>${esc(t.summary)}</td></tr>`).join('')}</table>` : '<p class="mut">Nothing yet.</p>'}</div>`;
+  else body = `<div class="card"><b>Exchange chat</b><div class="chatbox">${(EX.chat || []).map(c => `<div><b>${nm(c.username, 20, true)}</b> <span class="mut" style="font-size:11px">${when(c.ts)}</span><div>${esc(c.body)}</div></div>`).join('') || '<p class="mut">Say hi and make a deal.</p>'}</div><div class="row"><input id="xchat" placeholder="Message" maxlength="300" onkeydown="if(event.key==='Enter')xChatSend()"><button onclick="xChatSend()">Send</button></div></div>`;
+  return `<h1>Exchange</h1><p class="mut">Trade straight with other players: tokens, banners, icons and open positions, for each other. Counter offers welcome. Position trades move the real market's odds.</p>${tabbar}${body}`;
+}
+
+// everything is loaded: start the app
+if (window.__boot) window.__boot();
+
+</script>
 
 </body>
 </html>
