@@ -222,6 +222,176 @@ nav a{white-space:nowrap;gap:9px}
 .xb{border:1px dashed var(--bd);border-radius:12px;padding:10px;margin:8px 0}.xchips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}.xchip{display:inline-flex;gap:6px;align-items:center;padding:3px 10px;border-radius:99px;background:rgba(127,127,127,.17);margin:2px;font-size:13px}.xchip button{padding:0 6px;font-size:14px}.xdeal{display:grid;grid-template-columns:1fr auto 1fr;gap:12px;align-items:center;margin:10px 0}.xarrow{font-size:22px;opacity:.6}@media(max-width:640px){.xdeal{grid-template-columns:1fr}.xarrow{display:none}}.xcounter{margin-top:12px;padding:12px;border-radius:12px;background:rgba(127,127,127,.09)}.lchart{width:100%;height:auto;color:inherit;margin-top:8px}.chatbox{max-height:340px;overflow:auto;display:grid;gap:8px;margin:10px 0}
 #champ{position:relative;z-index:50}.hang{position:relative;overflow:hidden}.hang svg{display:block;width:min(1200px,100%);margin:0 auto;transform-origin:50% 0;animation:sway 6s ease-in-out infinite;max-height:190px}.hsub{text-align:center;font-size:12px;opacity:.8;margin-top:-6px;padding-bottom:6px}.hang .hx{position:absolute;right:10px;top:8px;padding:0 10px;font-size:20px}@keyframes sway{0%,100%{transform:rotate(-.4deg)}50%{transform:rotate(.4deg)}}
 button{transition:transform .08s,filter .15s}button:active{transform:scale(.97)}tr:hover>td{background:rgba(127,127,127,.06)}a.btn{display:inline-block;padding:8px 14px;border-radius:10px;text-decoration:none;font-weight:600}a.btn.g{border:1px solid var(--bd);color:inherit}
+
+/* =============== v2: even spacing, livelier styling, exchange hub, chat dock, bracket =============== */
+:root{--gap:16px;--glow:color-mix(in srgb,var(--acc) 38%,transparent);--hi:color-mix(in srgb,var(--acc) 55%,#fff)}
+body::after{content:"";position:fixed;inset:0;z-index:-2;pointer-events:none;background:radial-gradient(900px 520px at 8% -8%,var(--glow),transparent 62%),radial-gradient(760px 520px at 104% 104%,color-mix(in srgb,var(--yes) 20%,transparent),transparent 62%)}
+html{scrollbar-color:var(--bd) transparent}
+::selection{background:var(--acc);color:var(--onacc)}
+
+/* --- one spacing rule for every page: cards sit 16px apart, grids use the same 16px gap --- */
+.card{margin:0 0 var(--gap);border-width:var(--bw)}
+.grid,.fl,.flist,.ents,.agrid,.stats,.tform,.fl2,.two,.deals,.pgrid,.tgrid{gap:var(--gap)}
+.grid .card,.fl .card,.flist .card,.two .card,.stats .card,.fl2 .card,.deals .card,.agrid .card,.ents .card,.tform .card{margin:0}
+.two,.stats,.fl,.fl2,.flist,.grid{margin-top:0;margin-bottom:var(--gap)}
+.fev,.act,.stat,.acard,.ent,.xb,.mt,.pbr,.mdc,.xcounter{border-width:var(--bw);border-style:solid;border-color:var(--bd)}
+.xb{border-style:dashed}
+.fev{margin-bottom:var(--gap)}
+.lb,.lbl{gap:10px}
+h1+p,h1+.tabs{margin-top:0}
+h2{margin:var(--gap) 0 10px}
+main>*:last-child{margin-bottom:0}
+
+/* --- surfaces --- */
+.card{background:linear-gradient(165deg,color-mix(in srgb,var(--card) 90%,#fff 10%),var(--card) 55%);overflow:hidden}
+.card::before{content:"";position:absolute;left:16px;right:16px;top:0;height:2px;border-radius:0 0 4px 4px;background:linear-gradient(90deg,transparent,var(--acc),transparent);opacity:.55;pointer-events:none}
+.card:hover{border-color:color-mix(in srgb,var(--bd) 55%,var(--acc))}
+.stats .card,.stat{background:linear-gradient(150deg,color-mix(in srgb,var(--acc) 16%,var(--card)),var(--card))}
+.stat b,.stats .card b.big{background:linear-gradient(90deg,var(--fg),var(--hi));-webkit-background-clip:text;background-clip:text;color:transparent}
+main h1{font-size:31px;letter-spacing:-.02em;background:linear-gradient(92deg,var(--fg) 35%,var(--hi));-webkit-background-clip:text;background-clip:text;color:transparent;margin:0 0 6px;display:inline-block}
+main h1::after{content:"";display:block;height:3px;margin-top:5px;width:56px;border-radius:3px;background:linear-gradient(90deg,var(--acc),transparent)}
+main>h1+p.mut,main>h1+.xhead{margin-top:6px}
+h2{display:flex;align-items:center;gap:10px}
+h2::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,var(--bd),transparent)}
+.mk{background:linear-gradient(160deg,color-mix(in srgb,var(--card) 88%,#fff 12%),var(--card))}
+.mk:hover{box-shadow:0 10px 28px var(--glow);transform:translateY(-3px)}
+.motw{background:linear-gradient(120deg,color-mix(in srgb,var(--acc) 34%,var(--card)),color-mix(in srgb,var(--yes) 14%,var(--card)));box-shadow:0 0 0 1px var(--acc),0 8px 30px var(--glow)}
+
+/* --- controls --- */
+button:not(.g):not(.y):not(.n):not(.pre):not(.ti):not(.cbtn):not(.rx):not(.on){background:linear-gradient(135deg,color-mix(in srgb,var(--acc) 82%,#fff),var(--acc));box-shadow:0 4px 14px color-mix(in srgb,var(--acc) 30%,transparent)}
+button:hover:not(:disabled){filter:brightness(1.08);transform:translateY(-1px)}
+button.y{background:linear-gradient(135deg,color-mix(in srgb,var(--yes) 80%,#fff),var(--yes));box-shadow:0 4px 14px color-mix(in srgb,var(--yes) 32%,transparent)}
+button.n{background:linear-gradient(135deg,color-mix(in srgb,var(--no) 80%,#fff),var(--no))}
+.tabs button.on{background:linear-gradient(135deg,var(--acc),color-mix(in srgb,var(--acc) 60%,var(--yes)));color:var(--onacc);box-shadow:0 4px 16px var(--glow)}
+.chip{background:linear-gradient(135deg,color-mix(in srgb,var(--acc) 26%,var(--card)),color-mix(in srgb,var(--acc) 8%,var(--card)));border-radius:999px;padding:1px 10px}
+.chip.live,.live-chip{color:var(--yes);border-color:var(--yes)}
+.chip.live::before,.lvdot{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--yes);margin-right:6px;animation:blink 1.2s ease-in-out infinite}
+.lvdot{margin-right:5px}
+@keyframes blink{50%{opacity:.25;transform:scale(.8)}}
+.rank.r2{background:linear-gradient(135deg,#e5e7eb,#94a3b8);color:#111;border-color:#cbd5e1}
+.rank.r3{background:linear-gradient(135deg,#f0b27a,#a8642b);color:#1b0f05;border-color:#d69a64}
+.rank.r1{background:linear-gradient(135deg,#fde68a,#f59e0b);color:#2b1700;border-color:#fbbf24;box-shadow:0 0 14px #fbbf2466}
+.lbr:hover{transform:translateX(3px);transition:transform .12s}
+
+/* --- sidebar: denser, small referral button --- */
+nav{gap:0;padding:14px 10px}
+nav h2{margin:0 10px 8px;font-size:16px;background:linear-gradient(90deg,var(--fg),var(--hi));-webkit-background-clip:text;background-clip:text;color:transparent}
+nav h2::after{display:none}
+nav a{padding:5px 10px}
+nav a.on{background:linear-gradient(90deg,color-mix(in srgb,var(--acc) 30%,transparent),transparent);box-shadow:inset 3px 0 0 var(--acc);border-radius:4px 12px 12px 4px}
+.navh{padding:9px 12px 2px;font-size:10.5px}
+.navref{margin-top:auto;padding:8px 0 0;border:0}
+.navref button{width:100%;margin:0;padding:5px 8px;font-size:12px;border-radius:10px}
+nav a.me{margin-top:6px;padding:6px 8px}
+
+/* --- page entrance (first render of a page only) --- */
+@keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+main.pgin>*{animation:rise .38s cubic-bezier(.2,.7,.2,1) both}
+main.pgin>*:nth-child(2){animation-delay:.04s}main.pgin>*:nth-child(3){animation-delay:.08s}main.pgin>*:nth-child(4){animation-delay:.12s}main.pgin>*:nth-child(n+5){animation-delay:.16s}
+
+/* --- theme picker --- */
+.pregrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:10px;margin-top:12px}
+button.pre{display:flex;flex-direction:column;gap:7px;align-items:stretch;padding:8px;text-align:left;background:var(--p1);color:var(--pf);border:2px solid transparent;border-radius:14px;box-shadow:none}
+button.pre.sel{border-color:var(--p3);box-shadow:0 0 0 3px color-mix(in srgb,var(--p3) 30%,transparent)}
+button.pre:hover{transform:translateY(-2px) scale(1.02)}
+button.pre .sw{display:flex;height:34px;border-radius:8px;overflow:hidden;background:var(--p2)}
+button.pre .sw u{flex:1}
+button.pre .sw u:nth-child(1){background:var(--p2)}button.pre .sw u:nth-child(2){background:var(--p3)}button.pre .sw u:nth-child(3){background:linear-gradient(135deg,var(--p3),var(--p2))}
+button.pre span{font-size:12.5px;font-weight:600}
+#thsv{transition:all .2s}
+
+/* --- Exchange hub --- */
+.xhead{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap;margin-bottom:var(--gap)}
+.xhead h1{margin:0}.xhead p{margin:6px 0 0}
+.tick{overflow:hidden;border:var(--bw) solid var(--bd);border-radius:18px;background:linear-gradient(90deg,color-mix(in srgb,var(--acc) 10%,var(--card)),var(--card));padding:10px 0;margin-bottom:var(--gap);mask-image:linear-gradient(90deg,transparent,#000 40px,#000 calc(100% - 40px),transparent)}
+.tick-in{display:flex;gap:12px;width:max-content;animation:tickmove linear infinite}
+.tick:hover .tick-in,.vs:hover .vs-in{animation-play-state:paused}
+@keyframes tickmove{to{transform:translateX(-50%)}}
+button.ti{display:flex;align-items:center;gap:10px;padding:7px 14px;min-width:0;background:color-mix(in srgb,var(--c) 10%,var(--card));color:var(--fg);border:var(--bw) solid color-mix(in srgb,var(--c) 55%,var(--bd));border-radius:14px;box-shadow:none;white-space:nowrap;font-weight:500;font-size:13px}
+button.ti.up{--c:var(--yes)}button.ti.dn{--c:var(--no)}
+button.ti .tl{max-width:190px;overflow:hidden;text-overflow:ellipsis}
+button.ti .tp{font-weight:700}
+button.ti .tc{color:var(--c);font-weight:700}
+.spk{color:var(--c);flex:none}.spk.up{color:var(--yes)}.spk.dn{color:var(--no)}
+.xwrap{display:grid;grid-template-columns:300px minmax(0,1fr);gap:var(--gap);align-items:start}
+.xside{position:sticky;top:22px;display:flex;flex-direction:column;gap:var(--gap)}
+.xside .card{margin:0}
+.vs{overflow:hidden;position:relative;margin-top:8px;mask-image:linear-gradient(transparent,#000 14px,#000 calc(100% - 14px),transparent)}
+.vs-in{animation:vmove linear infinite}
+@keyframes vmove{to{transform:translateY(-50%)}}
+.vs-static{margin-top:8px;max-height:300px;overflow:auto}
+.pr{display:grid;grid-template-columns:1fr auto;gap:2px 10px;padding:8px 10px;border-radius:12px;border:var(--bw) solid var(--line);margin-bottom:8px;cursor:pointer;font-size:13px}
+.pr:hover{border-color:var(--acc)}
+.pr b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.pr .pv{font-weight:700;color:var(--acc)}.pr small{grid-column:1/-1;color:var(--mut)}
+.tr{padding:8px 10px;border-radius:12px;border:var(--bw) solid var(--line);margin-bottom:8px;font-size:12.5px}.tr small{display:block;color:var(--mut)}
+.xmain{min-width:0}
+.deals{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr))}
+.deals-h h2{margin-top:0}
+.deal{position:relative;padding:16px;border-radius:20px;background:linear-gradient(160deg,color-mix(in srgb,var(--acc) 14%,var(--card)),var(--card));border:var(--bw) solid var(--bd);transition:transform .15s,box-shadow .15s}
+.deal::before{content:"";position:absolute;inset:-1.5px;border-radius:21px;padding:1.5px;background:linear-gradient(135deg,var(--acc),transparent 45%,var(--yes));-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;opacity:.7;pointer-events:none}
+.deal:hover{transform:translateY(-3px);box-shadow:0 12px 30px var(--glow)}
+.deal.mine{background:linear-gradient(160deg,color-mix(in srgb,var(--yes) 12%,var(--card)),var(--card))}
+.dh{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:12px}
+.dsides{display:grid;grid-template-columns:1fr auto 1fr;gap:10px;align-items:stretch}
+.dgive,.dwant{padding:10px;border-radius:14px;border:var(--bw) solid var(--bd);min-height:70px}
+.dgive{background:color-mix(in srgb,var(--yes) 10%,transparent);border-color:color-mix(in srgb,var(--yes) 45%,var(--bd))}
+.dwant{background:color-mix(in srgb,#fbbf24 10%,transparent);border-color:color-mix(in srgb,#fbbf24 45%,var(--bd))}
+.dsides small{display:block;font-size:10.5px;letter-spacing:.1em;font-weight:700;opacity:.7;margin-bottom:6px}
+.darrow{align-self:center;font-size:24px;color:var(--acc);animation:swap 2.4s ease-in-out infinite}
+@keyframes swap{50%{transform:scale(1.25) rotate(8deg)}}
+.deal .xchip{margin:2px 4px 2px 0}
+.compose{border-color:var(--acc)}
+.xchart .lchart{width:100%;height:auto;color:var(--fg)}
+
+/* --- live chat dock --- */
+#cdock{position:fixed;right:18px;bottom:18px;z-index:45}
+.cbtn{display:flex;align-items:center;gap:8px;padding:11px 18px;border-radius:999px;font-size:15px;box-shadow:0 8px 28px var(--glow);position:relative}
+.cbadge{background:var(--no);color:#fff;border-radius:999px;font-style:normal;font-size:11px;font-weight:800;padding:1px 7px;min-width:20px;text-align:center;animation:blink 1.4s infinite}
+.cpanel{width:min(370px,calc(100vw - 24px));height:min(500px,calc(100vh - 110px));display:flex;flex-direction:column;background:var(--card);border:var(--bw) solid var(--acc);border-radius:20px;box-shadow:0 18px 50px rgba(0,0,0,.5),0 0 0 4px color-mix(in srgb,var(--acc) 14%,transparent);overflow:hidden}
+.chd{display:flex;gap:8px;align-items:center;padding:10px;background:linear-gradient(120deg,color-mix(in srgb,var(--acc) 34%,var(--card)),var(--card));border-bottom:var(--bw) solid var(--bd)}
+.chd select{flex:1;min-width:0;height:36px;padding:0 10px;margin:0;font-weight:600}
+.chd button{padding:4px 11px;margin:0}
+#cmsgs{flex:1;overflow-y:auto;padding:12px;display:flex;flex-direction:column;gap:8px}
+.cm{max-width:88%;padding:7px 11px;border-radius:14px 14px 14px 4px;background:var(--hov);border:var(--bw) solid var(--line);font-size:13.5px;word-break:break-word;align-self:flex-start}
+.cm.mine{align-self:flex-end;border-radius:14px 14px 4px 14px;background:linear-gradient(135deg,color-mix(in srgb,var(--acc) 40%,var(--card)),color-mix(in srgb,var(--acc) 20%,var(--card)));border-color:var(--acc)}
+.cm .cn{font-weight:700;font-size:12px;display:flex;gap:6px;align-items:center}.cm .cn i{font-style:normal;opacity:.55;font-weight:400}
+.cm .cx{background:none;border:0;box-shadow:none;color:var(--mut);padding:0 2px;margin-left:auto}
+.cin{display:flex;gap:8px;padding:10px;border-top:var(--bw) solid var(--bd)}
+.cin input{margin:0;flex:1}.cin button{margin:0}
+.cempty{margin:auto;text-align:center;color:var(--mut)}
+
+/* --- bracket --- */
+.bkscroll{overflow:auto;padding:6px 2px 10px}
+.bracket{display:flex;gap:44px;align-items:stretch;min-width:max-content}
+.bcol{display:flex;flex-direction:column;min-width:230px}
+.bcol h3{margin:0 0 12px;text-align:center;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--acc)}
+.bcc{display:flex;flex-direction:column;justify-content:space-around;gap:14px;flex:1}
+.bm{position:relative;border:var(--bw) solid var(--bd);border-radius:14px;background:var(--card);overflow:visible;box-shadow:0 4px 14px rgba(0,0,0,.25)}
+.bcol:not(:last-child) .bm::after{content:"";position:absolute;left:100%;top:50%;width:22px;border-top:2px solid var(--bd)}
+.bcol:not(:first-child) .bm::before{content:"";position:absolute;right:100%;top:50%;width:22px;border-top:2px solid var(--bd)}
+.bm.live{border-color:var(--yes);box-shadow:0 0 0 3px color-mix(in srgb,var(--yes) 25%,transparent),0 0 24px color-mix(in srgb,var(--yes) 35%,transparent)}
+.bs{font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;padding:5px 12px;color:var(--mut);border-bottom:1px solid var(--line);display:flex;align-items:center}
+.bm.live .bs{color:var(--yes);font-weight:700}
+.bp{display:flex;justify-content:space-between;gap:10px;padding:8px 12px;font-size:14px}
+.bp+.bp{border-top:1px solid var(--line)}
+.bp.w{background:linear-gradient(90deg,color-mix(in srgb,var(--yes) 28%,transparent),transparent);font-weight:700}
+.bp.l{opacity:.55}
+.bcol.champ{justify-content:center;align-items:center;text-align:center;gap:6px}
+.bcol.champ .crown{font-size:62px;filter:drop-shadow(0 0 18px #fbbf24);animation:swap 3s ease-in-out infinite}
+.bcol.champ b{font-size:22px;background:linear-gradient(90deg,#fde68a,#f59e0b);-webkit-background-clip:text;background-clip:text;color:transparent}
+.ffa{display:flex;flex-direction:column;gap:8px;min-width:min(560px,90vw)}
+.ffa .fr{position:relative;display:flex;justify-content:space-between;gap:12px;padding:10px 14px;border-radius:12px;border:var(--bw) solid var(--bd);overflow:hidden}
+.ffa .fr i{position:absolute;inset:0 auto 0 0;background:linear-gradient(90deg,color-mix(in srgb,var(--yes) 40%,transparent),transparent);opacity:.7}
+.ffa .fr span,.ffa .fr b{position:relative}
+#bkfull{position:fixed;inset:0;z-index:1200;background:radial-gradient(900px 600px at 20% 0,var(--glow),transparent 60%),var(--bg);display:flex;flex-direction:column;padding:20px 26px}
+#bkfull .bkh{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:16px}
+#bkfull .bkh b{font-size:26px}
+#bkfull .bkbody{flex:1;overflow:auto;display:flex;align-items:center}
+#bkfull .bracket{margin:auto;padding:10px}
+#bkfull .bcol{min-width:260px}#bkfull .bp{font-size:15.5px;padding:10px 14px}
+
+@media(max-width:1000px){.xwrap{grid-template-columns:1fr}.xside{position:static}.dsides{grid-template-columns:1fr}.darrow{transform:rotate(90deg)}}
+@media(prefers-reduced-motion:reduce){.tick-in,.vs-in,.darrow,.crown,.cbadge,.lvdot,main.pgin>*{animation:none!important}}
 </style>
 <link rel="icon" href="/favicon.ico">
 <!-- Web Monetization (Interledger / Open Payments): invisible, no UI, no tracking.
@@ -1188,26 +1358,32 @@ function pgInventory(){
 }
 const themeCard = () => {
   const t = DRAFT || themeOf(me.colors);
-  const presets = Object.entries(PRESETS).map(([k, p]) => `<button class="g${t.preset === k ? ' sel' : ''}" onclick="usePreset('${k}')">${p.name}</button>`).join('');
+  const presets = Object.entries(PRESETS).map(([k, p]) => `<button class="pre${t.preset === k ? ' sel' : ''}" onclick="usePreset('${k}')" style="--p1:${p.bg};--p2:${p.card};--p3:${p.acc};--pf:${p.fg}"><i class="sw"><u></u><u></u><u></u></i><span>${p.name}</span></button>`).join('');
   const colors = THEME_COLORS.map(([k, l]) => `<label>${l}<input type="color" value="${t[k]}" oninput="tweak('${k}',this.value)"></label>`).join('');
   const sliders = THEME_SLIDERS.map(([k, l, mx]) => `<label class="tsl"><div class="split" style="margin:0"><span>${l}</span><span id="tv-${k}">${t[k]}%</span></div><input type="range" min="0" max="${mx}" value="${t[k]}" oninput="tweak('${k}',+this.value)"></label>`).join('');
-  return `<div class="card"><b>Color theme</b><p class="mut">Start from a preset, then change anything you like. Changes preview right away; press Save to keep them.</p>
-    <div class="plist">${presets}</div>
-    <div class="tgrid">${colors}</div>${sliders}
-    <div class="row"><button onclick="saveTheme()">Save theme</button><button class="g" onclick="resetTheme()">Reset to default</button></div></div>`;
+  return `<div class="card"><div class="split"><b>Color theme</b><span id="thsv" class="chip live">Saves automatically</span></div><p class="mut">Pick a preset or hit Surprise me, then fine-tune anything. Every change is saved the moment you make it.</p>
+    <div class="pregrid">${presets}</div>
+    <div class="row"><button onclick="surpriseTheme()">🎲 Surprise me</button><button class="g" onclick="resetTheme()">Reset to default</button></div>
+    <div class="tgrid">${colors}</div>${sliders}</div>`;
 };
+let TV = 0, TSV = null, TPEND = null;
+const themeStat = txt => { const e = document.getElementById('thsv'); if (e) e.textContent = txt; };
+const themeAuto = (ms = 600) => { TV++; TPEND = DRAFT; clearTimeout(TSV); themeStat('Saving…'); TSV = setTimeout(themeSaveNow, ms); };
+async function themeSaveNow(){
+  const v = TV, t = TPEND || DRAFT; if (!t) return; const p = {preset: t.preset}; for (const k of THEME_KEYS) p[k] = t[k];
+  const {error} = await sb.rpc('set_theme', {p_theme: p});
+  if (error) { themeStat('Could not save'); return toast(error.message); }
+  me.colors = p; if (v === TV) { DRAFT = null; TPEND = null; applyLook(); }
+  themeStat('✓ Saved');
+}
 const tweak = (k, v) => {
   DRAFT = {...(DRAFT || themeOf(me.colors)), [k]: v, preset: 'custom'};
   applyTheme(DRAFT);
   const s = document.getElementById('tv-' + k); if (s) s.textContent = v + '%';
+  themeAuto();
 };
-const usePreset = k => { DRAFT = {...PRESETS[k], preset: k}; delete DRAFT.name; applyTheme(DRAFT); render(); };
-const saveTheme = async () => {
-  const t = DRAFT || themeOf(me.colors), p = {preset: t.preset};
-  for (const k of THEME_KEYS) p[k] = t[k];
-  await rpc('set_theme', {p_theme: p}, 'Theme saved');
-  DRAFT = null;
-};
+const usePreset = k => { DRAFT = {...PRESETS[k], preset: k}; delete DRAFT.name; applyTheme(DRAFT); themeAuto(150); render(); };
+const saveTheme = () => themeAuto(0);
 const resetTheme = async () => { DRAFT = null; await rpc('set_theme', {p_theme: null}, 'Theme reset to default'); };
 const look = o => rpc('set_look', {p_avatar:o.avatar || null, p_theme:o.theme || null, p_pattern:o.pattern || null}, 'Saved');
 const rmAvatar = async () => { const old = me.avatar_path; await rpc('set_avatar_path', {p_path:null}, 'Picture removed'); if (old) sb.storage.from('avatars').remove([old]); };
@@ -1282,13 +1458,14 @@ function render(){
   const waiting = BLOCKING[pg] && (EXTRAS[pg] || []).some(k => !LOADED[k]);
   const body = !pages[pg] ? '<p>Page not found.</p>' : (pg in ok && !ok[pg]) ? '<p class="mut">You do not have access to this page.</p>' : waiting ? '<p class="mut">Loading...</p>' : pages[pg]();
 
+  const pgKey = pg + '/' + (arg || ''), anim = pgKey !== window.__lp ? ' class="pgin"' : ''; window.__lp = pgKey;
   $('#app').innerHTML = `<div id="shell"><nav><h2>EagleEye Market</h2>
     ${link('markets', 'Markets')}${link('portfolio', 'Portfolio')}${link('exchange', 'Exchange')}${link('polls', 'Polls')}<div class="navh">Compete</div>${link('leaderboard', 'Leaderboard')}${link('h2h', 'Head-to-Head')}${link('tournaments', 'Tournaments')}${link('survivor', 'Survivor')}${link('teams', 'Teams')}<div class="navh">Social</div>${link('friends', 'Friends', frs('incoming').length || '')}${link('feed', 'Activity')}${link('achievements', 'Achievements')}<div class="navh">More</div>${link('shop', 'Shop')}${link('ideas', 'Idea Box', ideaNew() || '')}${link('rules', 'Rules')}
     ${staff ? link('create', 'Create market') + link('review', 'Review', pend || '') : link('suggest', 'Suggest a market')}
     ${owner ? link('admin', 'Admin tools') : ''}
-    <div class="navref"><span class="mut">Your referral link</span><input readonly value="${esc(refLink())}" onclick="this.select()" aria-label="Your referral link"><button onclick="navigator.clipboard.writeText(refLink());toast('Link copied!')">Copy link</button></div>
+    <div class="navref"><button class="g" onclick="navigator.clipboard.writeText(refLink());toast('Referral link copied!')" title="Copy your referral link">🔗 Copy referral link</button></div>
     <a href="#/account" class="me${pg === 'account' || pg === 'inventory' ? ' on' : ''}${meBn ? ' bn' : ''}"${meBn ? ` style="${esc(bannerStyle(meBn))}"` : ''}>${avatar(me.username, 30)}<span style="min-width:0"><b style="display:block;overflow:hidden;text-overflow:ellipsis">${esc(me.username)}</b><span class="mut">${(+me.balance).toFixed(0)} tokens</span></span></a>
-    </nav><main>${seasonBar()}<div id="lvbar">${liveBar()}</div>${body}</main></div><div id="stkw">${streakBadge()}</div>`;
+    </nav><main${anim}>${seasonBar()}<div id="lvbar">${liveBar()}</div>${body}</main></div><div id="stkw">${streakBadge()}</div>`;
 
   for (const k in keep) { const el = document.getElementById(k); if (el) el.value = keep[k]; }
   if (pg === 'admin') { showShopPreview(); showSpecialPreview(); }
@@ -1660,7 +1837,7 @@ function pgH2H(){
     <p class="mut">Your stake is held until they answer (invites expire after 24 hours). You can't challenge on a market you already hold.</p></div>
   <div class="fl">${sect('Invites for you', incoming, h => row(h, `<button class="y" onclick="h2hAnswer(${h.id},true)">Accept</button> <button class="g" onclick="h2hAnswer(${h.id},false)">Decline</button>`), 'No invites waiting.')}
   ${sect('Invites you sent', outgoing, h => row(h, `<button class="g" onclick="h2hCancel(${h.id})">Cancel</button>`), 'No pending invites.')}</div>
-  ${sect('Locked in', active, h => row(h, '<span class="chip">LOCKED</span>'), 'Nothing active.')}
+  ${sect('Locked in', active, h => row(h, `<span class="chip">LOCKED</span> <button class="g" onclick="chatGo('h2h:${h.id}')">💬 Chat</button>`), 'Nothing active.')}
   ${sect('History', done, h => row(h, res(h)), 'No finished Head-to-Heads yet.')}`;
 }
 
@@ -1849,13 +2026,13 @@ function tnDetail(id){
   }
   const entriesCard = t.entrants !== 'solo' && d.entries.length ? `<div class="card"><b>${t.entrants === 'team' ? 'Teams' : t.entrants === 'draft' ? 'Draft teams' : 'Groups'} (${d.entries.length})</b><div class="ents">${d.entries.map(e => `<div class="ent${e.eliminated_round != null ? ' out' : ''}"><b>${esc(e.label)}</b>${e.captain ? `<div class="mut" style="font-size:12px">Captain ${esc(e.captain)}</div>` : ''}<div class="mut" style="font-size:12px">${e.members.map(esc).join(', ') || 'no members yet'}</div></div>`).join('')}</div></div>` : '';
   const arena = TNS && TNS.live && TNS.live.tournament_id === t.id ? arenaHtml() : '';
-  return `<div class="card"><div class="split"><b style="font-size:20px">${esc(t.name)}</b><button class="g" onclick="tnClose()">All tournaments</button></div>
+  return `<div class="card"><div class="split"><b style="font-size:20px">${esc(t.name)}</b><span class="row" style="margin:0"><button class="g" onclick="chatGo('t:${t.id}')">💬 Chat</button><button class="g" onclick="tnClose()">All tournaments</button></span></div>
     <p>${tnChips(t)}</p><p class="mut">Hosted by ${nm(t.host_name, 22)} · ${t.status}${t.status === 'running' ? ' · round ' + t.current_round + ' of ' + t.round_count : ''} · ${t.duration_minutes} min ${t.format === 'ffa' ? 'window' : 'matches'} · ${t.status === 'open' ? 'starts ' + when(t.start_at) + ' (' + hms(new Date(t.start_at) - Date.now()) + ')' : 'started ' + when(t.start_at)} · code <b>${esc(t.code)}</b>${t.markets_only ? ' · restricted markets' : ''}</p>
     ${tnPrize(t) ? `<p>Prize: ${tnPrize(t)}</p>` : ''}${t.status === 'done' ? `<p><span class="chip">CHAMPION</span> <b>${esc(t.winner_name || '')}</b></p>` : ''}${t.note ? `<p class="mut">${esc(t.note)}</p>` : ''}
     ${act.length ? `<div class="row">${act.join(' ')}</div>` : ''}${mine ? `<p class="mut">You are in as <b>${esc(mine.label)}</b>.</p>` : ''}
     ${t.entrants === 'solo' || t.status === 'open' ? `<p class="mut">${d.players.length ? d.players.length + ' signed up: ' + d.players.map(esc).join(', ') : ''}</p>` : ''}</div>
     ${arena}${hostTools}${draft}${entriesCard}
-    ${d.matches.length ? `<div class="bk">${Object.keys(rounds).map(col).join('')}</div>` : (t.status === 'open' ? '<p class="mut">The bracket is drawn when the tournament starts.</p>' : '')}`;
+    ${bracketBlock(t, d)}`;
 }
 
 function tnForm(owner){
@@ -1935,7 +2112,7 @@ function pgSurvivor(arg){
     const canHost = g.is_host || owner;
     const pickUi = g.status === 'running' && g.me_alive && new Date(g.day_deadline) > Date.now() ? `<div class="card"><b>Your pick for day ${g.day}</b><p class="mut">Pick one market and a side. If the market resolves against you, you're out. Deadline in ${hms(new Date(g.day_deadline) - Date.now())}.${g.my_pick ? ' Current pick: ' + esc((markets.find(m => m.id === g.my_pick.market_id) || {}).question || '#' + g.my_pick.market_id) + ' (' + g.my_pick.side.toUpperCase() + ')' : ''}</p>
       <div class="stack"><input id="svm" list="svml" placeholder="Type to search markets">${mkList('svml', markets.filter(m => m.status === 'open'))}<div class="row"><select id="svs"><option value="yes">YES</option><option value="no">NO</option></select><button onclick="svPick(${id})">Lock in pick</button></div></div></div>` : '';
-    return `<div class="card"><div class="split"><b style="font-size:20px">${esc(g.name)}</b><button class="g" onclick="svClose()">All games</button></div>
+    return `<div class="card"><div class="split"><b style="font-size:20px">${esc(g.name)}</b><span class="row" style="margin:0"><button class="g" onclick="chatGo('sv:${g.id}')">💬 Chat</button><button class="g" onclick="svClose()">All games</button></span></div>
       <p class="mut">Hosted by ${nm(g.host_name, 22)} · ${g.status}${g.status === 'running' ? ' · day ' + g.day + ' · picks close in ' + hms(new Date(g.day_deadline) - Date.now()) : ''}${g.status === 'open' ? ' · starts ' + when(g.start_at) : ''} · code <b>${esc(g.code)}</b></p>
       <p class="mut">${g.pick_hours}h per day · ${g.players} player${g.players === 1 ? '' : 's'} · ${g.alive_count} alive${g.status === 'running' ? ' · ' + d.picked_today + ' picked today' : ''}${g.invite_only ? ' · invite only' : ''}</p>
       ${(g.prize_text || +g.prize_tokens || g.prize_item_name || g.champion_prize) ? `<p>Prize: ${[g.prize_text, +g.prize_tokens ? g.prize_tokens + ' tokens' : '', g.prize_item_name, g.champion_prize ? 'Champion banner and icon' : ''].filter(Boolean).map(esc).join(' + ')}</p>` : ''}${g.note ? `<p class="mut">${esc(g.note)}</p>` : ''}
@@ -1988,7 +2165,7 @@ function pgTeams(){
   const t = TEAM.team, mem = TEAM.members, tx = TEAM.tx, pos = TEAM.positions;
   const stat = (k, v) => `<div class="stat"><div class="mut">${k}</div><b>${v}</b></div>`;
   const txl = {contribute: 'Added', withdraw: 'Withdrew', buy: 'Bought', sell: 'Cashed out', win: 'Won', loss: 'Lost', refund: 'Refund', achievement: 'Achievement reward', reset: 'Season reset'};
-  return `<h1>${esc(t.name)}</h1>
+  return `<div class="xhead"><h1>${esc(t.name)}</h1><button class="g" onclick="chatGo('team:${t.id}')">💬 Team chat</button></div>
   <div class="stats">${stat('Team pool (cash)', Math.round(t.pool))}${stat('In open positions', Math.round(t.invested))}${stat('Team total', Math.round(t.total))}${stat('Public score per member', Math.round(t.avg))}</div>
   ${tinv.length ? `<div class="card"><b>Tournament invites for your team</b><table>${tinv.map(x => `<tr><td><a href="#/tournaments/${x.id}">${esc(x.name)}</a><div class="mut">starts ${when(x.start_at)}</div></td><td style="text-align:right">${t.is_owner ? `<button class="y" onclick='tnAnswer(${JSON.stringify({id: x.id, entrants: 'team'})},true)'>Accept</button> <button class="g" onclick='tnAnswer(${JSON.stringify({id: x.id, entrants: 'team'})},false)'>Decline</button>` : '<span class="mut">owner answers</span>'}</td></tr>`).join('')}</table></div>` : ''}
   <div class="fl"><div class="card"><b>Members (${mem.length})</b><table>${mem.map(m => `<tr><td>${nm(m.username, 26)}${m.role === 'owner' ? ' <span class="chip">OWNER</span>' : ''}</td><td class="mut">shared ${Math.round(m.contributed)}</td><td style="text-align:right">${t.is_owner && m.role !== 'owner' ? `<button class="g" data-u="${esc(m.username)}" onclick="teamKick(this.dataset.u)">Remove</button>` : ''}</td></tr>`).join('')}</table>
@@ -2113,6 +2290,187 @@ function pgExchange(){
     <div class="card"><b>Recent trades</b>${(EX.trades || []).length ? `<table>${EX.trades.map(t => `<tr><td>${when(t.ts)}</td><td>${nm(t.a || '?', 20, true)} and ${nm(t.b || '?', 20, true)}</td><td>${esc(t.summary)}</td></tr>`).join('')}</table>` : '<p class="mut">Nothing yet.</p>'}</div>`;
   else body = `<div class="card"><b>Exchange chat</b><div class="chatbox">${(EX.chat || []).map(c => `<div><b>${nm(c.username, 20, true)}</b> <span class="mut" style="font-size:11px">${when(c.ts)}</span><div>${esc(c.body)}</div></div>`).join('') || '<p class="mut">Say hi and make a deal.</p>'}</div><div class="row"><input id="xchat" placeholder="Message" maxlength="300" onkeydown="if(event.key==='Enter')xChatSend()"><button onclick="xChatSend()">Send</button></div></div>`;
   return `<h1>Exchange</h1><p class="mut">Trade straight with other players: tokens, banners, icons and open positions, for each other. Counter offers welcome. Position trades move the real market's odds.</p>${tabbar}${body}`;
+}
+
+
+// ================= part E (v2): Exchange hub, live chat dock, full bracket, theme helpers, big-moments feed =================
+let MOVERS = [];
+FETCH.movers = async () => { const r = await sb.rpc('ex_movers'); MOVERS = r.data || []; return r; };
+TTL.movers = 15e3; EXTRAS.exchange = ['ex', 'shop', 'movers'];
+
+// ---------- Exchange ----------
+const spark = (pts, up) => {
+  if (!pts || pts.length < 2) return '';
+  const w = 84, h = 26, mn = Math.min(...pts), mx = Math.max(...pts), r = (mx - mn) || 1;
+  const d = pts.map((v, i) => (i ? 'L' : 'M') + (i / (pts.length - 1) * w).toFixed(1) + ' ' + (h - 3 - ((v - mn) / r) * (h - 6)).toFixed(1)).join('');
+  return `<svg class="spk ${up ? 'up' : 'dn'}" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}"><path d="${d}" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/></svg>`;
+};
+const moverItem = m => {
+  const up = +m.chg >= 0, isM = m.kind === 'market';
+  const price = isM ? (m.price * 100).toFixed(0) + '%' : Math.round(m.price) + ' tk';
+  const ch = isM ? (up ? '+' : '') + (m.chg * 100).toFixed(1) + ' pts' : pct(m.pct);
+  const pts = isM ? [+m.base].concat((m.spark || []).map(Number)) : (m.spark || []).map(Number);
+  return `<button class="ti ${up ? 'up' : 'dn'}" onclick="exPick('${m.kind}|${esc(m.id)}')"><span class="tl">${esc(m.label)}</span><span class="tp">${price}</span><span class="tc">${up ? '▲' : '▼'} ${ch}</span>${spark(pts, up)}</button>`;
+};
+const ticker = () => {
+  const list = MOVERS.slice(0, 16);
+  if (!list.length) return `<div class="card mut">No big movers yet today. As soon as a market or banner moves, it scrolls by here: green when the price rises, red when it falls.</div>`;
+  const html = list.map(moverItem).join(''), dur = Math.max(30, list.length * 6);
+  return `<div class="tick"><div class="tick-in" style="animation-duration:${dur}s;animation-delay:-${((Date.now() / 1000) % dur).toFixed(2)}s">${html}${html}</div></div>`;
+};
+const vscroll = (rows, h) => {
+  if (!rows.length) return '<p class="mut">Nothing yet.</p>';
+  if (rows.length < 5) return `<div class="vs-static">${rows.join('')}</div>`;
+  const dur = Math.max(30, rows.length * 5), inner = rows.join('');
+  return `<div class="vs" style="height:${h}px"><div class="vs-in" style="animation-duration:${dur}s;animation-delay:-${((Date.now() / 1000) % dur).toFixed(2)}s">${inner}${inner}</div></div>`;
+};
+const exKeySel = k => k.startsWith('item:') ? 'item|' + k.slice(5) : k.startsWith('pos:') ? 'market|' + k.split(':')[1] : '';
+const exPick = v => { EXV.sel = v; if (!v) { EXV.cdata = null; render(); return; } exShow(); };
+const _xPost0 = xPost;
+xPost = async () => { await _xPost0(); if (!XB.give.length) EXV.postOpen = false; render(); };
+setInterval(() => {
+  if (EXV.sel && !document.hidden && location.hash.startsWith('#/exchange')) { const t = document.activeElement; if (!(t && /^(INPUT|SELECT|TEXTAREA)$/.test(t.tagName))) exShow(true); }
+}, 10000);
+
+function pgExchange(){
+  if (!EXV.sel && !EXV.auto && MOVERS.length) { EXV.auto = true; EXV.sel = MOVERS[0].kind + '|' + MOVERS[0].id; setTimeout(() => exShow(true), 0); }
+  const chipsOf = items => (items || []).map(it => `<span class="xchip">${esc(xLabel(it))}</span>`).join('') || '<span class="mut">open to offers</span>';
+  const deal = o => `<div class="deal${o.mine ? ' mine' : ''}"><div class="dh">${nm(o.poster, 26)}<span class="mut">⏳ ${hms(new Date(o.expires_at) - Date.now())}</span></div>
+    <div class="dsides"><div class="dgive"><small>GIVES</small>${chipsOf(o.give)}</div><div class="darrow">⇄</div><div class="dwant"><small>WANTS</small>${chipsOf(o.want)}</div></div>
+    ${o.note ? `<p class="mut">"${esc(o.note)}"</p>` : ''}${o.live ? '' : '<p class="mut">The poster no longer has everything in this offer.</p>'}
+    <div class="row">${o.mine ? `<button class="g" onclick="xCancel(${o.id})">Cancel offer</button>` : `${(o.want || []).length ? `<button class="y" onclick="xAccept(${o.id})"${o.live ? '' : ' disabled'}>Accept deal</button>` : ''}<button class="g" onclick="XOPEN=XOPEN===${o.id}?null:${o.id};render()">Counter offer</button>`}</div>
+    ${o.my_counter ? `<p class="mut">Your counter is pending: ${(o.my_counter.give || []).map(xLabel).join(', ')} <button class="g" onclick="xCounterWithdraw(${o.my_counter.id})">Withdraw</button></p>` : ''}
+    ${XOPEN === o.id && !o.mine ? `<div class="xcounter"><b>Your counter offer</b><p class="mut">What will you give for their offer?</p>${xBuilder('c' + o.id, 'give')}<input id="cn${o.id}" placeholder="Optional message" maxlength="140"><div class="row"><button onclick="xCounter(${o.id})">Send counter</button></div></div>` : ''}
+    ${o.mine && (o.counters || []).length ? `<div class="xcounter"><b>Counter offers</b>${o.counters.map(c => `<div class="split"><span>${nm(c.from, 22, true)} offers ${(c.give || []).map(x => `<span class="xchip">${esc(xLabel(x))}</span>`).join('')}${c.note ? ' <span class="mut">"' + esc(c.note) + '"</span>' : ''}</span><span><button class="y" onclick="xCounterAnswer(${c.id},true)">Accept</button> <button class="g" onclick="xCounterAnswer(${c.id},false)">Reject</button></span></div>`).join('')}</div>` : ''}</div>`;
+  const ms = markets.slice().sort((a, b) => (b.status === 'open') - (a.status === 'open'));
+  const opt = (v, t) => `<option value="${esc(v)}"${EXV.sel === v ? ' selected' : ''}>${esc(t)}</option>`;
+  const chartCard = `<div class="card xchart"><div class="split"><b>Price chart <span class="chip live">LIVE</span></b><select id="exsel" onchange="exPick(this.value)" style="max-width:60%"><option value="">Pick a market, banner or icon</option><optgroup label="Markets">${ms.map(m => opt('market|' + m.id, m.question.slice(0, 70) + (m.status !== 'open' ? ' (' + m.status + ')' : ''))).join('')}</optgroup><optgroup label="Banners">${SHOP.filter(x => x.kind === 'banner').map(x => opt('item|' + x.id, x.name)).join('')}</optgroup><optgroup label="Icons">${SHOP.filter(x => x.kind === 'icon').map(x => opt('item|' + x.id, x.name)).join('')}</optgroup></select></div>${exChartHtml()}</div>`;
+  const composer = EXV.postOpen ? `<div class="card compose"><b>You give</b>${xBuilder('give', 'give')}<div style="height:12px"></div><b>You want</b><p class="mut">Leave empty to invite counter offers only.</p>${xBuilder('want', 'want')}<input id="xnote" placeholder="Optional note" maxlength="140" style="margin-top:10px"><div class="row" style="margin-top:12px"><button onclick="xPost()">Post offer</button><button class="g" onclick="EXV.postOpen=false;render()">Close</button></div><p class="mut" style="margin-bottom:0">Nothing is locked while an offer is open; the swap is checked again when someone accepts. Positions you trade away move the real market's odds toward the price paid.</p></div>` : '';
+  const priceRows = (EX.prices || []).map(p => `<div class="pr" onclick="exPick('${esc(exKeySel(p.key))}')"><b>${esc(p.label)}</b><span class="pv">${Math.round(p.last)}</span><small>avg ${p.avg} · high ${Math.round(p.high)} · low ${Math.round(p.low)} · ${p.n} trade${p.n === 1 ? '' : 's'}</small></div>`);
+  const tradeRows = (EX.trades || []).map(t => `<div class="tr">${nm(t.a || '?', 18, true)} ⇄ ${nm(t.b || '?', 18, true)}<small>${esc(t.summary)} · ${when(t.ts)}</small></div>`);
+  const offers = EX.offers || [];
+  return `<div class="xhead"><div><h1>Exchange</h1><p class="mut">Trade straight with other players: tokens, banners, icons and open positions. Position trades move the real market's odds.</p></div>
+    <div class="row" style="margin:0"><button onclick="EXV.postOpen=!EXV.postOpen;render()">＋ Post an offer</button><button class="g" onclick="chatGo('exchange')">💬 Exchange chat</button></div></div>
+    ${ticker()}
+    <div class="xwrap"><aside class="xside"><div class="card"><b>Last prices paid</b>${vscroll(priceRows, 260)}</div><div class="card"><b>Recent trades</b>${vscroll(tradeRows, 300)}</div></aside>
+    <section class="xmain">${chartCard}${composer}<div class="deals-h"><h2>Open offers <span class="chip">${offers.length}</span></h2></div><div class="deals">${offers.map(deal).join('') || '<div class="card mut">No open offers. Post the first one!</div>'}</div></section></div>`;
+}
+
+// ---------- Tournament bracket (inline + full screen) ----------
+function bracketHtml(t, d, big){
+  const rounds = {}; d.matches.forEach(m => (rounds[m.round] = rounds[m.round] || []).push(m));
+  const rs = Object.keys(rounds).map(Number).sort((a, b) => a - b);
+  const p = e => e.pct == null ? '' : pct(e.pct);
+  if (t.format === 'ffa') {
+    const m = (rounds[rs[0]] || [])[0]; if (!m) return '';
+    const ents = (m.entries || []).slice().sort((a, b) => (b.pct || 0) - (a.pct || 0)), mx = Math.max(0.0001, ...ents.map(e => Math.abs(e.pct || 0)));
+    return `<div class="ffa">${ents.map((e, i) => `<div class="fr"><i style="width:${Math.round(Math.abs(e.pct || 0) / mx * 100)}%"></i><span>${i === 0 ? '🏆' : i + 1 + '.'} ${esc(e.label)}</span><b>${p(e)}</b></div>`).join('') || '<p class="mut">Waiting for the window to open.</p>'}</div>`;
+  }
+  const card = m => {
+    const ents = (m.entries || []).slice().sort((a, b) => (b.pct || 0) - (a.pct || 0));
+    const st = m.bye ? 'Bye' : m.status === 'live' ? '<span class="lvdot"></span>LIVE · until ' + when(m.window_end) : m.status === 'scheduled' ? 'Starts ' + when(m.window_start) : esc(m.decided_by || 'Final');
+    const rows = ents.map(e => `<div class="bp${m.winner === e.label ? ' w' : (m.status === 'done' && !m.bye ? ' l' : '')}"><span>${m.winner === e.label ? '🏆 ' : ''}${esc(e.label)}</span><b>${p(e)}</b></div>`).join('') + (ents.length < 2 ? '<div class="bp l"><span class="mut">' + (m.bye ? 'bye' : 'TBD') + '</span></div>' : '');
+    return `<div class="bm${m.status === 'live' ? ' live' : ''}"><div class="bs">${st}</div>${rows}</div>`;
+  };
+  const rc = t.round_count || rs.length, nameOf = r => r === rc ? 'Final' : r === rc - 1 && rc >= 2 ? 'Semifinals' : r === rc - 2 && rc >= 3 ? 'Quarterfinals' : 'Round ' + r;
+  const champ = t.status === 'done' && t.winner_name ? `<div class="bcol champ"><h3>Champion</h3><div class="crown">👑</div><b>${esc(t.winner_name)}</b></div>` : '';
+  return `<div class="bracket">${rs.map(r => `<div class="bcol"><h3>${nameOf(r)}</h3><div class="bcc">${rounds[r].map(card).join('')}</div></div>`).join('')}${champ}</div>`;
+}
+function bracketBlock(t, d){
+  if (!d.matches.length) return t.status === 'open' ? '<p class="mut">The bracket is drawn when the tournament starts.</p>' : '';
+  return `<div class="card"><div class="split"><b>${t.format === 'ffa' ? 'Standings' : 'Bracket'}</b><button onclick="bkOpen(${t.id})">⛶ Full screen</button></div><div class="bkscroll">${bracketHtml(t, d)}</div></div>`;
+}
+let BKF = null;
+function bkDraw(){
+  const el = document.getElementById('bkfull'); if (!el || !BKF) return;
+  const t = TN.find(x => x.id === BKF), d = TND[BKF]; if (!t || !d) return;
+  const bb = el.querySelector('.bkbody'), sl = bb ? bb.scrollLeft : 0, st = bb ? bb.scrollTop : 0;
+  el.innerHTML = `<div class="bkh"><div><b>${esc(t.name)}</b><div class="mut">${t.status}${t.status === 'running' ? ' · round ' + t.current_round + ' of ' + t.round_count : ''}${tnPrize(t) ? ' · prize: ' + tnPrize(t) : ''}</div></div><button class="g" onclick="bkClose()">✕ Close (Esc)</button></div><div class="bkbody">${bracketHtml(t, d, true)}</div>`;
+  const nb = el.querySelector('.bkbody'); nb.scrollLeft = sl; nb.scrollTop = st;
+}
+function bkOpen(id){ BKF = id; let el = document.getElementById('bkfull'); if (!el) { el = document.createElement('div'); el.id = 'bkfull'; document.body.appendChild(el); } bkDraw(); }
+function bkClose(){ BKF = null; const el = document.getElementById('bkfull'); if (el) el.remove(); }
+addEventListener('keydown', e => { if (e.key === 'Escape') bkClose(); });
+setInterval(() => { if (BKF && !document.hidden) { tnFetch(BKF).then(bkDraw); } }, 8000);
+const _tnFetch0 = tnFetch;
+tnFetch = async id => { await _tnFetch0(id); if (BKF === id) bkDraw(); };
+
+// ---------- Activity: big moments only ----------
+const _pgFeed0 = pgFeed;
+pgFeed = () => _pgFeed0().replace('<h1>Activity</h1>', '<h1>Activity</h1><p class="mut">Only the big moments: 500+ token wins, resolved markets, tournament and Survivor winners, top achievements, weekly titles and large Exchange deals.</p>').replace('Nothing yet. Resolve a market, win a tournament or earn an achievement and it shows up here.', 'No big moments yet. Win 500+ tokens on one trade, win a tournament or earn a top achievement and it shows up here.');
+
+// ---------- Live chat dock (lives outside render(), so typing and scrolling are never interrupted) ----------
+let CH = {open: false, room: 'global', chans: [], last: {}, maxid: {}, seen: {}, tc: 0, tp: 0, busy: false};
+try { CH.open = localStorage.getItem('chopen') === '1'; CH.room = localStorage.getItem('chroom') || 'global'; CH.seen = JSON.parse(localStorage.getItem('chseen') || '{}'); } catch (e) {}
+const chSave = () => { try { localStorage.setItem('chopen', CH.open ? '1' : '0'); localStorage.setItem('chroom', CH.room); localStorage.setItem('chseen', JSON.stringify(CH.seen)); } catch (e) {} };
+const chUnread = r => CH.maxid[r] && CH.maxid[r] > (CH.seen[r] || 0) && !(CH.open && CH.room === r);
+const chTotal = () => CH.chans.filter(c => chUnread(c.room)).length;
+function chDock(){ let el = document.getElementById('cdock'); if (!me) { if (el) el.remove(); return null; } if (!el) { el = document.createElement('div'); el.id = 'cdock'; document.body.appendChild(el); } return el; }
+function chShell(){
+  const el = chDock(); if (!el) return;
+  if (!CH.open) { const n = chTotal(); el.innerHTML = `<button class="cbtn" onclick="chToggle()">💬 Chat${n ? `<i class="cbadge">${n}</i>` : ''}</button>`; return; }
+  const groups = {}; CH.chans.forEach(c => (groups[c.grp] = groups[c.grp] || []).push(c));
+  const opts = Object.keys(groups).map(g => `<optgroup label="${esc(g)}">${groups[g].map(c => `<option value="${esc(c.room)}"${c.room === CH.room ? ' selected' : ''}>${chUnread(c.room) ? '● ' : ''}${esc(c.label)}</option>`).join('')}</optgroup>`).join('');
+  el.innerHTML = `<div class="cpanel"><div class="chd"><select onchange="chSwitch(this.value)" aria-label="Chat room">${opts}</select><button class="g" onclick="chToggle()" aria-label="Close chat">✕</button></div><div id="cmsgs"><div class="cempty">Loading…</div></div><div class="cin"><input id="cin" maxlength="300" placeholder="Message" autocomplete="off" onkeydown="if(event.key==='Enter')chSend()"><button onclick="chSend()">Send</button></div></div>`;
+  chPaint(true);
+}
+function chPaint(force){
+  const box = document.getElementById('cmsgs'); if (!box) return;
+  const msgs = CH.msgs && CH.msgs[CH.room] || [], atBottom = force || box.scrollHeight - box.scrollTop - box.clientHeight < 60;
+  const staff = me && me.role !== 'user';
+  box.innerHTML = msgs.map(m => `<div class="cm${m.mine ? ' mine' : ''}"><div class="cn">${esc(m.username)} <i>${new Date(m.created_at).toLocaleTimeString([], {hour: 'numeric', minute: '2-digit'})}</i>${staff ? `<button class="cx" onclick="chDel(${m.id})" aria-label="Delete">×</button>` : ''}</div>${esc(m.body)}</div>`).join('') || '<div class="cempty">No messages yet.<br>Say hi 👋</div>';
+  if (atBottom) box.scrollTop = box.scrollHeight;
+}
+async function chFetch(){
+  if (!CH.open || !CH.room || CH.busy) return; CH.busy = true;
+  try {
+    CH.msgs = CH.msgs || {}; const room = CH.room, after = CH.last[room] || 0;
+    const {data, error} = await sb.rpc('chat_fetch', {p_room: room, p_after: after});
+    if (error) { if (!after) { CH.msgs[room] = []; chPaint(true); } if (/cannot chat/i.test(error.message)) { CH.room = 'global'; chSave(); chShell(); } return; }
+    if (data && data.length) { CH.msgs[room] = after ? (CH.msgs[room] || []).concat(data).slice(-200) : data; CH.last[room] = data[data.length - 1].id; CH.maxid[room] = Math.max(CH.maxid[room] || 0, CH.last[room]); CH.seen[room] = CH.last[room]; chSave(); chPaint(!after); }
+    else if (!after) { CH.msgs[room] = []; chPaint(true); }
+    else CH.seen[room] = Math.max(CH.seen[room] || 0, CH.maxid[room] || 0);
+  } finally { CH.busy = false; }
+}
+async function chChannels(){
+  const {data} = await sb.rpc('chat_channels'); CH.chans = data || []; CH.tc = Date.now();
+  if (!CH.chans.some(c => c.room === CH.room)) CH.room = 'global';
+}
+async function chPoll(){
+  const rooms = CH.chans.map(c => c.room); if (!rooms.length) return;
+  const {data} = await sb.rpc('chat_poll', {p_rooms: rooms}); CH.tp = Date.now();
+  const before = chTotal(); (data || []).forEach(r => { if (r.last_id) CH.maxid[r.room] = +r.last_id; });
+  if (chTotal() !== before || !CH.open) { const sel = document.querySelector('.chd select'); if (!sel || !CH.open) chShell(); else chShell2(); }
+}
+function chShell2(){ const sel = document.querySelector('.chd select'); if (!sel) return; const v = sel.value; sel.querySelectorAll('option').forEach(o => { const c = CH.chans.find(x => x.room === o.value); if (c) o.textContent = (chUnread(c.room) ? '● ' : '') + c.label; }); sel.value = v; }
+const chToggle = () => { CH.open = !CH.open; chSave(); chShell(); if (CH.open) { chFetch(); setTimeout(() => { const i = document.getElementById('cin'); if (i) i.focus(); }, 50); } };
+const chSwitch = r => { CH.room = r; CH.seen[r] = CH.maxid[r] || 0; chSave(); chShell(); chFetch(); };
+async function chGo(room){ if (!CH.chans.length) await chChannels(); if (CH.chans.some(c => c.room === room)) CH.room = room; CH.open = true; chSave(); chShell(); chFetch(); }
+window.chatGo = chGo;
+async function chSend(){
+  const i = document.getElementById('cin'); if (!i) return; const b = i.value.trim(); if (!b) return; i.value = '';
+  const {error} = await sb.rpc('chat_send', {p_room: CH.room, p_body: b});
+  if (error) { i.value = b; return toast(/schema cache|function public\.chat/i.test(error.message) ? 'Chat needs the v2 SQL update on this Supabase project.' : error.message); }
+  chFetch();
+}
+async function chDel(id){ const {error} = await sb.rpc('chat_delete', {p_id: id}); if (error) return toast(error.message); (CH.msgs[CH.room] || []).forEach((m, i, a) => { if (m.id === id) a.splice(i, 1); }); chPaint(); }
+async function chTick(){
+  if (!me) { chDock(); return; }
+  if (document.hidden) return;
+  if (!CH.chans.length || Date.now() - CH.tc > 30000) await chChannels();
+  if (!document.getElementById('cdock')) chShell();
+  if (CH.open) chFetch();
+  if (Date.now() - CH.tp > 12000) chPoll();
+}
+setInterval(chTick, 3000);
+setTimeout(chTick, 1500);
+
+// ---------- Theme helpers (autosave) ----------
+const hsl2hex = (h, s, l) => { s /= 100; l /= 100; const a = s * Math.min(l, 1 - l), f = n => { const k = (n + h / 30) % 12; return Math.round(255 * (l - a * Math.max(-1, Math.min(k - 3, 9 - k, 1)))).toString(16).padStart(2, '0'); }; return '#' + f(0) + f(8) + f(4); };
+function surpriseTheme(){
+  const h = Math.floor(Math.random() * 360), h2 = (h + 140 + Math.random() * 80) % 360;
+  DRAFT = {...PRESETS.default, preset: 'custom', bg: hsl2hex(h, 62, 7), card: hsl2hex(h, 44, 15), fg: '#f6f8ff', btn: '#0a0f1f', acc: hsl2hex(h2, 92, 62), pc: hsl2hex(h2, 80, 60), po: 14 + Math.floor(Math.random() * 12)};
+  applyTheme(DRAFT); themeAuto(250); render();
 }
 
 // everything is loaded: start the app
