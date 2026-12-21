@@ -392,6 +392,132 @@ button.ti .tc{color:var(--c);font-weight:700}
 
 @media(max-width:1000px){.xwrap{grid-template-columns:1fr}.xside{position:static}.dsides{grid-template-columns:1fr}.darrow{transform:rotate(90deg)}}
 @media(prefers-reduced-motion:reduce){.tick-in,.vs-in,.darrow,.crown,.cbadge,.lvdot,main.pgin>*{animation:none!important}}
+
+/* =============== v3: calmer card sheen tinted by each page's color, even spacing, page personalities =============== */
+:root{--c-blue:#38bdf8;--c-violet:#a78bfa;--c-amber:#fbbf24;--c-pink:#f472b6;--c-teal:#2dd4bf;--c-orange:#fb923c}
+main{position:relative}
+main[class*="pg-"]{--pa:var(--acc)}
+
+/* titles: one plain color on every page (no gradient text) */
+main h1{background:none;-webkit-background-clip:border-box;background-clip:border-box;-webkit-text-fill-color:currentColor;color:var(--fg)}
+main h1::after{background:linear-gradient(90deg,var(--acc),transparent)}
+nav h2{background:none;-webkit-text-fill-color:currentColor;color:var(--fg)}
+
+/* card sheen: subtle tint of the page color instead of gray-white; shimmer line only on stat tiles */
+.card{background:linear-gradient(160deg,color-mix(in srgb,var(--pa,var(--acc)) 9%,var(--card)),var(--card) 62%)}
+.card::before{display:none}
+.stats .card::before{display:block;background:linear-gradient(90deg,transparent,var(--pa,var(--acc)),transparent);opacity:.7}
+.card:hover{border-color:color-mix(in srgb,var(--bd) 60%,var(--pa,var(--acc)))}
+.mk{background:linear-gradient(160deg,color-mix(in srgb,var(--pa,var(--acc)) 8%,var(--card)),var(--card))}
+.mk:hover{box-shadow:0 6px 18px rgba(0,0,0,.28);transform:translateY(-2px)}
+.deal::before{opacity:.35}
+button:not(.g):not(.y):not(.n):not(.pre):not(.ti):not(.cbtn):not(.rx):not(.on){box-shadow:none}
+.stats>*:nth-child(4n+1){--sc:var(--c-blue)}.stats>*:nth-child(4n+2){--sc:var(--yes)}.stats>*:nth-child(4n+3){--sc:var(--c-amber)}.stats>*:nth-child(4n){--sc:var(--c-pink)}
+.stats .card,.stats .stat{border-top:3px solid var(--sc,var(--bd))}
+
+/* spacing: one rhythm for every row of buttons, inputs and stacks */
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:12px}
+.row>*,.stack>*{margin:0}
+.row.sp,.split{gap:12px}
+.stack{display:flex;flex-direction:column;gap:10px}
+.btn{display:inline-flex;align-items:center;gap:6px}
+textarea{width:100%;font:inherit;color:inherit;background:var(--hov);border:var(--bw) solid var(--bd);border-radius:12px;padding:10px 12px;resize:vertical}
+
+/* page colors, decorative bands, and card character */
+main[class*="pg-"]::before{content:"";position:absolute;left:0;right:0;top:0;height:230px;z-index:-1;pointer-events:none;background:var(--band,none);-webkit-mask-image:linear-gradient(#000,transparent);mask-image:linear-gradient(#000,transparent);opacity:.75}
+main[class*="pg-"] .card{border-left:4px solid var(--pa)}
+main[class*="pg-"] h2::after{background:linear-gradient(90deg,var(--pa),transparent)}
+main.pg-markets{--pa:#34d399;--band:radial-gradient(600px 200px at 18% 0,#34d39955,transparent),radial-gradient(520px 200px at 88% 0,#f8717155,transparent)}
+main.pg-market{--pa:#34d399;--band:radial-gradient(600px 200px at 18% 0,#34d39944,transparent),radial-gradient(520px 200px at 88% 0,#f8717144,transparent)}
+main.pg-portfolio{--pa:#38bdf8;--band:radial-gradient(640px 220px at 20% 0,#38bdf855,transparent),repeating-linear-gradient(90deg,#38bdf814 0 1px,transparent 1px 40px)}
+main.pg-exchange{--pa:#fbbf24;--band:radial-gradient(600px 200px at 15% 0,#fbbf2455,transparent),radial-gradient(520px 200px at 90% 0,#34d39944,transparent)}
+main.pg-leaderboard{--pa:#fbbf24;--band:repeating-conic-gradient(from 0deg at 50% -30%,#fbbf2426 0 8deg,transparent 8deg 16deg)}
+main.pg-polls,main.pg-pollnew{--pa:#a78bfa;--band:linear-gradient(90deg,#a78bfa22 1px,transparent 1px) 0 0/30px 30px,linear-gradient(#a78bfa22 1px,transparent 1px) 0 0/30px 30px,radial-gradient(520px 220px at 14% 0,#a78bfa66,transparent),radial-gradient(420px 200px at 90% 0,#f472b655,transparent)}
+main.pg-h2h{--pa:#ef4444;--band:linear-gradient(104deg,#ef444477 0%,#ef444400 44%,#38bdf800 56%,#38bdf877 100%)}
+main.pg-h2h .card{border-radius:4px 24px 4px 24px;border-left:0;border-top:3px solid var(--pa)}
+main.pg-h2h .card:nth-of-type(even){border-top-color:#38bdf8}
+main.pg-tournaments{--pa:#facc15;--band:repeating-conic-gradient(from 20deg at 50% -40%,#facc1530 0 7deg,transparent 7deg 14deg)}
+main.pg-tournaments .card{border-radius:10px;border-left:0;border-top:3px solid var(--pa);box-shadow:inset 0 0 0 1px #facc1522}
+main.pg-survivor{--pa:#22c55e;--band:radial-gradient(#22c55e44 1.6px,transparent 2px) 0 0/16px 16px,radial-gradient(520px 220px at 86% 0,#fb923c55,transparent)}
+main.pg-survivor .card{border-radius:6px;border:2px dashed color-mix(in srgb,var(--pa) 55%,var(--bd));border-left:5px solid var(--pa)}
+main.pg-teams{--pa:#2dd4bf;--band:radial-gradient(circle at 25% 50%,#2dd4bf33 0 19px,transparent 20px) 0 0/58px 58px,radial-gradient(520px 220px at 12% 0,#2dd4bf55,transparent)}
+main.pg-teams .card{border-radius:28px}
+main.pg-friends{--pa:#f472b6;--band:radial-gradient(circle at 18% 30%,#f472b644 0 46px,transparent 47px),radial-gradient(circle at 72% 60%,#fb923c30 0 70px,transparent 71px),radial-gradient(circle at 92% 20%,#a78bfa33 0 50px,transparent 51px)}
+main.pg-friends .card{border-radius:24px}
+main.pg-feed{--pa:#22d3ee;--band:repeating-linear-gradient(0deg,#22d3ee18 0 2px,transparent 2px 7px),radial-gradient(520px 200px at 80% 0,#22d3ee44,transparent)}
+main.pg-feed .card,main.pg-feed .fev{border-radius:4px}
+main.pg-achievements{--pa:#c084fc;--band:radial-gradient(560px 220px at 20% 0,#c084fc55,transparent),radial-gradient(480px 200px at 90% 0,#fbbf2444,transparent)}
+main.pg-shop{--pa:#e879f9;--band:radial-gradient(560px 220px at 20% 0,#e879f955,transparent)}
+main.pg-h2h h1::before{content:"⚔️ "}main.pg-tournaments h1::before{content:"🏆 "}main.pg-survivor h1::before{content:"🌴 "}main.pg-teams h1::before{content:"👥 "}main.pg-friends h1::before{content:"💞 "}main.pg-polls h1::before,main.pg-pollnew h1::before{content:"🗳️ "}main.pg-feed h1::before{content:"📡 "}main.pg-leaderboard h1::before{content:"👑 "}main.pg-exchange h1::before{content:"💱 "}
+
+/* Head-to-Head hero */
+.vsbar{display:flex;align-items:center;justify-content:center;gap:18px;margin-bottom:var(--gap);padding:14px;border-radius:18px;background:linear-gradient(100deg,#ef444455,var(--card) 45% 55%,#38bdf855);border:var(--bw) solid var(--bd);font-weight:800;letter-spacing:.2em}
+.vsbar .vl{color:#f87171}.vsbar .vr{color:#38bdf8}.vsbar .vx{font-size:26px;background:var(--card);border:2px solid var(--bd);border-radius:50%;width:56px;height:56px;display:grid;place-items:center}
+
+/* Polls */
+.howto{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:var(--gap);margin-bottom:var(--gap)}
+.howto>div{display:flex;align-items:center;gap:10px;padding:10px 14px;border-radius:14px;border:var(--bw) solid var(--bd);background:color-mix(in srgb,#a78bfa 10%,var(--card));font-size:13.5px}
+.howto b{display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:#a78bfa;color:#120a2a;flex:none}
+.pollgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(400px,1fr));gap:var(--gap);margin-bottom:var(--gap)}
+.poll{display:flex;flex-direction:column;gap:12px;padding:18px;border-radius:22px;border:var(--bw) solid var(--bd);background:linear-gradient(160deg,color-mix(in srgb,#a78bfa 12%,var(--card)),var(--card) 60%)}
+.poll.closed{opacity:.92}
+.ph{display:flex;align-items:center;gap:8px}.ph .mut{margin-left:auto}
+.pq{font-size:19px;font-weight:700;line-height:1.3}.pby{font-size:12.5px;margin-top:-6px}
+.pbody{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.85fr);gap:14px;align-items:start}
+.popts{display:flex;flex-direction:column;gap:10px}
+button.popt{position:relative;overflow:hidden;display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;text-align:left;padding:12px 14px;min-height:52px;border-radius:14px;font-weight:600;color:var(--fg);background:var(--hov)!important;border:2px solid color-mix(in srgb,var(--oc) 45%,var(--bd));box-shadow:none!important}
+button.popt:hover:not(:disabled){border-color:var(--oc);transform:none}
+button.popt.voted{border-color:var(--oc);box-shadow:0 0 0 3px color-mix(in srgb,var(--oc) 28%,transparent)!important}
+button.popt.win{border-color:#fbbf24;box-shadow:0 0 0 3px #fbbf2455!important}
+button.popt .pfill{position:absolute;inset:0 auto 0 0;background:color-mix(in srgb,var(--oc) 32%,transparent);transition:width .5s}
+button.popt .pol,button.popt .pov{position:relative}
+button.popt .pov{text-align:right;font-size:13px;display:flex;flex-direction:column;align-items:flex-end}button.popt .pov small{font-weight:400;opacity:.75}
+.pbet{display:flex;flex-direction:column;gap:10px;padding:12px;border-radius:14px;border:var(--bw) dashed var(--bd)}
+.pbet.done{border-style:solid;background:color-mix(in srgb,#a78bfa 10%,transparent)}
+.pch{display:flex;flex-direction:column;gap:8px}
+.pchoice{display:flex;align-items:center;gap:8px;padding:7px 10px;border-radius:10px;border:var(--bw) solid color-mix(in srgb,var(--oc) 45%,var(--bd));cursor:pointer;font-size:13.5px}
+.pchoice input{margin:0;width:auto}.pchoice:has(input:checked){background:color-mix(in srgb,var(--oc) 28%,transparent);border-color:var(--oc)}
+.up{color:var(--yes)}.dn{color:var(--no)}
+@media(max-width:760px){.pollgrid{grid-template-columns:1fr}.pbody{grid-template-columns:1fr}}
+
+/* Friends: three columns, right-hand friend list */
+.frgrid{display:grid;grid-template-columns:minmax(240px,300px) minmax(0,1fr) 320px;gap:var(--gap);align-items:start}
+.frleft{display:flex;flex-direction:column;gap:var(--gap)}.frleft .card,.frgrid>.card{margin:0}
+.frright{position:sticky;top:22px;max-height:calc(100vh - 44px);overflow:auto}
+.frlist{display:flex;flex-direction:column;gap:8px;margin-top:10px}
+.frrow{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 12px;border-radius:14px;border:var(--bw) solid var(--bd);cursor:pointer;background:var(--card)}
+.frrow.plain:hover{background:var(--hov)}.frrow:hover{filter:brightness(1.1)}.frm{opacity:.6}
+.ftrades{display:flex;flex-direction:column;gap:10px;margin-top:10px}
+.ftr{padding:10px 12px;border-radius:14px;border:var(--bw) solid var(--bd);border-left:5px solid var(--bd);display:flex;flex-direction:column;gap:4px}
+.ftr.yes{border-left-color:var(--yes);background:color-mix(in srgb,var(--yes) 7%,transparent)}.ftr.no{border-left-color:var(--no);background:color-mix(in srgb,var(--no) 7%,transparent)}.ftr.out{border-left-color:#fbbf24;background:color-mix(in srgb,#fbbf24 7%,transparent)}
+.ftl{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.ftk{margin-left:auto}
+.gl{display:flex;justify-content:space-between;gap:8px;padding:8px 10px;border-radius:12px;font-size:13px;border:var(--bw) solid var(--bd)}.gl.received{border-color:color-mix(in srgb,var(--yes) 50%,var(--bd))}
+.req{border-left-color:#fbbf24!important}
+@media(max-width:1150px){.frgrid{grid-template-columns:1fr}.frright{position:static;max-height:none}}
+
+/* Teams */
+.mgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px;margin-top:12px}
+.mcard{display:flex;flex-direction:column;gap:8px;padding:14px;border-radius:20px;border:var(--bw) solid color-mix(in srgb,var(--pa,#2dd4bf) 40%,var(--bd));background:color-mix(in srgb,#2dd4bf 8%,var(--card))}
+.pg-teams .stats .card,.pg-teams .stats .stat{border-radius:22px}
+
+/* Achievements */
+.acard.t3{border-color:#fde68a88}.acard.t4{border-color:#7dd3fcaa}.acard.t5{border-color:#f0abfcbb;box-shadow:0 0 18px #c084fc33}
+.arw{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.rbn{display:inline-block;padding:3px 12px;border-radius:999px;font-size:12px;font-weight:700}
+.chip.boost{color:#fbbf24;border-color:#fbbf24}
+
+/* Pop-ups */
+.mdl .mdc.gpopw,.mdl .mdc.settlew{max-width:460px}
+.gpop,.settle{text-align:center}.gico{font-size:64px;animation:swap 2.4s ease-in-out infinite}
+.gstack{display:flex;flex-direction:column;gap:12px;margin:16px 0;max-height:46vh;overflow:auto;text-align:left}
+.gcard{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 14px;border-radius:16px;border:var(--bw) solid color-mix(in srgb,#f472b6 50%,var(--bd));background:color-mix(in srgb,#f472b6 10%,var(--card))}
+.gfrom{display:flex;align-items:center;gap:10px}.gwhat{display:flex;flex-direction:column;align-items:flex-end;gap:4px}.gbig{font-size:30px;font-weight:800;color:var(--yes)}
+.spop{display:flex;flex-direction:column;gap:8px;padding:14px;border-radius:16px;border:2px solid var(--bd)}
+.spop.won{border-color:var(--yes);background:color-mix(in srgb,var(--yes) 12%,var(--card))}.spop.lost{border-color:var(--no);background:color-mix(in srgb,var(--no) 12%,var(--card))}.spop.void{background:var(--hov)}
+.sres{display:flex;justify-content:space-between;align-items:baseline;font-weight:800;letter-spacing:.08em;font-size:13px}.sres b{font-size:26px;letter-spacing:0}
+.spop.won .sres{color:var(--yes)}.spop.lost .sres{color:var(--no)}
+.snet{font-size:22px;font-weight:800;margin:0}
+.ti.flat{--c:var(--c-blue)}.spk.flat{color:var(--c-blue)}
 </style>
 <link rel="icon" href="/favicon.ico">
 <!-- Web Monetization (Interledger / Open Payments): invisible, no UI, no tracking.
@@ -1452,20 +1578,20 @@ function render(){
   const staff = me.role !== 'user', owner = me.role === 'owner';
   const pend = PR.filter(p => p.status === 'pending' && !(p.admin_made && p.proposer === me.id)).length;
   const meBn = itemById(me.banner);
-  const link = (id, label, badge) => `<a href="#/${id}" class="${id === pg || (id === 'markets' && pg === 'market') || (id === 'leaderboard' && pg === 'user') ? 'on' : ''}">${ico(IC[id])}${label}${badge ? `<span class="chip">${badge}</span>` : ''}</a>`;
-  const pages = {markets: pgMarkets, market: () => pgMarket(+arg), portfolio: pgPortfolio, leaderboard: pgLeaderboard, user: () => pgUserX(decodeURIComponent(arg || '')), shop: pgShop, ideas: pgIdeas, rules: pgRules, suggest: pgSuggest, create: pgCreate, review: pgReview, admin: pgAdmin, account: pgAccount, inventory: pgInventory, friends: pgFriends, h2h: pgH2H, tournaments: () => pgTournaments(arg), survivor: () => pgSurvivor(arg), teams: pgTeams, polls: pgPolls, exchange: pgExchange, feed: pgFeed, achievements: pgAchievements};
+  const link = (id, label, badge) => `<a href="#/${id}" class="${id === pg || (id === 'markets' && pg === 'market') || (id === 'polls' && pg === 'pollnew') || (id === 'leaderboard' && pg === 'user') ? 'on' : ''}">${ico(IC[id])}${label}${badge ? `<span class="chip">${badge}</span>` : ''}</a>`;
+  const pages = {markets: pgMarkets, market: () => pgMarket(+arg), portfolio: pgPortfolio, leaderboard: pgLeaderboard, user: () => pgUserX(decodeURIComponent(arg || '')), shop: pgShop, ideas: pgIdeas, rules: pgRules, suggest: pgSuggest, create: pgCreate, review: pgReview, admin: pgAdmin, account: pgAccount, inventory: pgInventory, friends: pgFriends, h2h: pgH2H, tournaments: () => pgTournaments(arg), survivor: () => pgSurvivor(arg), teams: pgTeams, polls: pgPolls, pollnew: pgPollNew, exchange: pgExchange, feed: pgFeed, achievements: pgAchievements};
   const ok = {create: staff, review: staff, admin: owner, suggest: !staff};
   const waiting = BLOCKING[pg] && (EXTRAS[pg] || []).some(k => !LOADED[k]);
   const body = !pages[pg] ? '<p>Page not found.</p>' : (pg in ok && !ok[pg]) ? '<p class="mut">You do not have access to this page.</p>' : waiting ? '<p class="mut">Loading...</p>' : pages[pg]();
 
-  const pgKey = pg + '/' + (arg || ''), anim = pgKey !== window.__lp ? ' class="pgin"' : ''; window.__lp = pgKey;
+  const pgKey = pg + '/' + (arg || ''), anim = pgKey !== window.__lp ? ' pgin' : ''; window.__lp = pgKey;
   $('#app').innerHTML = `<div id="shell"><nav><h2>EagleEye Market</h2>
     ${link('markets', 'Markets')}${link('portfolio', 'Portfolio')}${link('exchange', 'Exchange')}${link('polls', 'Polls')}<div class="navh">Compete</div>${link('leaderboard', 'Leaderboard')}${link('h2h', 'Head-to-Head')}${link('tournaments', 'Tournaments')}${link('survivor', 'Survivor')}${link('teams', 'Teams')}<div class="navh">Social</div>${link('friends', 'Friends', frs('incoming').length || '')}${link('feed', 'Activity')}${link('achievements', 'Achievements')}<div class="navh">More</div>${link('shop', 'Shop')}${link('ideas', 'Idea Box', ideaNew() || '')}${link('rules', 'Rules')}
     ${staff ? link('create', 'Create market') + link('review', 'Review', pend || '') : link('suggest', 'Suggest a market')}
     ${owner ? link('admin', 'Admin tools') : ''}
     <div class="navref"><button class="g" onclick="navigator.clipboard.writeText(refLink());toast('Referral link copied!')" title="Copy your referral link">🔗 Copy referral link</button></div>
     <a href="#/account" class="me${pg === 'account' || pg === 'inventory' ? ' on' : ''}${meBn ? ' bn' : ''}"${meBn ? ` style="${esc(bannerStyle(meBn))}"` : ''}>${avatar(me.username, 30)}<span style="min-width:0"><b style="display:block;overflow:hidden;text-overflow:ellipsis">${esc(me.username)}</b><span class="mut">${(+me.balance).toFixed(0)} tokens</span></span></a>
-    </nav><main${anim}>${seasonBar()}<div id="lvbar">${liveBar()}</div>${body}</main></div><div id="stkw">${streakBadge()}</div>`;
+    </nav><main class="pg-${pg}${anim}">${seasonBar()}<div id="lvbar">${liveBar()}</div>${body}</main></div><div id="stkw">${streakBadge()}</div>`;
 
   for (const k in keep) { const el = document.getElementById(k); if (el) el.value = keep[k]; }
   if (pg === 'admin') { showShopPreview(); showSpecialPreview(); }
@@ -1605,7 +1731,7 @@ async function checkReferralAlerts(){
 setInterval(() => { if (!document.hidden) checkReferralAlerts(); }, 60000);
 
 
-window.__boot = () => { if (window.__booted) return; window.__booted = 1; load().then(() => { checkReferralAlerts(); checkGiftAlerts(); loadSeason(); pollTn(true); checkAch(); }); };
+window.__boot = () => { if (window.__booted) return; window.__booted = 1; load().then(() => { checkReferralAlerts(); checkGiftAlerts(); loadSeason(); pollTn(true); checkAch(); checkSettle(); }); };
 window.addEventListener('load', () => setTimeout(() => window.__boot(), 1500));
 // ---- password reset: expired / already-used link message ----
 if (LINK_EXPIRED) { history.replaceState(null, '', location.pathname + location.search); setTimeout(() => toast('That reset link has expired or was already used. Tap Forgot password to get a new one.'), 400); }
@@ -1894,7 +2020,7 @@ function pgTeamBoard(){
   return `<div class="card"><p class="mut">Teams pool their balances. Every member's public score is the team's total divided by the number of members.</p>${TBOARD.length ? `<div class="lbl">${TBOARD.map((t, i) => `<div class="lbr${TEAM && TEAM.team && TEAM.team.id === t.id ? ' mine' : ''}"><span class="rank r${i < 3 ? i + 1 : 0}">${i + 1}</span><span><b>${esc(t.name)}</b><div class="mut" style="font-size:12px">${t.members} member${t.members === 1 ? '' : 's'}: ${t.names.map(esc).join(', ')} · ${t.achievements} achievements</div></span><span class="val">${(+t.avg).toFixed(0)}<div class="mut" style="font-size:11px">total ${(+t.total).toFixed(0)}</div></span></div>`).join('')}</div>` : '<p class="mut">No teams yet.</p>'}</div>`;
 }
 let LBTAB = 'players';
-const pgLeaderboard = () => `<div class="tabs"><button class="${LBTAB === 'players' ? 'on' : 'g'}" onclick="LBTAB='players';render()">Players</button><button class="${LBTAB === 'teams' ? 'on' : 'g'}" onclick="LBTAB='teams';render()">Teams</button></div>` + (LBTAB === 'teams' ? '<h1>Team leaderboard</h1>' + pgTeamBoard() : pgBoard());
+const pgLeaderboard = () => `<div class="tabs"><button class="${LBTAB === 'players' ? 'on' : 'g'}" onclick="LBTAB='players';render()">Players</button><button class="${LBTAB === 'teams' ? 'on' : 'g'}" onclick="LBTAB='teams';render()">Teams</button></div>` + (LBTAB === 'teams' ? '<h1>Team Leaderboard</h1>' + pgTeamBoard() : pgBoard());
 
 </script>
 <script>
@@ -2306,11 +2432,11 @@ const spark = (pts, up) => {
   return `<svg class="spk ${up ? 'up' : 'dn'}" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}"><path d="${d}" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/></svg>`;
 };
 const moverItem = m => {
-  const up = +m.chg >= 0, isM = m.kind === 'market';
+  const up = +m.chg >= 0, flat = +m.chg === 0, isM = m.kind === 'market';
   const price = isM ? (m.price * 100).toFixed(0) + '%' : Math.round(m.price) + ' tk';
   const ch = isM ? (up ? '+' : '') + (m.chg * 100).toFixed(1) + ' pts' : pct(m.pct);
-  const pts = isM ? [+m.base].concat((m.spark || []).map(Number)) : (m.spark || []).map(Number);
-  return `<button class="ti ${up ? 'up' : 'dn'}" onclick="exPick('${m.kind}|${esc(m.id)}')"><span class="tl">${esc(m.label)}</span><span class="tp">${price}</span><span class="tc">${up ? '▲' : '▼'} ${ch}</span>${spark(pts, up)}</button>`;
+  let pts = isM ? [+m.base].concat((m.spark || []).map(Number)) : (m.spark || []).map(Number); if (pts.length < 2) pts = [+m.price, +m.price];
+  return `<button class="ti ${flat ? 'flat' : up ? 'up' : 'dn'}" onclick="exPick('${m.kind}|${esc(m.id)}')"><span class="tl">${esc(m.label)}</span><span class="tp">${price}</span><span class="tc">${flat ? '●' : up ? '▲' : '▼'} ${ch}</span>${spark(pts, up).replace('class="spk ', 'class="spk ' + (flat ? 'flat ' : ''))}</button>`;
 };
 const ticker = () => {
   const list = MOVERS.slice(0, 16);
@@ -2473,6 +2599,159 @@ function surpriseTheme(){
   applyTheme(DRAFT); themeAuto(250); render();
 }
 
+
+// ================= part F (v3): polls redesign, friends rail, achievement rewards, pop-ups, validation =================
+// ---------- pop-up queue (gift, win/loss and achievement pop-ups wait their turn) ----------
+let POPQ = [];
+function openModal(html, cls){
+  const old = document.getElementById('mdl'); if (old) old.remove();
+  const d = document.createElement('div'); d.id = 'mdl'; d.className = 'mdl'; d.innerHTML = `<div class="mdc ${cls || ''}"><button class="g mx" onclick="closeModal()" aria-label="Close">×</button>${html}</div>`;
+  d.addEventListener('click', e => { if (e.target === d) closeModal(); }); document.body.appendChild(d);
+}
+function closeModal(){
+  const d = document.getElementById('mdl'); if (d) d.remove();
+  if (POPQ.length) { const n = POPQ.shift(); openModal(n.html, n.cls); }
+}
+function showPop(html, cls){ if (document.getElementById('mdl')) POPQ.push({html, cls}); else openModal(html, cls); }
+
+// ---------- gifts: pop-up on login and whenever one arrives ----------
+async function checkGiftAlerts(){
+  if (!me) return;
+  const {data} = await sb.rpc('claim_gift_alerts');
+  if (!data || !data.length) return;
+  const card = g => { const it = g.kind !== 'tokens' ? SHOP.find(x => x.name === g.item_name) : null;
+    return `<div class="gcard"><div class="gfrom">${avatar(g.username, 46)}<div><div class="mut">A gift from</div><b>${esc(g.username)}</b></div></div>
+      <div class="gwhat">${g.kind === 'tokens' ? `<span class="gbig">+${Math.round(g.amount)}</span><span class="mut">tokens</span>` : `<b>${esc(g.item_name || 'a ' + g.kind)}</b><span class="mut">${g.kind}</span>${it ? (it.kind === 'banner' ? `<div class="rbn" style="${esc(bannerStyle(it))}">${esc(it.name)}</div>` : iconHtml(it, 40)) : ''}`}</div></div>`; };
+  showPop(`<div class="gpop"><div class="gico">🎁</div><h2>You got ${data.length === 1 ? 'a gift' : data.length + ' gifts'}!</h2><div class="gstack">${data.map(card).join('')}</div><div class="row" style="justify-content:center"><button onclick="closeModal()">Awesome, thanks!</button></div></div>`, 'gpopw');
+  bust(true); load();
+}
+
+// ---------- win / loss pop-up when a market resolves or a poll closes ----------
+async function checkSettle(){
+  if (!me) return;
+  const {data, error} = await sb.rpc('claim_settle_notices');
+  if (error || !data || !data.length) return;
+  const net = data.reduce((s, n) => s + (+n.amount), 0), money = v => (v > 0 ? '+' : v < 0 ? '−' : '') + Math.abs(Math.round(v * 100) / 100);
+  const row = n => { const res = n.result;
+    return `<div class="spop ${res}"><div class="sres">${res === 'won' ? 'YOU WON' : res === 'lost' ? 'YOU LOST' : 'REFUNDED'}<b>${res === 'void' ? '0' : money(+n.amount)} tokens</b></div>
+      <div class="sinfo"><span class="chip">${n.kind === 'market' ? 'Market' : 'Poll'}</span> <a ${n.kind === 'market' ? `href="#/market/${n.ref_id}" onclick="closeModal()"` : 'href="#/polls" onclick="closeModal()"'}>${esc(n.title)}</a>
+      <div class="mut">${n.outcome === 'void' || (!n.outcome && n.kind === 'market') ? 'Voided, everyone was refunded.' : `Result: <b>${esc(String(n.outcome || 'tie').toUpperCase())}</b> · You picked <b>${esc(String(n.side || '').toUpperCase())}</b>`}</div></div></div>`; };
+  showPop(`<div class="settle"><h2>${data.length === 1 ? 'A result came in' : data.length + ' results came in'}</h2>${data.length > 1 ? `<p class="snet ${net >= 0 ? 'up' : 'dn'}">Net ${money(net)} tokens</p>` : ''}<div class="gstack">${data.map(row).join('')}</div><div class="row" style="justify-content:center"><button onclick="closeModal()">Got it</button></div></div>`, 'settlew');
+  bust(true); load();
+}
+setInterval(() => { if (!document.hidden && me) checkSettle(); }, 20000);
+
+// ---------- achievement pop-up with banner and boost rewards ----------
+async function checkAch(){
+  if (!me) return;
+  const {data} = await sb.rpc('check_achievements');
+  if (data && data.length) {
+    AT.ach = 0; bust(true); load();
+    showPop(`<h2 style="margin-top:0;text-align:center">Achievement unlocked!</h2><div class="achpop">${data.map(a => `<div class="ap">${badgeSvg(ACHC[a.id] || {id: a.id, name: a.name, tier: a.tier, glyph: 'star', color: '#fbbf24'}, 84)}<b>${esc(a.name)}</b><span class="mut">${TIERN[a.tier]} · +${a.reward} tokens</span>${a.item ? `<span class="chip">🎨 New banner: ${esc(a.item)}</span>` : ''}${+a.boost ? `<span class="chip">⚡ +${a.boost}% cash-out boost</span>` : ''}</div>`).join('')}</div><p class="mut" style="text-align:center"><a href="#/achievements" onclick="closeModal()">See all achievements</a></p>`);
+  }
+}
+
+// ---------- Achievements page: show banner + boost rewards ----------
+function pgAchievements(){
+  if (!ACH) return '<p class="mut">Loading...</p>';
+  if (EQ === null) EQ = (ACH.equipped || []).slice();
+  const cat = ACH.catalog || [], users = cat.filter(a => a.scope === 'user'), teamA = cat.filter(a => a.scope === 'team');
+  const earned = users.filter(a => a.earned_at).length, boost = +ACH.boost_total || 0;
+  const card = (a, equip) => { const e = !!a.earned_at, p = Math.min(1, a.progress / a.threshold);
+    const rw = `<div class="arw"><span class="chip">+${a.reward} tokens</span>${a.item_name ? `<span class="rbn" style="${esc(bannerStyle({art: a.item_art}))}">🎨 ${esc(a.item_name)}</span>` : ''}${+a.boost_pct ? `<span class="chip boost">⚡ +${a.boost_pct}% boost</span>` : ''}</div>`;
+    return `<div class="acard t${a.tier}${e ? ' got' : ''}${equip && EQ.includes(a.id) ? ' eq' : ''}"${equip && e ? ` role="button" tabindex="0" onclick="toggleEq('${a.id}')"` : ''}>${badgeSvg(a, 64, !e)}<div><b>${esc(a.name)}</b><div class="mut" style="font-size:12px">${esc(a.descr)}</div><div class="pbar"><i style="width:${Math.round(p * 100)}%"></i></div><div class="mut" style="font-size:11px">${e ? 'Earned ' + new Date(a.earned_at).toLocaleDateString() : (Math.round(Math.min(a.progress, a.threshold) * 100) / 100).toLocaleString() + ' / ' + (+a.threshold).toLocaleString()} · ${TIERN[a.tier]}</div>${rw}</div></div>`; };
+  return `<h1>Achievements</h1><p class="mut">${earned} of ${users.length} earned. These are hard on purpose. Bigger ones unlock exclusive banners, and some give a small permanent boost to your cash-out profit (all boosts together are capped at +8%).</p>
+  <div class="stats"><div class="card stat"><div class="mut">Earned</div><b>${earned} / ${users.length}</b></div><div class="card stat"><div class="mut">Banners unlocked</div><b>${users.filter(a => a.earned_at && a.item_name).length} / ${users.filter(a => a.item_name).length}</b></div><div class="card stat"><div class="mut">Your boost</div><b>+${boost}%</b></div></div>
+  <div class="card"><b>On your banner</b><p class="mut">Tap up to 3 earned badges to show them on your banner, the leaderboard and everywhere your name appears.</p><div class="eqrow">${[0, 1, 2].map(i => EQ[i] ? badgeSvg(ACHC[EQ[i]], 64) : '<div class="eqempty">empty</div>').join('')}<button onclick="saveEq()">Save showcase</button></div></div>
+  <div class="agrid">${users.map(a => card(a, true)).join('')}</div>
+  ${teamA.length ? `<h2>Team achievements</h2>${TEAM && TEAM.team ? '' : '<p class="mut">Join a team to unlock these together.</p>'}<div class="agrid">${teamA.map(a => card(a, false)).join('')}</div>` : ''}`;
+}
+
+// ---------- Polls ----------
+const PCOL = ['#a78bfa', '#f472b6', '#fbbf24', '#2dd4bf', '#60a5fa', '#fb923c'];
+const pollOpts = id => val(id).split('\n').map(x => x.trim()).filter(Boolean);
+function pollCard(p){
+  const open = p.status === 'open', bet = p.my_bet, tally = p.tally, tot = tally ? (tally.reduce((s, t) => s + +t.votes, 0) || 1) : 1;
+  const opts = p.options.map((o, i) => {
+    const c = PCOL[i % 6], t = tally && tally[i], share = t ? Math.round(t.votes / tot * 100) : null, win = !open && p.result === i;
+    return `<button class="popt${p.my_vote === i ? ' voted' : ''}${win ? ' win' : ''}${bet && bet.option === i ? ' bet' : ''}" style="--oc:${c}"${open ? ` onclick="pollVote(${p.id},${i})"` : ' disabled'}>${t ? `<i class="pfill" style="width:${share}%"></i>` : ''}<span class="pol">${win ? '🏆 ' : ''}${esc(o)}</span><span class="pov">${t ? `<b>${share}%</b><small>${t.votes} vote${t.votes == 1 ? '' : 's'} · ${Math.round(t.bets)} tk</small>` : (p.my_vote === i ? '✓ your vote' : '')}</span></button>`;
+  }).join('');
+  let side;
+  if (open && bet) side = `<div class="pbet done"><b>🔒 Your bet is locked in</b><div>${Math.round(bet.amount)} tokens on <b>${esc(p.options[bet.option])}</b></div><div class="mut">Poll bets are final: no cash-out, no changes.</div></div>`;
+  else if (open) side = `<div class="pbet"><b>Bet on the winner</b><div class="mut">Pick the option you think gets the most votes.</div><div class="pch">${p.options.map((o, i) => `<label class="pchoice" style="--oc:${PCOL[i % 6]}"><input type="radio" name="pb${p.id}" value="${i}"><span>${esc(o)}</span></label>`).join('')}</div><div class="row"><input id="pa${p.id}" type="number" min="10" max="200" placeholder="10 to 200" style="width:120px"><button onclick="pollBet(${p.id})">Lock in bet</button></div><div class="mut">🔒 Final: no cash-out. Votes and totals unlock after you bet.</div></div>`;
+  else { const net = bet && bet.payout != null ? bet.payout - bet.amount : null;
+    side = `<div class="pbet done"><b>${p.result == null ? 'Tie: all bets refunded' : 'Winner: ' + esc(p.options[p.result])}</b>${bet ? `<div class="${net > 0 ? 'up' : net < 0 ? 'dn' : ''}">You bet ${Math.round(bet.amount)} → ${net == null ? 'pending' : (net > 0 ? 'won +' : net < 0 ? 'lost ' : 'refunded ') + Math.abs(Math.round(net * 100) / 100)}</div>` : '<div class="mut">You did not bet.</div>'}${p.pool != null ? `<div class="mut">Pool ${Math.round(p.pool)} tokens</div>` : ''}</div>`; }
+  return `<div class="poll ${open ? 'open' : 'closed'}"><div class="ph"><span class="chip ${open ? 'live' : ''}">${open ? 'OPEN' : 'CLOSED'}</span>${p.suggested ? '<span class="chip">community</span>' : ''}<span class="mut">${open ? '⏳ ' + hms(new Date(p.closes_at) - Date.now()) + ' left' : ''}</span></div>
+    <div class="pq">${esc(p.question)}</div><div class="mut pby">by ${esc(p.by_name || 'staff')}${p.votes != null ? ` · ${p.votes} vote${p.votes == 1 ? '' : 's'} · ${p.bets} bet${p.bets == 1 ? '' : 's'}` : ' · results hidden until you bet'}</div>
+    <div class="pbody"><div class="popts">${opts}</div>${side}</div>${open && isStaff() ? `<div class="row"><button class="g" onclick="pollClose(${p.id})">Close now and pay out</button></div>` : ''}</div>`;
+}
+function pgPolls(){
+  const open = POLLS.filter(p => p.status === 'open'), done = POLLS.filter(p => p.status === 'closed');
+  return `<div class="xhead"><div><h1>Polls</h1><p class="mut">Vote for free, then bet on which option wins. The most votes wins and the bet pool is split between the winning bettors.</p></div><a class="btn" href="#/pollnew">＋ Suggest a poll</a></div>
+  <div class="howto"><div><b>1</b><span>Vote on any option</span></div><div><b>2</b><span>Bet 10 to 200 tokens</span></div><div><b>3</b><span>Results unlock after your bet</span></div><div><b>🔒</b><span>Bets are final</span></div></div>
+  ${open.length ? `<div class="pollgrid">${open.map(pollCard).join('')}</div>` : '<div class="card mut">No open polls right now. Suggest one!</div>'}
+  ${done.length ? `<h2>Finished</h2><div class="pollgrid">${done.map(pollCard).join('')}</div>` : ''}`;
+}
+function pgPollNew(){
+  const pend = POLLS.filter(p => p.status === 'pending'), mine = pend.filter(p => p.by_name === me.username);
+  const staff = isStaff();
+  return `<div class="xhead"><div><h1>Suggest a poll</h1><p class="mut">Ask the community anything. A staff member reviews each suggestion before it opens.</p></div><a class="btn g" href="#/polls">← Back to polls</a></div>
+  <div class="fl"><div class="card"><b>Your idea</b><div class="stack" style="margin-top:12px"><input id="psq" placeholder="Question (5 to 160 characters)" maxlength="160"><textarea id="psq_o" rows="5" placeholder="One option per line, 2 to 6 options"></textarea><div class="row" style="margin:0"><button onclick="pollSuggest()">Send for review</button></div></div></div>
+  ${staff ? `<div class="card"><b>Create a poll now</b><p class="mut">Staff only. Opens right away.</p><div class="stack"><input id="pcq" placeholder="Question" maxlength="160"><textarea id="pcq_o" rows="5" placeholder="One option per line"></textarea><div class="row" style="margin:0"><input id="pch" type="number" min="1" max="720" value="48" style="width:90px"><span class="mut">hours open</span><button onclick="pollCreate()">Open poll</button></div></div></div>` : ''}</div>
+  ${mine.length ? `<h2>Your suggestions</h2><div class="stack">${mine.map(p => `<div class="card"><b>${esc(p.question)}</b><div class="mut">Waiting for review · ${p.options.map(esc).join(' / ')}</div></div>`).join('')}</div>` : ''}
+  ${staff && pend.length ? `<h2>Needs review</h2><div class="stack">${pend.map(p => `<div class="card"><b>${esc(p.question)}</b><div class="mut">by ${esc(p.by_name || '?')} · ${p.options.map(esc).join(' / ')}</div><div class="row"><input id="prh${p.id}" type="number" min="1" value="48" style="width:90px"><span class="mut">hours</span><button class="y" onclick="pollReview(${p.id},true)">Approve</button><button class="g" onclick="pollReview(${p.id},false)">Reject</button></div></div>`).join('')}</div>` : ''}`;
+}
+async function pollSuggest(){
+  const q = val('psq').trim(), o = pollOpts('psq_o');
+  if (q.length < 5 || q.length > 160) return toast('The question needs 5 to 160 characters.');
+  if (o.length < 2 || o.length > 6) return toast('Add 2 to 6 options, one per line.');
+  const r = await rpc('poll_suggest', {p_question: q, p_options: o}, 'Suggestion sent for review.'); await pollDone();
+}
+async function pollCreate(){
+  const q = val('pcq').trim(), o = pollOpts('pcq_o');
+  if (q.length < 5 || q.length > 160) return toast('The question needs 5 to 160 characters.');
+  if (o.length < 2 || o.length > 6) return toast('Add 2 to 6 options, one per line.');
+  await rpc('poll_create', {p_question: q, p_options: o, p_hours: +val('pch') || 48}, 'Poll opened.'); await pollDone();
+}
+
+// ---------- Friends: actions left, trades in the middle, friend list on the right ----------
+function pgFriends(){
+  const fr = frs('friend'), inc = frs('incoming'), out = frs('outgoing');
+  const small = (list, btns) => `<div class="stack">${list.map(f => `<div class="row sp" style="margin:0"><span>${nm(f.username, 28)}</span><span class="row" style="margin:0">${btns(f)}</span></div>`).join('')}</div>`;
+  const rail = f => { const c = CO[f.username] || {}, bn = itemById(c.banner);
+    return `<div class="frrow${bn ? '' : ' plain'}" role="button" tabindex="0" data-u="${esc(f.username)}" onclick="friendMenu(this.dataset.u)" onkeydown="if(event.key==='Enter')friendMenu(this.dataset.u)"${bn ? ` style="${esc(bannerStyle(bn))}"` : ''}>${nm(f.username, 36, true)}<span class="frm">⋯</span></div>`; };
+  const trades = FRX.trades.length ? FRX.trades.map(t => `<div class="ftr ${t.kind === 'buy' ? (t.side === 'yes' ? 'yes' : 'no') : 'out'}"><div class="ftl">${nm(t.username, 26, true)}<span class="chip ${t.kind === 'buy' ? '' : 'n'}">${t.kind === 'buy' ? 'Bought' : 'Cashed out'} ${String(t.side || '').toUpperCase()}</span><b class="ftk">${(+t.tokens).toFixed(0)}</b></div><a href="#/market/${t.market_id}">${esc(t.question)}</a><div class="mut">${when(t.ts)}</div></div>`).join('') : '<p class="mut">No trades from your friends yet.</p>';
+  const gl = FRX.gifts.length ? `<div class="stack">${FRX.gifts.slice(0, 12).map(g => `<div class="gl ${g.direction}"><span>${g.direction === 'received' ? nm(g.username, 22, true) + ' sent you' : 'You sent ' + nm(g.username, 22, true)}</span><b>${g.kind === 'tokens' ? Math.round(g.amount) + ' tokens' : esc(g.item_name || g.kind)}</b></div>`).join('')}</div>` : '<p class="mut">No gifts yet.</p>';
+  return `<h1>Friends</h1>
+  <div class="frgrid"><div class="frleft"><div class="card"><b>Add a friend</b><div class="row"><input id="fu" placeholder="Their username" maxlength="40" onkeydown="if(event.key==='Enter')addFriend()"><button onclick="addFriend()">Send request</button></div>
+    ${out.length ? `<p class="mut" style="margin:14px 0 8px">Waiting for an answer</p>${small(out, f => `<button class="g" data-u="${esc(f.username)}" onclick="friendRemove(this.dataset.u)">Cancel</button>`)}` : ''}</div>
+    ${inc.length ? `<div class="card req"><b>Friend requests (${inc.length})</b><div style="height:10px"></div>${small(inc, f => `<button class="y" onclick="friendAnswer(${f.id},true)">Accept</button><button class="g" onclick="friendAnswer(${f.id},false)">Decline</button>`)}</div>` : ''}
+    <div class="card"><b>Gifts</b><div style="height:10px"></div>${gl}</div></div>
+  <div class="frmid card"><b>Friends' trades</b><p class="mut">Friends always see each other's trades, even if activity is hidden from everyone else.</p><div class="ftrades">${trades}</div></div>
+  <aside class="frright card"><b>Your friends (${fr.length})</b><p class="mut">Tap one to gift, challenge or invite.</p>${fr.length ? `<div class="frlist">${fr.map(rail).join('')}</div>` : '<p class="mut">No friends yet. Send a request.</p>'}</aside></div>`;
+}
+
+// ---------- Head-to-Head and Teams: extra personality ----------
+const _pgH2H0 = pgH2H;
+pgH2H = () => `<div class="vsbar"><span class="vl">YOU</span><span class="vx">VS</span><span class="vr">THEM</span></div>` + _pgH2H0();
+const _pgTeams0 = pgTeams;
+pgTeams = () => _pgTeams0().replace(/<b>Members \((\d+)\)<\/b><table>([\s\S]*?)<\/table>/, (m, n, rows) =>
+  `<b>Members (${n})</b><div class="mgrid">${rows.replace(/<tr>/g, '<div class="mcard">').replace(/<\/tr>/g, '</div>').replace(/<td( style="[^"]*")?( class="[^"]*")?>/g, '<div$2>').replace(/<\/td>/g, '</div>')}</div>`);
+
+// ---------- create-form checks so nobody sees a raw database error ----------
+const _tnSubmit0 = tnSubmit;
+tnSubmit = async () => {
+  const n = val('tf_n').trim();
+  if (n.length < 3 || n.length > 60) return toast('Name your tournament with 3 to 60 characters.');
+  const mb = val('tf_mb'); if (mb !== '' && (+mb <= 0 || +mb > 100)) return toast('Max single bet must be between 1 and 100 percent, or left empty.');
+  return _tnSubmit0();
+};
+const _svCreate0 = svCreate;
+svCreate = async () => { const n = val('sv_n').trim(); if (n.length < 3 || n.length > 60) return toast('Name your game with 3 to 60 characters.'); return _svCreate0(); };
+const _teamCreate0 = teamCreate;
+teamCreate = async () => { const n = val('tmn').trim(); if (n.length < 2 || n.length > 24) return toast('Team names need 2 to 24 characters.'); return _teamCreate0(); };
+
+EXTRAS.pollnew = ['polls']; BLOCKING.pollnew = 1;
 // everything is loaded: start the app
 if (window.__boot) window.__boot();
 
