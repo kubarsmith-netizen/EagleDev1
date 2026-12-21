@@ -5,7 +5,8 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; connect-src https://lumsbvchmibxmvrzqtpt.supabase.co wss://lumsbvchmibxmvrzqtpt.supabase.co https://script.google.com/macros/s/AKfycbyiwCkswE2G6ysWlMHbxt-5aUa0__wnvFp6pS4RXuI4dM76gWIvcRO-EoW9Tp-pz7ktwQ/exec https://script.googleusercontent.com; img-src 'self' data: blob: https://lumsbvchmibxmvrzqtpt.supabase.co; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="no-referrer">
-<title>EagleEye Market</title>
+<title>EagleEye Dev (test site)</title>
+<meta name="robots" content="noindex,nofollow">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
@@ -520,21 +521,6 @@ button.popt .pov{text-align:right;font-size:13px;display:flex;flex-direction:col
 .ti.flat{--c:var(--c-blue)}.spk.flat{color:var(--c-blue)}
 </style>
 <link rel="icon" href="/favicon.ico">
-<!-- Web Monetization (Interledger / Open Payments): invisible, no UI, no tracking.
-     Paste your wallet address(es) (aka payment pointers) into WALLETS, e.g. "https://wallet.example.com/yourname".
-     Empty list = does nothing. Visitors without a Web Monetization extension are unaffected. -->
-<script>
-(function(){
-  var WALLETS = [];
-  try{
-    WALLETS.forEach(function(w){
-      if(typeof w!=="string"||!/^https:\/\/[^\s"'<>]+$/.test(w)) return;
-      var l=document.createElement("link"); l.rel="monetization"; l.href=w;
-      document.head.appendChild(l);
-    });
-  }catch(e){}
-})();
-</script>
 </head>
 <body>
 <div id="champ"></div>
@@ -736,9 +722,9 @@ function chart(id){
 
 // ---------- auth ----------
 function authView(){
-  $('#app').innerHTML = `<div style="max-width:400px;margin:12vh auto;padding:16px;position:relative;z-index:1"><div class="card"><h1>EagleEye Market</h1>
-  <p class="mut">Please sign up with your Head-Royce email</p>
-  <input id="u" placeholder="Username (sign up only, 3-20 letters/numbers)" maxlength="20"><input id="e" type="email" placeholder="Email"><input id="p" type="password" placeholder="Password" minlength="8">
+  $('#app').innerHTML = `<div style="max-width:400px;margin:12vh auto;padding:16px;position:relative;z-index:1"><div class="card"><h1>EagleEye Dev</h1>
+  <p class="mut">A student-made test site for a play-token game. No real money. This is not an official school website or school login. Create a new password just for this game, and never enter your school or email password.</p>
+  <input id="u" placeholder="Username (sign up only, 3-20 letters/numbers)" maxlength="20"><input id="e" type="email" placeholder="Email"><input id="p" type="password" placeholder="Game password (not your school one)" minlength="8">
   <div class="row" style="align-items:center"><button onclick="auth(true)">Log in</button><button class="g" onclick="auth(false)">Sign up</button><a href="#" onclick="forgotPassword();return false" style="margin-left:auto;font-size:13px;text-decoration:underline;cursor:pointer;white-space:nowrap">Forgot Password?</a></div></div></div>`;
 }
 
