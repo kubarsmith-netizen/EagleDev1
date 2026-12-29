@@ -578,6 +578,22 @@ main h1{margin-bottom:16px}main>h1+p.mut{margin:0 0 24px}main>h1+:not(p){margin-
 .invgrid{display:grid;grid-template-columns:1fr 1fr;gap:20px}.invgrid>div+div{border-left:var(--bw) solid var(--bd);padding-left:20px}
 @media(max-width:760px){.invgrid{grid-template-columns:1fr}.invgrid>div+div{border-left:0;padding-left:0}}
 .lockcard{min-height:48vh}
+
+/* stacked pop-ups: one dimmed backdrop, waiting cards peek out behind the front one */
+.mdl{flex-direction:column;gap:34px;animation:popfade .2s ease both}
+.mstack{position:relative;z-index:0;width:100%;max-width:580px;display:flex;justify-content:center}
+.mstack.narrow{max-width:460px}.mstack>.mdc{max-height:80vh}
+.mstack::before,.mstack::after{content:"";position:absolute;inset:0;z-index:-1;border-radius:18px;background:var(--card);border:1px solid var(--bd);opacity:0;transition:transform .2s,opacity .2s}
+.mstack[data-n="1"]::before,.mstack[data-n="2"]::before{opacity:.75;transform:translateY(12px) scale(.95)}
+.mstack[data-n="2"]::after{opacity:.45;transform:translateY(23px) scale(.9);z-index:-2}
+.mstack>.mdc{animation:popin .24s cubic-bezier(.2,.8,.2,1) both}
+.mstack>.mdc.leave{animation:popout .18s ease-in both;pointer-events:none}
+.mfoot{display:flex;align-items:center;gap:12px;color:#fff;font-size:14px}.mfoot[hidden]{display:none}
+.mdl.out{opacity:0;transition:opacity .18s;pointer-events:none;animation:none}
+@keyframes popfade{from{opacity:0}}
+@keyframes popin{from{opacity:0;transform:translateY(14px) scale(.96)}}
+@keyframes popout{to{opacity:0;transform:translateY(-22px) scale(.97)}}
+@media(prefers-reduced-motion:reduce){.mdl,.mstack>.mdc,.mstack>.mdc.leave{animation:none}}
 </style>
 <link rel="icon" href="/favicon.ico">
 </head>
@@ -2991,6 +3007,40 @@ async function checkPopups(){
 setInterval(checkPopups, 10000);
 addEventListener('visibilitychange', checkPopups);
 setTimeout(checkPopups, 2000);
+
+// stacked pop-ups: the backdrop stays put and only the front card changes, so nothing flashes or gets skipped
+let popCur = '', popTimer = null;
+const popCount = () => {
+  const d = document.getElementById('mdl'); if (!d) return;
+  d.querySelector('.mstack').dataset.n = Math.min(POPQ.length, 2);
+  const f = d.querySelector('.mfoot'); f.hidden = !POPQ.length; f.querySelector('span').textContent = POPQ.length + ' more waiting';
+};
+openModal = (html, cls) => {
+  clearTimeout(popTimer); popTimer = null; popCur = html;
+  let d = document.getElementById('mdl');
+  if (!d) {
+    d = document.createElement('div'); d.id = 'mdl'; d.className = 'mdl'; d.setAttribute('role', 'dialog'); d.setAttribute('aria-modal', 'true');
+    d.innerHTML = '<div class="mstack"></div><div class="mfoot" hidden><span></span><button class="g" onclick="popClear()">Dismiss all</button></div>';
+    d.addEventListener('click', e => { if (e.target === d) closeModal(); });
+    document.body.appendChild(d);
+  }
+  const st = d.querySelector('.mstack');
+  st.className = 'mstack' + (/gpopw|settlew/.test(cls || '') ? ' narrow' : '');
+  st.innerHTML = `<div class="mdc ${cls || ''}"><button class="g mx" onclick="closeModal()" aria-label="Close">×</button>${html}</div>`;
+  popCount();
+};
+closeModal = () => {
+  const d = document.getElementById('mdl'); if (!d || popTimer) return;
+  if (!POPQ.length) { popCur = ''; d.removeAttribute('id'); d.classList.add('out'); setTimeout(() => d.remove(), 200); return; }
+  d.querySelector('.mdc').classList.add('leave');
+  popTimer = setTimeout(() => { popTimer = null; const n = POPQ.shift(); if (n) openModal(n.html, n.cls); else closeModal(); }, 180);
+};
+showPop = (html, cls) => {
+  if (!document.getElementById('mdl')) return openModal(html, cls);
+  if (html === popCur || POPQ.some(p => p.html === html)) return;
+  POPQ.push({html, cls}); popCount();
+};
+const popClear = () => { POPQ.length = 0; clearTimeout(popTimer); popTimer = null; closeModal(); };
 
 // everything is loaded: start the app
 if (window.__boot) window.__boot();
