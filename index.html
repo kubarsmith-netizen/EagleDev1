@@ -201,7 +201,7 @@ nav a{white-space:nowrap;gap:9px}
 .fl{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(320px,1fr))}.fl .card{margin:0}
 
 .navh{font-size:11px;letter-spacing:.09em;text-transform:uppercase;opacity:.55;padding:14px 12px 4px}
-.mdl{position:fixed;inset:0;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;z-index:1000;padding:16px}
+.mdl{position:fixed;inset:0;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;z-index:1300;padding:16px}
 .mdc{background:var(--card);color:inherit;border:1px solid var(--bd);border-radius:16px;max-width:580px;width:100%;max-height:88vh;overflow:auto;padding:22px;position:relative;box-shadow:0 20px 60px rgba(0,0,0,.45)}
 .mdl .mx{position:absolute;top:10px;right:10px;padding:2px 11px;font-size:20px}
 .bdgs{display:inline-flex;gap:3px;margin-left:7px;vertical-align:middle}.bdg{display:block;flex:none}.bdg.lk{filter:grayscale(1);opacity:.38}
@@ -449,7 +449,6 @@ main.pg-feed{--pa:#22d3ee;--band:repeating-linear-gradient(0deg,#22d3ee18 0 2px,
 main.pg-feed .card,main.pg-feed .fev{border-radius:4px}
 main.pg-achievements{--pa:#c084fc;--band:radial-gradient(560px 220px at 20% 0,#c084fc55,transparent),radial-gradient(480px 200px at 90% 0,#fbbf2444,transparent)}
 main.pg-shop{--pa:#e879f9;--band:radial-gradient(560px 220px at 20% 0,#e879f955,transparent)}
-main.pg-h2h h1::before{content:"⚔️ "}
 
 
 /* v3: every page its own card shape (season banner is a .card, so it follows) */
@@ -666,7 +665,7 @@ const AVURL = SUPABASE_URL + '/storage/v1/object/public/avatars/';
 const SHOPURL = SUPABASE_URL + '/storage/v1/object/public/shop-art/';
 const PATS = {none:'None', dots:'Dots', grid:'Grid', lines:'Lines'};
 const CRIT = {top_streak:'Highest daily streak (ties share it)', top_referrals:'Most referrals (ties share it)', top_trades:'Most trades in the Trading Frenzy (ties share it)'};
-const IC = {markets:'M3 17l6-6 4 4 8-8M15 7h6v6', portfolio:'M3 8h18v12H3zM8 8V5h8v3', leaderboard:'M6 20V10M12 20V4M18 20v-7', shop:'M5 7h14l-1 13H6zM9 7a3 3 0 016 0', rules:'M6 3h12v18H6zM9 8h6M9 12h6', suggest:'M12 5v14M5 12h14', create:'M12 5v14M5 12h14', review:'M5 12l5 5 9-10', admin:'M12 3l8 3v6c0 5-4 8-8 9-4-1-8-4-8-9V6z', friends:'M12 12a4 4 0 100-8 4 4 0 000 8zM4 21c0-4 3.6-7 8-7s8 3 8 7', h2h:'M4 4l16 16M20 4L4 20M9 4H4v5M15 20h5v-5', tournaments:'M8 4h8v6a4 4 0 01-8 0zM8 6H4v2a3 3 0 003 3M16 6h4v2a3 3 0 01-3 3M12 14v4M8 20h8', exchange:'M4 8h14l-3-3M20 16H6l3 3', polls:'M12 3v9h9a9 9 0 11-9-9zM15 3a9 9 0 016 6h-6z', survivor:'M5 19C5 9 11 4 20 4c0 9-5 15-15 15zM5 19l8-8', teams:'M9 11a3 3 0 100-6 3 3 0 000 6zM3 20c0-3 3-5 6-5s6 2 6 5M17 11a3 3 0 100-6M17 15c3 0 5 2 5 5', feed:'M3 12h4l3-8 4 16 3-8h4', achievements:'M8 3l4 6 4-6M12 9a6 6 0 100 12 6 6 0 000-12zM12 13v4', ideas:'M9 18h6M10 21h4M12 3a6 6 0 00-4 10.5c.7.7 1 1.5 1 2.5h6c0-1 .3-1.8 1-2.5A6 6 0 0012 3z'};
+const IC = {markets:'M3 17l6-6 4 4 8-8M15 7h6v6', portfolio:'M3 8h18v12H3zM8 8V5h8v3', leaderboard:'M6 20V10M12 20V4M18 20v-7', shop:'M5 7h14l-1 13H6zM9 7a3 3 0 016 0', rules:'M6 3h12v18H6zM9 8h6M9 12h6', suggest:'M12 5v14M5 12h14', create:'M12 5v14M5 12h14', review:'M5 12l5 5 9-10', admin:'M12 3l8 3v6c0 5-4 8-8 9-4-1-8-4-8-9V6z', friends:'M12 12a4 4 0 100-8 4 4 0 000 8zM4 21c0-4 3.6-7 8-7s8 3 8 7', h2h:'M3 3h3l11 11M3 3v3l11 11M12 19l7-7M15.5 15.5L21 21M21 3h-3l-6 6M21 3v3l-6 6M9 12l-2 2M12 15l-2 2M5 12l7 7M8.5 15.5L3 21', tournaments:'M8 4h8v6a4 4 0 01-8 0zM8 6H4v2a3 3 0 003 3M16 6h4v2a3 3 0 01-3 3M12 14v4M8 20h8', exchange:'M4 8h14l-3-3M20 16H6l3 3', polls:'M12 3v9h9a9 9 0 11-9-9zM15 3a9 9 0 016 6h-6z', survivor:'M5 19C5 9 11 4 20 4c0 9-5 15-15 15zM5 19l8-8', teams:'M9 11a3 3 0 100-6 3 3 0 000 6zM3 20c0-3 3-5 6-5s6 2 6 5M17 11a3 3 0 100-6M17 15c3 0 5 2 5 5', feed:'M3 12h4l3-8 4 16 3-8h4', achievements:'M8 3l4 6 4-6M12 9a6 6 0 100 12 6 6 0 000-12zM12 13v4', ideas:'M9 18h6M10 21h4M12 3a6 6 0 00-4 10.5c.7.7 1 1.5 1 2.5h6c0-1 .3-1.8 1-2.5A6 6 0 0012 3z'};
 const svg = d => `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="${d}"/></svg>`;
 const ico = d => d[0] === '@' ? `<span class="ni">${d.slice(1)}</span>` : svg(d);
 
@@ -2692,10 +2691,7 @@ setInterval(() => { if (!document.hidden && me) checkSettle(); }, 20000);
 async function checkAch(){
   if (!me) return;
   const {data} = await sb.rpc('check_achievements');
-  if (data && data.length) {
-    AT.ach = 0; bust(true); load();
-    showPop(`<h2 style="margin-top:0;text-align:center">Achievement unlocked!</h2><div class="achpop">${data.map(a => `<div class="ap">${badgeSvg(ACHC[a.id] || {id: a.id, name: a.name, tier: a.tier, glyph: 'star', color: '#fbbf24'}, 84)}<b>${esc(a.name)}</b><span class="mut">${TIERN[a.tier]} · +${a.reward} tokens</span>${a.item ? `<span class="chip">🎨 New banner: ${esc(a.item)}</span>` : ''}${+a.boost ? `<span class="chip">⚡ +${a.boost}% cash-out boost</span>` : ''}</div>`).join('')}</div><p class="mut" style="text-align:center"><a href="#/achievements" onclick="closeModal()">See all achievements</a></p>`);
-  }
+  if (data && data.length) { AT.ach = 0; bust(true); load(); checkPopups(); }
 }
 
 // ---------- Achievements page: show banner + boost rewards ----------
@@ -2967,9 +2963,34 @@ render = () => {
   document.body.style.setProperty('--pg', getComputedStyle(main).getPropertyValue('--pa').trim() || 'var(--acc)');
   const pg = location.hash.slice(2).split('/')[0] || 'markets', h = main.querySelector('h1');
   const d = XIC[pg] || IC[{market: 'markets', pollnew: 'polls', user: 'leaderboard'}[pg] || pg];
-  if (h && d && pg !== 'h2h' && !h.querySelector('.h1ico')) h.insertAdjacentHTML('afterbegin', `<span class="h1ico">${svg(d)}</span>`);
+  if (h && d && !h.querySelector('.h1ico')) h.insertAdjacentHTML('afterbegin', `<span class="h1ico">${svg(d)}</span>`);
   if (typing) { const el = document.getElementById('xsearch'); if (el) { el.focus(); xSuggest(); } }
 };
+
+// pop-ups for invites, results, approvals and achievements (queued by the database, shown once)
+const POPICO = {h2h_invite: '⚔️', sv_invite: '🌴', invite: '✉️', invite_answer: '🤝', result: '🏁', approval: '✅', achievement: '🏅'};
+const popGo = link => { closeModal(); location.hash = link; };
+const popAnswer = async (kind, id, yes) => { closeModal(); await (kind === 'h2h_invite' ? h2hAnswer(id, yes) : svAnswer(id, yes)); render(); };
+function popHtml(n){
+  const ach = n.kind === 'achievement', a = ach && (ACHC[n.ref] || {id: n.ref, name: n.title, tier: 1, glyph: 'star', color: '#fbbf24'});
+  const answer = (n.kind === 'h2h_invite' || n.kind === 'sv_invite') && +n.ref;
+  const go = `popGo('${esc(n.link || '#/markets')}')`;
+  return `<div class="gpop"><div class="gico">${ach ? badgeSvg(a, 84) : POPICO[n.kind] || '🔔'}</div><h2>${ach ? 'Achievement unlocked!' : esc(n.title)}</h2>
+    <div class="gstack"><div class="gcard">${ach ? `<b>${esc(n.title)}</b> ` : ''}<span class="mut">${esc(n.body || '')}</span></div></div>
+    <div class="row" style="justify-content:center">${answer ? `<button class="y" onclick="popAnswer('${n.kind}',${+n.ref},true)">Accept</button><button class="g" onclick="popAnswer('${n.kind}',${+n.ref},false)">Decline</button>` : `<button onclick="closeModal()">Got it</button>`}<button class="g" onclick="${go}">View</button></div></div>`;
+}
+let popBusy = false;
+async function checkPopups(){
+  if (!me || document.hidden || popBusy) return;
+  popBusy = true;
+  try {
+    const {data, error} = await sb.rpc('claim_popups');
+    if (!error && data && data.length) { data.forEach(n => showPop(popHtml(n), 'gpopw')); AT.h2h = AT.sv = AT.tn = 0; bust(true); load(); }
+  } finally { popBusy = false; }
+}
+setInterval(checkPopups, 10000);
+addEventListener('visibilitychange', checkPopups);
+setTimeout(checkPopups, 2000);
 
 // everything is loaded: start the app
 if (window.__boot) window.__boot();
