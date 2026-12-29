@@ -449,16 +449,15 @@ main.pg-feed{--pa:#22d3ee;--band:repeating-linear-gradient(0deg,#22d3ee18 0 2px,
 main.pg-feed .card,main.pg-feed .fev{border-radius:4px}
 main.pg-achievements{--pa:#c084fc;--band:radial-gradient(560px 220px at 20% 0,#c084fc55,transparent),radial-gradient(480px 200px at 90% 0,#fbbf2444,transparent)}
 main.pg-shop{--pa:#e879f9;--band:radial-gradient(560px 220px at 20% 0,#e879f955,transparent)}
-main.pg-h2h h1::before{content:"⚔️ "}main.pg-tournaments h1::before{content:"🏆 "}main.pg-survivor h1::before{content:"🌴 "}main.pg-teams h1::before{content:"👥 "}main.pg-friends h1::before{content:"💞 "}main.pg-polls h1::before,main.pg-pollnew h1::before{content:"🗳️ "}main.pg-feed h1::before{content:"📡 "}main.pg-leaderboard h1::before{content:"👑 "}main.pg-exchange h1::before{content:"💱 "}
+main.pg-h2h h1::before{content:"⚔️ "}
 
 
 /* v3: every page its own card shape (season banner is a .card, so it follows) */
 main.pg-friends{--pa:#818cf8;--band:linear-gradient(120deg,#818cf844,transparent 45%),linear-gradient(240deg,#a3e63533,transparent 45%)}
-main.pg-friends h1::before{content:"🤝 "}
 main.pg-teams{--band:radial-gradient(ellipse at 50% 0,#2dd4bf44,transparent 70%)}
 main[class*="pg-"]::before{height:300px;-webkit-mask-image:linear-gradient(#000 20%,transparent),linear-gradient(90deg,transparent,#000 12% 88%,transparent);-webkit-mask-composite:source-in;mask-composite:intersect}
 main.pg-markets .card,main.pg-market .card{border-radius:14px;border-left:0;border-bottom:4px solid var(--pa)}
-main.pg-portfolio .card{border-radius:2px;border-left:0;border-top:1px solid var(--pa);border-bottom:1px solid var(--pa)}
+main.pg-portfolio .card{border-radius:10px;border-left:0;border-top:1px solid var(--pa);border-bottom:1px solid var(--pa)}
 main.pg-exchange .card{border-radius:0;border:1px solid var(--pa);box-shadow:5px 5px 0 #fbbf2433}
 main.pg-leaderboard .card{border-radius:30px 30px 6px 6px;border-left:0;border-top:5px double var(--pa)}
 main.pg-polls .card,main.pg-pollnew .card{border-radius:22px 22px 22px 3px;border:2px solid #a78bfa66}
@@ -566,6 +565,20 @@ button.popt .pov{text-align:right;font-size:13px;display:flex;flex-direction:col
 .spop.won .sres{color:var(--yes)}.spop.lost .sres{color:var(--no)}
 .snet{font-size:22px;font-weight:800;margin:0}
 .ti.flat{--c:var(--c-blue)}.spk.flat{color:var(--c-blue)}
+
+/* v6: one page glow to the screen edges, title icons, H2H / Survivor layout, exchange search */
+main[class*="pg-"]::before{display:none!important}
+body::after{background:radial-gradient(ellipse 80vw 440px at 50% 0,color-mix(in srgb,var(--pg,var(--acc)) 32%,transparent),transparent 100%),radial-gradient(900px 520px at 8% -8%,var(--glow),transparent 62%),radial-gradient(760px 520px at 104% 104%,color-mix(in srgb,var(--yes) 20%,transparent),transparent 62%)}
+.h1ico{display:inline-block;width:.9em;height:.9em;margin-right:10px;vertical-align:-.08em;color:var(--pa,var(--acc))}.h1ico svg{width:100%;height:100%;display:block}
+main h1{margin-bottom:16px}main>h1+p.mut{margin:0 0 24px}main>h1+:not(p){margin-top:10px}main .xhead{margin-bottom:26px}
+.xlay{grid-template-columns:minmax(0,1fr) 520px}@media(max-width:1150px){.xlay{grid-template-columns:1fr}}
+.xlay .xchart{overflow:visible}.xsbox{position:relative;flex:0 1 320px}.xsbox input{width:100%;margin:0}
+#xsug{position:absolute;left:0;right:0;top:calc(100% + 4px);z-index:30;background:var(--card);border:var(--bw) solid var(--bd);border-radius:12px;padding:4px;box-shadow:0 12px 30px #0008}
+#xsug button{display:flex;justify-content:space-between;gap:10px;width:100%;text-align:left;background:none;color:var(--fg);box-shadow:none;padding:8px 10px;border-radius:8px;font-weight:500}
+#xsug button:hover{background:var(--hov)}#xsug small,#xsug .none{opacity:.6}#xsug .none{padding:8px 10px}
+.invgrid{display:grid;grid-template-columns:1fr 1fr;gap:20px}.invgrid>div+div{border-left:var(--bw) solid var(--bd);padding-left:20px}
+@media(max-width:760px){.invgrid{grid-template-columns:1fr}.invgrid>div+div{border-left:0;padding-left:0}}
+.lockcard{min-height:48vh}
 </style>
 <link rel="icon" href="/favicon.ico">
 </head>
@@ -2407,7 +2420,7 @@ async function exShow(quiet){
 setInterval(() => { if (EXV.tab === 'charts' && EXV.sel && !document.hidden && location.hash.startsWith('#/exchange')) { const t = document.activeElement; if (!(t && t.tagName === 'SELECT')) exShow(true); } }, 10000);
 function lineChart(pts, o){
   if (!pts.length) return '<p class="mut">No price history yet.</p>';
-  const W = 660, H = 250, L = 46, R = 14, T = 14, B = 28, xs = pts.map(p => +new Date(p.t)), ys = pts.map(p => p.v);
+  const W = 660, H = o.h || 250, L = 46, R = 14, T = 14, B = 28, xs = pts.map(p => +new Date(p.t)), ys = pts.map(p => p.v);
   let x0 = Math.min(...xs), x1 = Math.max(...xs); if (x1 === x0) x1 = x0 + 60000;
   let y0 = o.min != null ? o.min : Math.min(...ys, o.base != null ? o.base : Infinity), y1 = o.max != null ? o.max : Math.max(...ys, o.base != null ? o.base : -Infinity); if (y1 === y0) { y1 += 1; y0 -= 1; }
   if (o.min == null) { const pad = (y1 - y0) * .1; y0 -= pad; y1 += pad; }
@@ -2426,10 +2439,10 @@ function exChartHtml(){
   const d = EXV.cdata; if (!d) return '<p class="mut">Pick any market, banner or icon to see its price history. Market charts come from every trade; banner charts come from what players have paid on the Exchange.</p>';
   if (d.kind === 'market') {
     const pts = d.points.map(p => ({t: p.ts, v: +p.yes})), dots = d.ex.map(e => { const pps = e.qty ? +e.price / +e.qty : null; if (pps == null) return null; const yes = e.key.endsWith(':yes') ? pps : 1 - pps; return {t: e.ts, v: Math.min(1, Math.max(0, yes))}; }).filter(Boolean);
-    return `<h3 style="margin:6px 0">${esc(d.title)}</h3><p class="mut">YES price now <b>${(d.current * 100).toFixed(1)}%</b> · ${pts.length} trades · gold dots are Exchange trades${d.status !== 'open' ? ' · market ' + d.status : ''}</p>${lineChart(pts, {min: 0, max: 1, fmt: v => (v * 100).toFixed(0) + '%', dots})}`;
+    return `<h3 style="margin:6px 0">${esc(d.title)}</h3><p class="mut">YES price now <b>${(d.current * 100).toFixed(1)}%</b> · ${pts.length} trades · gold dots are Exchange trades${d.status !== 'open' ? ' · market ' + d.status : ''}</p>${lineChart(pts, {h: 320, min: 0, max: 1, fmt: v => (v * 100).toFixed(0) + '%', dots})}`;
   }
   const pts = d.points.map(p => ({t: p.ts, v: +p.price}));
-  return `<h3 style="margin:6px 0">${esc(d.title)} <span class="chip">${d.item_kind}</span></h3><p class="mut">${d.last != null ? 'Last paid <b>' + Math.round(d.last) + '</b> tokens' : 'No Exchange trades yet'}${d.base != null ? ' · shop price ' + d.base : ''} · ${pts.length} trade${pts.length === 1 ? '' : 's'}</p>${pts.length ? lineChart(pts, {fmt: v => Math.round(v), base: d.base}) : (d.base != null ? `<p class="mut">The shop sells it for ${d.base} tokens. Trade it on the Exchange to start a price history.</p>` : '')}`;
+  return `<h3 style="margin:6px 0">${esc(d.title)} <span class="chip">${d.item_kind}</span></h3><p class="mut">${d.last != null ? 'Last paid <b>' + Math.round(d.last) + '</b> tokens' : 'No Exchange trades yet'}${d.base != null ? ' · shop price ' + d.base : ''} · ${pts.length} trade${pts.length === 1 ? '' : 's'}</p>${pts.length ? lineChart(pts, {h: 320, fmt: v => Math.round(v), base: d.base}) : (d.base != null ? `<p class="mut">The shop sells it for ${d.base} tokens. Trade it on the Exchange to start a price history.</p>` : '')}`;
 }
 function pgExchange(){
   const tabs = [['offers', 'Offers'], ['post', 'Post an offer'], ['charts', 'Price charts'], ['prices', 'Prices and trades'], ['chat', 'Chat']];
@@ -2469,11 +2482,11 @@ const moverItem = m => {
   const price = isM ? (m.price * 100).toFixed(0) + '%' : Math.round(m.price) + ' tk';
   const ch = isM ? (up ? '+' : '') + (m.chg * 100).toFixed(1) + ' pts' : pct(m.pct);
   let pts = isM ? [+m.base].concat((m.spark || []).map(Number)) : (m.spark || []).map(Number); if (pts.length < 2) pts = [+m.price, +m.price];
-  return `<button class="ti ${flat ? 'flat' : up ? 'up' : 'dn'}" onclick="exPick('${m.kind}|${esc(m.id)}')"><span class="tl">${esc(m.label)}</span><span class="tp">${price}</span><span class="tc">${flat ? '●' : up ? '▲' : '▼'} ${ch}</span>${spark(pts, up).replace('class="spk ', 'class="spk ' + (flat ? 'flat ' : ''))}</button>`;
+  return `<button class="ti ${flat ? 'flat' : up ? 'up' : 'dn'}" onclick="exPick('${m.kind}|${esc(m.id)}')"><span class="tl">${esc(m.label)}</span><span class="tp">${price}</span><span class="tc">${flat ? '●' : up ? '▲' : '▼'} ${ch} <small>7d</small></span>${spark(pts, up).replace('class="spk ', 'class="spk ' + (flat ? 'flat ' : ''))}</button>`;
 };
 const ticker = () => {
   const list = MOVERS.slice(0, 16);
-  if (!list.length) return `<div class="card mut">No big movers yet today. As soon as a market or banner moves, it scrolls by here: green when the price rises, red when it falls.</div>`;
+  if (!list.length) return `<div class="card mut">No big movers this week yet. As soon as a market or banner moves, it scrolls by here: green when the price rises, red when it falls.</div>`;
   const html = list.map(moverItem).join(''), dur = Math.max(30, list.length * 6);
   return `<div class="tick"><div class="tick-in" style="animation-duration:${dur}s;animation-delay:-${((Date.now() / 1000) % dur).toFixed(2)}s">${html}${html}</div></div>`;
 };
@@ -2503,7 +2516,7 @@ function pgExchange(){
     ${o.mine && (o.counters || []).length ? `<div class="xcounter"><b>Counter offers</b>${o.counters.map(c => `<div class="split"><span>${nm(c.from, 22, true)} offers ${(c.give || []).map(x => `<span class="xchip">${esc(xLabel(x))}</span>`).join('')}${c.note ? ' <span class="mut">"' + esc(c.note) + '"</span>' : ''}</span><span><button class="y" onclick="xCounterAnswer(${c.id},true)">Accept</button> <button class="g" onclick="xCounterAnswer(${c.id},false)">Reject</button></span></div>`).join('')}</div>` : ''}</div>`;
   const ms = markets.slice().sort((a, b) => (b.status === 'open') - (a.status === 'open'));
   const opt = (v, t) => `<option value="${esc(v)}"${EXV.sel === v ? ' selected' : ''}>${esc(t)}</option>`;
-  const chartCard = `<div class="card xchart"><div class="split"><b>Price chart <span class="chip live">LIVE</span></b><select id="exsel" onchange="exPick(this.value)" style="max-width:60%"><option value="">Pick a market, banner or icon</option><optgroup label="Markets">${ms.map(m => opt('market|' + m.id, m.question.slice(0, 70) + (m.status !== 'open' ? ' (' + m.status + ')' : ''))).join('')}</optgroup><optgroup label="Banners">${SHOP.filter(x => x.kind === 'banner').map(x => opt('item|' + x.id, x.name)).join('')}</optgroup><optgroup label="Icons">${SHOP.filter(x => x.kind === 'icon').map(x => opt('item|' + x.id, x.name)).join('')}</optgroup></select></div>${exChartHtml()}</div>`;
+  const chartCard = `<div class="card xchart"><div class="split"><b>Price chart <span class="chip live">LIVE</span></b><div class="xsbox"><input id="xsearch" placeholder="Search a market, banner or icon" autocomplete="off" oninput="xSuggest()" onfocus="xSuggest()" onkeydown="xKey(event)" onblur="xHide()"><div id="xsug" hidden></div></div></div>${exChartHtml()}</div>`;
   const composer = location.hash === '#/exchange/new' ? `<div class="card compose"><b>You give</b>${xBuilder('give', 'give')}<div style="height:12px"></div><b>You want</b><p class="mut">Leave empty to invite counter offers only.</p>${xBuilder('want', 'want')}<input id="xnote" placeholder="Optional note" maxlength="140" style="margin-top:10px"><div class="row" style="margin-top:12px"><button onclick="xPost()">Post offer</button></div><p class="mut" style="margin-bottom:0">Nothing is locked while an offer is open; the swap is checked again when someone accepts. Positions you trade away move the real market's odds toward the price paid.</p></div>` : '';
   const priceRows = (EX.prices || []).map(p => `<div class="pr" onclick="exPick('${esc(exKeySel(p.key))}')"><b>${esc(p.label)}</b><span class="pv">${Math.round(p.last)}</span><small>avg ${p.avg} · high ${Math.round(p.high)} · low ${Math.round(p.low)} · ${p.n} trade${p.n === 1 ? '' : 's'}</small></div>`);
   const tradeRows = (EX.trades || []).map(t => `<div class="tr">${nm(t.a || '?', 18, true)} ⇄ ${nm(t.b || '?', 18, true)}<small>${esc(t.summary)} · ${when(t.ts)}</small></div>`);
@@ -2803,7 +2816,7 @@ const _render = render;
 render = () => {
   _render();
   const main = document.querySelector('#app main'), [pg, arg] = location.hash.slice(2).split('/');
-  if (main && (arg || ['suggest','inventory'].includes(pg)) && !['pollnew','market','tournaments'].includes(pg)) main.insertAdjacentHTML('afterbegin', '<button class="g" style="margin-bottom:10px" onclick="history.back()">← Back</button>');
+  if (main && (arg || ['inventory'].includes(pg)) && !['pollnew','market','tournaments'].includes(pg)) main.insertAdjacentHTML('afterbegin', '<button class="g" style="margin-bottom:10px" onclick="history.back()">← Back</button>');
 };
 const invSeen = new Set();
 const invAnswer = async (id, yes) => { closeModal(); await teamAnswer(id, yes); render(); };
@@ -2876,6 +2889,86 @@ render = () => {
     if (MODE === 'arena' && head && TNS && TNS.live) head.insertAdjacentHTML('afterbegin', `<div class="split"><b>🏆 ${esc(TNS.live.name)}</b><span class="chip"><span id="tnt">${mmss(new Date(TNS.live.window_end) - Date.now())}</span> left</span></div>`);
   } else if (bar) main.prepend(bar);
   if (document.getElementById('xq')) xFilter();
+};
+
+// ---------- v6 ----------
+// price chart search: typo tolerant, at most 5 suggestions
+let XSUG = [];
+const xNorm = t => String(t).toLowerCase().replace(/[^a-z0-9 ]+/g, ' ').trim();
+const xDist = (a, b) => { let p = Array.from({length: b.length + 1}, (_, j) => j), pp; for (let i = 1; i <= a.length; i++) { const c = [i]; for (let j = 1; j <= b.length; j++) { c[j] = Math.min(p[j] + 1, c[j - 1] + 1, p[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)); if (i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) c[j] = Math.min(c[j], pp[j - 2] + 1); } pp = p; p = c; } return p[b.length]; };
+const xScore = (q, label) => { const l = xNorm(label); if (l.includes(q)) return 100 - l.indexOf(q) / 1000; const words = l.split(/\s+/); let total = 0;
+  for (const w of q.split(/\s+/)) { let best = 0; const max = w.length < 3 ? 0 : w.length < 6 ? 1 : 2;
+    for (const x of words) { if (x.startsWith(w)) { best = 10; break; } const d = Math.min(xDist(w, x), x.length > w.length ? xDist(w, x.slice(0, w.length)) : 99); if (d <= max) best = Math.max(best, 8 - d * 2); }
+    if (!best) return 0; total += best; }
+  return total / q.split(/\s+/).length; };
+function xSuggest(){
+  const box = document.getElementById('xsug'), el = document.getElementById('xsearch'); if (!box || !el) return;
+  const q = xNorm(el.value); if (!q) { box.hidden = true; return; }
+  const all = markets.map(m => ({v: 'market|' + m.id, t: m.question, k: m.status === 'open' ? 'market' : m.status}))
+    .concat(SHOP.filter(x => x.kind === 'banner' || x.kind === 'icon').map(x => ({v: 'item|' + x.id, t: x.name, k: x.kind})));
+  XSUG = all.map(o => ({...o, s: xScore(q, o.t)})).filter(o => o.s > 0).sort((a, b) => b.s - a.s).slice(0, 5);
+  box.innerHTML = XSUG.map((o, i) => `<button type="button" onmousedown="event.preventDefault();xChoose(${i})"><span>${esc(o.t)}</span><small>${esc(o.k)}</small></button>`).join('') || '<div class="none">No matches</div>';
+  box.hidden = false;
+}
+function xChoose(i){ const o = XSUG[i]; if (!o) return; const el = document.getElementById('xsearch'); el.value = ''; el.blur(); document.getElementById('xsug').hidden = true; exPick(o.v); }
+function xKey(e){ if (e.key === 'Enter') xChoose(0); if (e.key === 'Escape') e.target.blur(); }
+function xHide(){ const b = document.getElementById('xsug'); if (b) b.hidden = true; }
+
+// Head-to-Head: invites + locked in on the main page; challenge and history are subpages
+pgH2H = () => {
+  const view = location.hash.split('/')[2];
+  const orig = _pgH2H0();
+  const held = new Set((P || []).filter(p => +p.shares > 0).map(p => p.market_id));
+  const incoming = H2H.filter(h => h.status === 'pending' && h.role === 'opponent'), outgoing = H2H.filter(h => h.status === 'pending' && h.role === 'challenger');
+  const active = H2H.filter(h => h.status === 'active'), done = H2H.filter(h => !['pending', 'active'].includes(h.status));
+  const won = done.filter(h => h.status === 'resolved' && h.winner === me.username).length, lost = done.filter(h => h.status === 'resolved' && h.winner !== me.username).length;
+  const row = (h, extra) => `<tr><td><a href="#/market/${h.market_id}">${esc(h.question)}</a><div class="mut">vs ${nm(h.other, 22)} · you ${h.my_side.toUpperCase()} · ${(+h.stake).toFixed(0)} tokens each${h.status === 'pending' ? ' · expires ' + when(h.expires_at) : ''}</div></td><td style="text-align:right">${extra}</td></tr>`;
+  const table = (list, f, empty) => list.length ? `<table>${list.map(f).join('')}</table>` : `<p class="mut">${empty}</p>`;
+  if (view === 'challenge') {
+    const a = orig.indexOf('<div class="card"><b>Challenge someone'), b = orig.indexOf('<div class="fl">');
+    return `<h1>Challenge</h1>${orig.slice(a, b)}`;
+  }
+  if (view === 'history') {
+    const res = h => h.status === 'resolved' ? (h.winner === me.username ? `<span class="chip">WON +${(+h.payout - +h.stake).toFixed(0)}</span>` : `<span class="chip">LOST -${(+h.stake).toFixed(0)}</span>`) : `<span class="chip">${h.status}</span>`;
+    return `<h1>History</h1><p class="mut">Your record: <b>${won}W - ${lost}L</b></p><div class="card">${table(done, h => row(h, res(h)), 'No finished Head-to-Heads yet.')}</div>`;
+  }
+  return `<div class="xhead"><div><h1>Head-to-Head</h1><p class="mut">Same stake, opposite sides. The winner gets their stake plus <b>2x</b> their profit.</p></div><div class="row" style="margin:0"><a class="btn" href="#/h2h/challenge">Challenge</a><a class="btn g" href="#/h2h/history">History</a></div></div>
+  <div class="card"><div class="invgrid"><div><b>Invites for you</b>${table(incoming, h => row(h, `<button class="y" onclick="h2hAnswer(${h.id},true)">Accept</button> <button class="g" onclick="h2hAnswer(${h.id},false)">Decline</button>`), 'No invites waiting.')}</div>
+  <div><b>Invites sent</b>${table(outgoing, h => row(h, `<button class="g" onclick="h2hCancel(${h.id})">Cancel</button>`), 'No pending invites.')}</div></div></div>
+  <div class="card lockcard"><b>Locked in</b>${table(active, h => row(h, `<span class="chip">LOCKED</span> <button class="g" onclick="chatGo('h2h:${h.id}')">💬 Chat</button>`), 'Nothing active.')}</div>`;
+};
+const _h2hSend = h2hSend;
+h2hSend = async () => { const n = H2H.length; await _h2hSend(); if (H2H.length > n) location.hash = '#/h2h'; };
+
+// Survivor: same pattern, with host and history as subpages
+const _pgSurvivor = pgSurvivor;
+pgSurvivor = arg => {
+  if (arg && +arg) return _pgSurvivor(arg);
+  const orig = _pgSurvivor();
+  if (arg === 'host') return `<div class="hostpg"><h1>Host</h1>${orig.slice(orig.indexOf('<div class="card"><b>Host a Survivor game'))}</div>`;
+  const over = g => ['done', 'cancelled'].includes(g.status);
+  const row = g => `<tr><td><a href="#/survivor/${g.id}"><b>${esc(g.name)}</b></a> ${g.kind === 'sitewide' ? '<span class="chip">SITE-WIDE</span>' : ''}<div class="mut">${g.status} · ${g.players} players${g.status === 'running' ? ' · ' + g.alive_count + ' alive · day ' + g.day : ''}${g.status === 'open' ? ' · starts ' + when(g.start_at) : ''}${g.prize_text ? ' · ' + esc(g.prize_text) : ''}</div></td><td style="text-align:right">${g.me_alive && g.status === 'running' && !g.my_pick ? '<span class="chip">PICK NOW</span> ' : ''}<a class="btn g" href="#/survivor/${g.id}">Open</a></td></tr>`;
+  const table = (list, empty) => list.length ? `<table>${list.map(row).join('')}</table>` : `<p class="mut">${empty}</p>`;
+  if (arg === 'history') return `<h1>History</h1><div class="card">${table(SV.filter(over), 'No finished games yet.')}</div>`;
+  const inv = orig.match(/<div class="card"><b>You're invited<\/b>[\s\S]*?<\/table><\/div>/);
+  return `<div class="xhead"><div><h1>Survivor</h1><p class="mut">Pick one market a day. Wrong and you're out; last players standing win.</p></div><div class="row" style="margin:0"><a class="btn" href="#/survivor/host">Host</a><a class="btn g" href="#/survivor/history">History</a></div></div>
+  ${inv ? inv[0] : ''}<div class="card lockcard"><b>Games</b>${table(SV.filter(g => !over(g)), 'No games right now.')}</div>
+  <div class="card"><b>Join with a code</b><div class="row"><input id="svc" placeholder="Invite code" maxlength="8" style="text-transform:uppercase"><button onclick="svJoinCode()">Join</button></div></div>`;
+};
+
+// title icons match the side menu; page colour drives the full-screen glow
+const XIC = {account: IC.friends.split('zM')[0] + 'zM4 21c0-4 3.6-7 8-7s8 3 8 7', inventory: 'M3 7l9-4 9 4v10l-9 4-9-4zM3 7l9 4 9-4M12 11v10'};
+const _render6 = render;
+render = () => {
+  const typing = document.activeElement && document.activeElement.id === 'xsearch';
+  _render6();
+  const main = document.querySelector('#app main');
+  if (!main) { document.body.style.removeProperty('--pg'); return; }
+  document.body.style.setProperty('--pg', getComputedStyle(main).getPropertyValue('--pa').trim() || 'var(--acc)');
+  const pg = location.hash.slice(2).split('/')[0] || 'markets', h = main.querySelector('h1');
+  const d = XIC[pg] || IC[{market: 'markets', pollnew: 'polls', user: 'leaderboard'}[pg] || pg];
+  if (h && d && pg !== 'h2h' && !h.querySelector('.h1ico')) h.insertAdjacentHTML('afterbegin', `<span class="h1ico">${svg(d)}</span>`);
+  if (typing) { const el = document.getElementById('xsearch'); if (el) { el.focus(); xSuggest(); } }
 };
 
 // everything is loaded: start the app
