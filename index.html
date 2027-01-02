@@ -3,10 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; connect-src https://lumsbvchmibxmvrzqtpt.supabase.co wss://lumsbvchmibxmvrzqtpt.supabase.co https://script.google.com/macros/s/AKfycbyiwCkswE2G6ysWlMHbxt-5aUa0__wnvFp6pS4RXuI4dM76gWIvcRO-EoW9Tp-pz7ktwQ/exec https://script.googleusercontent.com; img-src 'self' data: blob: https://lumsbvchmibxmvrzqtpt.supabase.co; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; connect-src https://qwkmyncxomibcpmlguxj.supabase.co wss://qwkmyncxomibcpmlguxj.supabase.co https://script.google.com/macros/s/AKfycbyiwCkswE2G6ysWlMHbxt-5aUa0__wnvFp6pS4RXuI4dM76gWIvcRO-EoW9Tp-pz7ktwQ/exec https://script.googleusercontent.com; img-src 'self' data: blob: https://qwkmyncxomibcpmlguxj.supabase.co; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="no-referrer">
-<title>EagleEye Dev (test site)</title>
-<meta name="robots" content="noindex,nofollow">
+<title>EagleEye Market</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
@@ -594,17 +593,73 @@ main h1{margin-bottom:16px}main>h1+p.mut{margin:0 0 24px}main>h1+:not(p){margin-
 @keyframes popin{from{opacity:0;transform:translateY(14px) scale(.96)}}
 @keyframes popout{to{opacity:0;transform:translateY(-22px) scale(.97)}}
 @media(prefers-reduced-motion:reduce){.mdl,.mstack>.mdc,.mstack>.mdc.leave{animation:none}}
+/* season champion banner: same card as the season countdown, with the winner's name very large */
+#schamp:empty{display:none}
+.champ-card{flex-wrap:wrap;border:2px solid #ffd84d;box-shadow:0 0 28px #ffd84d55}
+.champ-name{display:block;font:800 clamp(44px,10vw,96px)/1.05 Fraunces,Georgia,serif;color:#ffd84d;overflow-wrap:anywhere}
+#schamp{max-width:1100px;margin:0 auto;padding:0 16px}
+.rz-back{z-index:70;animation:rzbgin .25s both}
+.rz-back.win{background:radial-gradient(circle at 50% 42%,rgba(245,197,66,.24),rgba(0,0,0,.72) 70%)}
+.rz-back.loss{background:radial-gradient(circle at 50% 42%,rgba(130,10,25,.38),rgba(0,0,0,.84) 72%)}
+.rz{position:relative;width:min(420px,100%);text-align:center;padding:26px 22px 22px;animation:rzpop .45s cubic-bezier(.2,1.5,.4,1) both}
+.rz.win{animation:rzpop .45s cubic-bezier(.2,1.5,.4,1) both,rzglow 1.8s .5s ease-in-out infinite}
+.rz.loss{animation:rzpop .4s cubic-bezier(.2,1.2,.4,1) both,rzshake .55s .35s}
+.rz .rz-ico{display:inline-block;font-size:58px;line-height:1}
+.rz.win .rz-ico{animation:rzbounce .9s .3s cubic-bezier(.3,1.6,.5,1) both}
+.rz.loss .rz-ico{animation:rzsink 1s .3s ease-out both}
+.rz.void .rz-ico{animation:rzspin .8s .3s ease-out both}
+.rz h2{margin:10px 0 4px;font-size:27px}
+.rz .rz-q{margin:10px 0 0;font-style:italic;overflow-wrap:anywhere}
+.rz .rz-amt{font-size:40px;font-weight:700;margin:14px 0 2px;font-family:Fraunces,Georgia,serif;font-variant-numeric:tabular-nums}
+.rz.win .rz-amt{animation:rzpulse 1.8s 1.4s ease-in-out infinite}
+.rz .rz-n{margin:6px 0 0;font-size:13px;color:var(--mut)}
+.rz .rz-cnt{font-size:12px;color:var(--mut);margin-bottom:6px}
+.rz.win{border-color:var(--yes)}.rz.win h2,.rz.win .rz-amt{color:var(--yes)}
+.rz.loss{border-color:var(--no)}.rz.loss h2,.rz.loss .rz-amt{color:var(--no)}
+.rz button.rz-ok{width:100%;margin-top:18px;padding:12px;font-size:16px}
+.rz-fx{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+.rz-fx i{position:absolute;display:block;font-style:normal;will-change:transform}
+.rz-back.out{animation:rzbgout .3s .05s both}
+.rz-back.out .rz.win{animation:rzout-win .3s ease-in both}
+.rz-back.out .rz.loss{animation:rzout-loss .3s ease-in both}
+.rz-back.out .rz.void{animation:rzout-void .3s ease-in both}
+.rz-back.out .rz-fx{opacity:0;transition:opacity .2s}
+@keyframes rzbgin{from{opacity:0}to{opacity:1}}
+@keyframes rzbgout{to{opacity:0}}
+@keyframes rzpop{from{transform:scale(.6) translateY(26px);opacity:0}to{transform:none;opacity:1}}
+@keyframes rzshake{0%,100%{transform:none}15%{transform:translateX(-10px)}30%{transform:translateX(9px)}45%{transform:translateX(-7px)}60%{transform:translateX(5px)}75%{transform:translateX(-3px)}}
+@keyframes rzglow{0%,100%{box-shadow:0 12px 40px rgba(0,0,0,.5),0 0 0 0 transparent}50%{box-shadow:0 12px 40px rgba(0,0,0,.5),0 0 40px 8px color-mix(in srgb,var(--yes) 45%,transparent)}}
+@keyframes rzbounce{0%{transform:scale(0) rotate(-30deg)}60%{transform:scale(1.35) rotate(10deg)}100%{transform:none}}
+@keyframes rzsink{0%{transform:translateY(-16px) scale(1.25);opacity:0}60%{transform:translateY(7px)}100%{transform:none;opacity:1}}
+@keyframes rzspin{from{transform:rotate(-360deg) scale(.4);opacity:0}to{transform:none;opacity:1}}
+@keyframes rzpulse{0%,100%{transform:scale(1)}50%{transform:scale(1.07)}}
+@keyframes rzout-win{to{transform:translateY(-56px) scale(1.06);opacity:0}}
+@keyframes rzout-loss{to{transform:translateY(64px) scale(.9) rotate(2deg);opacity:0}}
+@keyframes rzout-void{to{transform:scale(.9);opacity:0}}
+@keyframes rzburst{0%{transform:translate(0,0) rotate(0)}30%{transform:translate(var(--bx),var(--by)) rotate(calc(var(--r)*.4));animation-timing-function:cubic-bezier(.4,0,1,1)}100%{transform:translate(calc(var(--bx)*1.2),105vh) rotate(var(--r))}}
+@keyframes rzfall{from{transform:translate(0,-12vh) rotate(0)}to{transform:translate(var(--dx),108vh) rotate(var(--r))}}
+@keyframes rzrain{from{transform:translateY(-12vh) skewX(-8deg)}to{transform:translateY(108vh) skewX(-8deg)}}
+@keyframes rzfloat{0%{transform:translateY(0) scale(.8) rotate(0);opacity:0}15%{opacity:1}100%{transform:translateY(-170px) scale(1.1) rotate(var(--r));opacity:0}}
+@media (prefers-reduced-motion:reduce){.rz-fx{display:none}.rz-back,.rz,.rz *{animation:none!important}}
+.rp{background:none;border:0;padding:0;font-size:11px;opacity:.55;text-decoration:underline;color:inherit;float:right}
+.navref button+button{margin-top:6px}
+/* pop-up titles: centred, with a matching line on each side */
+.mdc h2,.rz h2{justify-content:center;text-align:center}
+.mdc h2::before,.rz h2::before{content:"";flex:1;height:1px;min-width:16px;background:linear-gradient(270deg,var(--bd),transparent)}
+.mdc h2::after,.rz h2::after{content:"";flex:1;height:1px;min-width:16px}
+#modBox{position:fixed;inset:0;z-index:200;background:#000a;display:flex;align-items:center;justify-content:center;padding:16px}
+#modBox .card{width:100%;max-width:420px}
 </style>
-<link rel="icon" href="/favicon.ico">
+<link rel="icon" href="favicon.ico">
 </head>
 <body>
-<div id="champ"></div>
+<div id="champ"></div><div id="schamp"></div>
 <div id="app"></div>
 <div id="t"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script>
-const SUPABASE_URL = 'https://lumsbvchmibxmvrzqtpt.supabase.co';
-const SUPABASE_KEY = 'sb_publishable_2FD2bNN5kt9U954xwnfidg_HEZu7b2M';
+const SUPABASE_URL = 'https://qwkmyncxomibcpmlguxj.supabase.co';
+const SUPABASE_KEY = 'sb_publishable_mwgMhSwlsfRnOtu3h8-hUA_F7xjnxAV';
 const ALLOWED_DOMAINS = ['headroyce.org'];
 const EMAIL_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbyiwCkswE2G6ysWlMHbxt-5aUa0__wnvFp6pS4RXuI4dM76gWIvcRO-EoW9Tp-pz7ktwQ/exec';  // paste your Google Apps Script web-app URL here (ends in /exec); see eagleeye_email.gs
 const REFERRER_BONUS = 700, FRIEND_BONUS = 100; // keep equal to v_ref_bonus / v_new_bonus in the award_referral SQL function
@@ -680,7 +735,7 @@ const applyTheme = t => {
 const AVURL = SUPABASE_URL + '/storage/v1/object/public/avatars/';
 const SHOPURL = SUPABASE_URL + '/storage/v1/object/public/shop-art/';
 const PATS = {none:'None', dots:'Dots', grid:'Grid', lines:'Lines'};
-const CRIT = {top_streak:'Highest daily streak (ties share it)', top_referrals:'Most referrals (ties share it)', top_trades:'Most trades in the Trading Frenzy (ties share it)'};
+const CRIT = {champion: 'Season champion', top_streak:'Highest daily streak (ties share it)', top_referrals:'Most referrals (ties share it)', top_trades:'Most trades in the Trading Frenzy (ties share it)'};
 const IC = {markets:'M3 17l6-6 4 4 8-8M15 7h6v6', portfolio:'M3 8h18v12H3zM8 8V5h8v3', leaderboard:'M6 20V10M12 20V4M18 20v-7', shop:'M5 7h14l-1 13H6zM9 7a3 3 0 016 0', rules:'M6 3h12v18H6zM9 8h6M9 12h6', suggest:'M12 5v14M5 12h14', create:'M12 5v14M5 12h14', review:'M5 12l5 5 9-10', admin:'M12 3l8 3v6c0 5-4 8-8 9-4-1-8-4-8-9V6z', friends:'M12 12a4 4 0 100-8 4 4 0 000 8zM4 21c0-4 3.6-7 8-7s8 3 8 7', h2h:'M13.6 19L19 13.6M16.5 16.5L19.8 19.8M10.4 19L5 13.6M7.5 16.5L4.2 19.8', tournaments:'M8 4h8v6a4 4 0 01-8 0zM8 6H4v2a3 3 0 003 3M16 6h4v2a3 3 0 01-3 3M12 14v4M8 20h8', exchange:'M4 8h14l-3-3M20 16H6l3 3', polls:'M12 3v9h9a9 9 0 11-9-9zM15 3a9 9 0 016 6h-6z', survivor:'M12 8C10 4.5 6.5 4 4 6.5M12 8C14 4.5 17.5 4 20 6.5M12 8C8 7.5 5 9.5 4 13M12 8C16 7.5 19 9.5 20 13M12 8C13 12 12.5 17 11 21M7 21h10', teams:'M9 11a3 3 0 100-6 3 3 0 000 6zM3 20c0-3 3-5 6-5s6 2 6 5M17 11a3 3 0 100-6M17 15c3 0 5 2 5 5', feed:'M3 12h4l3-8 4 16 3-8h4', achievements:'M8 3l4 6 4-6M12 9a6 6 0 100 12 6 6 0 000-12zM12 13v4', ideas:'M9 18h6M10 21h4M12 3a6 6 0 00-4 10.5c.7.7 1 1.5 1 2.5h6c0-1 .3-1.8 1-2.5A6 6 0 0012 3z'};
 // head-to-head: two slim blades that cross once, filled so they stay crisp at menu size
 const SWORDS = 'M3 3L6.3 4.9L16.6 15.4L15.4 16.6L4.9 6.3ZM21 3L19.1 6.3L8.6 16.6L7.4 15.4L17.7 4.9ZM19.1 20.4a1.3 1.3 0 102.6 0a1.3 1.3 0 10-2.6 0M2.3 20.4a1.3 1.3 0 102.6 0a1.3 1.3 0 10-2.6 0';
@@ -753,12 +808,24 @@ const toast = m => {
   setTimeout(() => t.style.display = 'none', 3500);
 };
 
-async function rpc(fn, args, ok){
-  const {data, error} = await sb.rpc(fn, args);
-  if (error) toast(/schema cache/i.test(error.message) ? 'The latest SQL update has not been applied to this Supabase project yet.' : error.message); else if (ok) toast(ok);
-  bust(COSM.has(fn));
-  await load();
-  return data;
+async function rpc(fn, args) {
+    // Attach session ID only to actual trades
+    const callArgs = fn === 'trade'
+        ? {
+            ...args,
+            p_session_id: getEagleEyeSessionId()
+        }
+        : args;
+
+    const { data, error } = await sb.rpc(fn, callArgs);
+
+    if (error) toast(error.message);
+
+    for (const k in AT) AT[k] = 0;
+
+    await load();
+
+    return data;
 }
 
 // ---------- Pricing: money-share market ----------
@@ -775,7 +842,7 @@ const mState = m => m.status !== 'open' ? (m.outcome === 'void' ? 'Cancelled' : 
 function info(m){
   const cd = CD.find(c => c.market_id === m.id);
   const until = cd ? cd.until : 0;
-  return {y: py(m), open: m.status === 'open', closed: !!(m.closes_at && new Date(m.closes_at) <= Date.now()) || Date.now() >= SEASON_END, locked: !(TNS && (TNS.live || TNS.ffa)) && until > Date.now(), until, own: m.creator === me.id, prop: m.proposer_id === me.id};
+  return {y: py(m), open: m.status === 'open', closed: !!(m.closes_at && new Date(m.closes_at) <= Date.now()) || Date.now() >= SEASON_END, locked: until > Date.now(), until, own: m.creator === me.id, prop: m.proposer_id === me.id};
 }
 
 async function fetchPts(id){
@@ -798,11 +865,220 @@ function chart(id){
 }
 
 // ---------- auth ----------
+const SESSION_TIMEOUT = 30 * 60 * 1000;
+function getEagleEyeVisitorId() {
+    let id = localStorage.getItem('eagleeye_visitor_id');
+
+    if (!id) {
+        id = crypto.randomUUID();
+        localStorage.setItem('eagleeye_visitor_id', id);
+    }
+
+    return id;
+}
+function getEagleEyeSessionId() {
+    let sessionId = localStorage.getItem('eagleeye_session_id');
+    let lastActive = Number(
+        localStorage.getItem('eagleeye_session_last_active') || 0
+    );
+
+    if (
+        !sessionId ||
+        !lastActive ||
+        Date.now() - lastActive > SESSION_TIMEOUT
+    ) {
+        sessionId = crypto.randomUUID();
+        localStorage.setItem('eagleeye_session_id', sessionId);
+    }
+
+    localStorage.setItem(
+        'eagleeye_session_last_active',
+        String(Date.now())
+    );
+
+    return sessionId;
+}
+async function trackEagleEyeVisit() {
+    try {
+        const visitorId = getEagleEyeVisitorId();
+        const sessionId = getEagleEyeSessionId();
+
+        const { error } = await sb
+            .from('site_visits')
+            .insert({
+                visitor_id: visitorId,
+                session_id: sessionId,
+                page: location.hash || '/'
+            });
+
+        if (error) {
+            console.error('[EagleEye] Visit tracking failed:', error);
+        } else {
+            console.log('[EagleEye] Visit recorded:', sessionId);
+        }
+    } catch (error) {
+        console.error('[EagleEye] Tracking exception:', error);
+    }
+}
+let lastSessionActivityWrite = 0;
+function recordEagleEyeActivity() {
+    if (Date.now() - lastSessionActivityWrite < 60000) return;
+
+    lastSessionActivityWrite = Date.now();
+    getEagleEyeSessionId();
+}
+let SU_UNTIL = 0, SU_TIMER = null;
+function suTick(){
+  const b = $('#su'), left = Math.ceil((SU_UNTIL - Date.now()) / 1000);
+  if (left <= 0) {
+    clearInterval(SU_TIMER); SU_TIMER = null;
+    if (b) { b.disabled = false; b.textContent = 'Sign up'; }
+    return;
+  }
+  if (b) { b.disabled = true; b.textContent = 'Sign up (' + left + 's)'; }
+}
+function suStart(){
+  SU_UNTIL = Date.now() + 15000;
+  clearInterval(SU_TIMER);
+  suTick();
+  SU_TIMER = setInterval(suTick, 250);
+}
+function authPop(icon, title, msg, withOk){
+  const old = $('#authpop'); if (old) old.remove();
+  const d = document.createElement('div');
+  d.id = 'authpop'; d.className = 'qb-back';
+  d.innerHTML = `<div class="qb" role="dialog" aria-modal="true" style="text-align:center"><div style="font-size:40px">${icon}</div><b style="margin-top:6px">${title}</b><p>${msg}</p>${withOk ? '<button id="authpopok" style="margin-top:16px;width:100%">OK</button>' : ''}</div>`;
+  document.body.appendChild(d);
+  if (withOk) { const ok = d.querySelector('#authpopok'); ok.onclick = () => d.remove(); ok.focus(); }
+  return d;
+}
+const authPopClose = () => { const d = $('#authpop'); if (d) d.remove(); };
+let RA_FOR = null, RA_BUSY = false, RA_AT = 0;
+async function checkResolutionAlerts(){
+  if (!me || RA_BUSY || document.getElementById('rz')) return;
+  // Free check first, no network: a pop-up can only exist for a market that is closed and that you hold a position in.
+  // This device remembers which of those it has already handled, so it only asks the server when something is new.
+  const key = 'ra_' + me.id;
+  let done = [];
+  try { done = JSON.parse(localStorage.getItem(key) || '[]'); } catch (e) {}
+  const closed = new Set(markets.filter(m => m.status !== 'open').map(m => m.id));
+  const ids = [...new Set(P.filter(p => closed.has(p.market_id)).map(p => p.market_id))];
+  if (ids.every(id => done.includes(id))) return;
+  RA_BUSY = true; RA_AT = Date.now();
+  try {
+    const {data, error} = await sb.rpc('get_resolution_alerts');
+    if (error) return;
+    const list = data || [];
+    for (let i = 0; i < list.length; i++) {
+      if (!me) return;
+      await showResolution(list[i], i + 1, list.length);
+    }
+    if (!me || list.length >= 25) return;      // 25 is the most the server sends at once, so ask again next time for the rest
+    try { localStorage.setItem(key, JSON.stringify([...new Set([...done, ...ids, ...list.map(x => x.market_id)])])); } catch (e) {}
+  } catch (e) {
+  } finally { RA_BUSY = false; }
+}
+const rzR = (lo, hi) => lo + Math.random() * (hi - lo);
+function rzFxHtml(kind){
+  let h = '';
+  if (kind === 'win') {              // confetti: one burst out of the card, then a shower from the top
+    const C = ['#f5c542', '#5fe39a', '#ff7b7b', '#60a5fa', '#c084fc', '#ffffff', '#fb923c'];
+    for (let i = 0; i < 44; i++) {
+      const ang = rzR(0, 6.283), dist = rzR(110, 330);
+      h += `<i style="left:50%;top:44%;width:${rzR(6, 11).toFixed(0)}px;height:${rzR(9, 16).toFixed(0)}px;background:${C[i % C.length]};border-radius:${i % 3 ? '2px' : '50%'};--bx:${(Math.cos(ang) * dist).toFixed(0)}px;--by:${(Math.sin(ang) * dist - 90).toFixed(0)}px;--r:${rzR(-900, 900).toFixed(0)}deg;animation:rzburst ${rzR(2.2, 3.4).toFixed(2)}s cubic-bezier(.1,.8,.3,1) both"></i>`;
+    }
+    for (let i = 0; i < 56; i++) {
+      h += `<i style="left:${rzR(0, 100).toFixed(1)}%;top:0;width:${rzR(6, 10).toFixed(0)}px;height:${rzR(9, 15).toFixed(0)}px;background:${C[(i + 3) % C.length]};border-radius:${i % 4 ? '2px' : '50%'};--dx:${rzR(-80, 80).toFixed(0)}px;--r:${rzR(-720, 720).toFixed(0)}deg;animation:rzfall ${rzR(2.6, 5).toFixed(2)}s ${rzR(0, 1.6).toFixed(2)}s linear both"></i>`;
+    }
+  } else if (kind === 'loss') {      // rain, with the tokens floating away
+    for (let i = 0; i < 60; i++) {
+      h += `<i style="left:${rzR(0, 100).toFixed(1)}%;top:0;width:2px;height:${rzR(14, 28).toFixed(0)}px;background:linear-gradient(transparent,rgba(200,210,255,.55));animation:rzrain ${rzR(.7, 1.3).toFixed(2)}s ${rzR(0, 1.3).toFixed(2)}s linear infinite"></i>`;
+    }
+    for (let i = 0; i < 7; i++) {
+      h += `<i style="left:${rzR(22, 78).toFixed(0)}%;top:52%;font-size:${rzR(22, 34).toFixed(0)}px;opacity:0;--r:${rzR(-40, 40).toFixed(0)}deg;animation:rzfloat ${rzR(2.6, 3.6).toFixed(2)}s ${rzR(0, 3).toFixed(2)}s ease-out infinite">💸</i>`;
+    }
+  }
+  return h ? `<div class="rz-fx">${h}</div>` : '';
+}
+function rzCount(el, target, fmt, still){
+  if (still) { el.textContent = fmt(target); return; }
+  el.textContent = fmt(0);
+  setTimeout(() => {
+    const t0 = performance.now();
+    const step = now => {
+      const p = Math.min(1, (now - t0) / 900);
+      el.textContent = fmt(target * (1 - Math.pow(1 - p, 3)));
+      if (p < 1 && el.isConnected) requestAnimationFrame(step);
+    };
+    requestAnimationFrame(step);
+  }, 380);
+}
+function showResolution(a, idx, total){
+  return new Promise(resolve => {
+    const net = +a.net, inv = +a.invested, pay = +a.payout;
+    const kind = a.outcome === 'void' ? 'void' : (net > 0 ? 'win' : 'loss');
+    const still = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const tok = v => Math.abs(v).toFixed(1);
+    const sideTxt = s => s === 'yes' ? '<b style="color:var(--yes)">YES</b>' : s === 'no' ? '<b style="color:var(--no)">NO</b>' : 'both sides';
+    const outTxt = sideTxt(a.outcome);
+    let ico, title, line, target, fmt, note, btn;
+    if (kind === 'win') {
+      ico = '🎉'; title = 'Congratulations!';
+      line = 'You bet ' + sideTxt(a.side) + ' and the market resolved ' + outTxt + '.';
+      target = Math.abs(net); fmt = v => '+' + v.toFixed(1) + ' tokens';
+      note = 'Paid out ' + tok(pay) + ' tokens on your ' + tok(inv) + '-token bet.';
+      btn = 'Collect tokens';
+    } else if (kind === 'loss') {
+      ico = '😔'; title = 'Not this time';
+      line = a.side === 'both' ? 'The market resolved ' + outTxt + '.' : 'You bet ' + sideTxt(a.side) + ' but the market resolved ' + outTxt + '.';
+      target = Math.abs(net); fmt = v => '−' + v.toFixed(1) + ' tokens';
+      note = 'Your ' + tok(inv) + '-token bet did not pay out.';
+      btn = 'Accept defeat';
+    } else {
+      ico = '↩️'; title = 'Market cancelled';
+      line = 'This market was cancelled, so your bet was refunded.';
+      target = inv; fmt = v => v.toFixed(1) + ' tokens back';
+      note = 'Nothing won, nothing lost.';
+      btn = 'Got it';
+    }
+    const d = document.createElement('div');
+    d.id = 'rz'; d.className = 'qb-back rz-back ' + kind;
+    d.innerHTML = (still ? '' : rzFxHtml(kind)) + `<div class="qb rz ${kind}" role="dialog" aria-modal="true" aria-labelledby="rzt">
+      ${total > 1 ? `<div class="rz-cnt">${idx} of ${total}</div>` : ''}
+      <div class="rz-ico">${ico}</div>
+      <h2 id="rzt">${title}</h2>
+      <div>${line}</div>
+      <div class="rz-q">${esc(a.question)}</div>
+      <div class="rz-amt" id="rzamt"></div>
+      <div class="rz-n">${note}</div>
+      <button class="rz-ok" id="rzok">${btn}</button></div>`;
+    document.body.appendChild(d);
+    rzCount($('#rzamt'), target, fmt, still);
+    const ok = $('#rzok');
+    ok.focus();
+    let closing = false;
+    ok.addEventListener('click', () => {
+      if (closing) return;
+      closing = true; ok.disabled = true;
+      if (!a.preview) Promise.resolve(sb.rpc('ack_resolution_alerts', {p_ids: [a.id]})).catch(() => {});
+      d.classList.add('out');                               // animate out, then show the next one (if any)
+      setTimeout(() => { d.remove(); resolve(); }, still ? 0 : 330);
+    });
+  });
+}
+function previewResolution(kind){
+  if (document.getElementById('rz')) return;
+  const A = {win: {outcome:'yes', side:'yes', invested:100, payout:182.4}, loss: {outcome:'yes', side:'no', invested:100, payout:0}, void: {outcome:'void', side:'yes', invested:100, payout:100}}[kind];
+  if (!A) return;
+  showResolution({...A, id:0, question:'Will the Eagles win the homecoming game?', net:A.payout - A.invested, preview:true}, 1, 1);
+}
+const resultPreviewCard = () => me && me.role !== 'user' ? `<div class="card"><b>Result pop-up preview</b><p class="mut">See what players get when a market they bet on resolves. Made-up numbers, nothing is saved.</p><div class="row"><button onclick="previewResolution('win')">Win</button><button class="g" onclick="previewResolution('loss')">Loss</button><button class="g" onclick="previewResolution('void')">Cancelled</button></div></div>` : '';
 function authView(){
-  $('#app').innerHTML = `<div style="max-width:400px;margin:12vh auto;padding:16px;position:relative;z-index:1"><div class="card"><h1>EagleEye Dev</h1>
-  <p class="mut">A student-made test site for a play-token game. No real money. This is not an official school website or school login. Create a new password just for this game, and never enter your school or email password.</p>
-  <input id="u" placeholder="Username (sign up only, 3-20 letters/numbers)" maxlength="20"><input id="e" type="email" placeholder="Email"><input id="p" type="password" placeholder="Game password (not your school one)" minlength="8">
-  <div class="row" style="align-items:center"><button onclick="auth(true)">Log in</button><button class="g" onclick="auth(false)">Sign up</button><a href="#" onclick="forgotPassword();return false" style="margin-left:auto;font-size:13px;text-decoration:underline;cursor:pointer;white-space:nowrap">Forgot Password?</a></div></div></div>`;
+  $('#app').innerHTML = `<div style="max-width:400px;margin:12vh auto;padding:16px;position:relative;z-index:1"><div class="card"><h1>EagleEye Market</h1>
+  <p class="mut">Please sign up with your Head-Royce email</p>
+  <input id="u" placeholder="Username (sign up only, 3-20 letters/numbers)" maxlength="20"><input id="e" type="email" placeholder="Email"><input id="p" type="password" placeholder="Password" minlength="8">
+  <div class="row" style="align-items:center"><button onclick="auth(true)">Log in</button><button class="g" id="su" onclick="auth(false)">Sign up</button><a href="#" onclick="forgotPassword();return false" style="margin-left:auto;font-size:13px;text-decoration:underline;cursor:pointer;white-space:nowrap">Forgot Password?</a></div></div></div>`;
+  if (SU_UNTIL > Date.now()) { suTick(); if (!SU_TIMER) SU_TIMER = setInterval(suTick, 250); }
 }
 
 // ---------- password reset ----------
@@ -818,7 +1094,7 @@ function resetView(){
   $('#app').innerHTML = `<div style="max-width:400px;margin:12vh auto;padding:16px;position:relative;z-index:1"><div class="card"><h1>Reset password</h1>
   <p class="mut">Choose a new password for your account.</p>
   <input id="np" type="password" placeholder="New password (8+ characters)" minlength="8"><input id="np2" type="password" placeholder="Confirm new password" minlength="8">
-  <div class="row"><button onclick="setNewPassword()">Update password</button><button class="g" onclick="cancelReset()">Cancel</button></div></div></div>`;
+  <div class="row"><button class="tk" onclick="setNewPassword()">Update password</button><button class="g" onclick="cancelReset()">Cancel</button></div></div></div>`;
 }
 async function setNewPassword(){
   const a = $('#np').value, b = $('#np2').value;
@@ -841,13 +1117,23 @@ async function cancelReset(){
 async function auth(login){
   const email = $('#e').value.trim(), password = $('#p').value, username = $('#u').value.trim();
   if (!login) {
+    if (SU_UNTIL > Date.now()) return;
     if (ALLOWED_DOMAINS.length && !ALLOWED_DOMAINS.includes(email.split('@').pop().toLowerCase())) return toast('Please use your ' + ALLOWED_DOMAINS.join(' or ') + ' email.');
     if (!/^[A-Za-z0-9_.-]{3,20}$/.test(username)) return toast('Username: 3-20 letters, numbers, dot, dash or underscore.');
     if (password.length < 8) return toast('Use a password of at least 8 characters.');
+    suStart();
+    authPop('⏳', 'Creating account…', 'Hang tight, this only takes a moment.', false);
   }
-  const r = login ? await sb.auth.signInWithPassword({email, password}) : await sb.auth.signUp({email, password, options:{data:{username, referred_by:savedRef()}}});
+  let r;
+  try {
+    r = login ? await sb.auth.signInWithPassword({email, password}) : await sb.auth.signUp({email, password, options:{data:{username, referred_by:savedRef()}}});
+  } catch (e) {
+    authPopClose();
+    return toast((e && e.message) || 'Something went wrong. Please try again.');
+  }
+  if (!login) authPopClose();
   if (r.error) return toast(r.error.message);
-  if (!r.data.session) return toast('Check your email to confirm, then log in.');
+  if (!r.data.session) return login ? toast('Check your email to confirm, then log in.') : authPop('📧', 'Check your email', 'Check your email to confirm, then log in.', true);
   load();
 }
 
@@ -936,7 +1222,7 @@ async function ensureExtras(){
   render();
 }
 
-function resetCaches(){
+function resetCaches(){ RA_FOR = null;
   for (const k in AT) delete AT[k];
   for (const k in LOADED) delete LOADED[k];
   STK = null; SBD = []; STK_OPEN = false; UP = {}; UPtok = {}; CO = {}; SHOP = []; OWN = []; STAT = null; HIST = []; IDEAS = [];
@@ -1024,7 +1310,11 @@ const sorters = {
 // once the race's end time passes, so the fetch stays in FETCH.ev and ensureExtras().
 
 const fnum = n => Math.round(+n || 0).toLocaleString();
-let sell = (id, side) => rpc('trade', {p_market:id, p_side:side, p_tokens:0, p_action:'sell'});
+let sell = async (id, side) => {
+  const r = await rpc('trade', {p_market:id, p_side:side, p_tokens:0, p_action:'sell'});
+  if (r) { const f = v => Math.round(v * 100) / 100; toast(`Cashed out ${f(+r.received || +r.pay)} tokens (profit ${f(+r.profit)}${+r.bonus ? ', bonus ' + f(+r.bonus) : ''})`); }
+  await load();
+}
 
 // full-width Market of the Week card shown at the top of the Markets page
 const motwCard = m => {
@@ -1160,7 +1450,7 @@ function pgBoard(){
     <div><h1>${FINAL.length ? 'Final standings' : 'Leaderboard'}</h1><p class="mut">${FINAL.length ? 'Recorded when the season ended.' : 'Cash plus open stakes (at cost).'}</p>
       <div class="lbtools"><input id="qu" class="search" type="search" placeholder="Search players" value="${esc(QU)}" autocomplete="off" oninput="QU=this.value;$('#lres').innerHTML=boardRows()"><select onchange="LBSORT=this.value;render()" aria-label="Sort leaderboard">${opts}</select></div>
       <div class="card"><div class="lb"><div class="lbh"><span>#</span><span>Player</span><span>${LBCOL[key]}</span></div><div class="lb" id="lres">${boardRows()}</div></div></div></div>
-    <div class="sm"><h1>Streaks</h1><p class="mut">5+ trades a day. +0.1% cash-out profit per day, max 10%.</p>
+    <div class="sm"><h1>Streaks</h1><p class="mut">5+ trades a day. +0.5% cash-out profit per day, no limit.</p>
       <div class="lbtools"><span class="mut">Current streaks</span></div>
       <div class="card">${SBD.length ? `<div class="lb"><div class="lbh"><span>#</span><span>Player</span><span>Streak</span></div>${srows}</div>` : '<p class="mut">No streaks yet.</p>'}</div></div></div>`;
 }
@@ -1169,7 +1459,7 @@ const hrs = s => +((+s || 3600) / 3600).toFixed(2) + 'h';
 const statusRows = (list, who) => list.map(p => `<tr><td>${esc(p.question)}</td>${who ? `<td>${p.profiles ? nm(p.profiles.username) : 'deleted user'}</td>` : ''}<td>${hrs(p.cooldown_seconds)}</td><td><span class="chip">${p.status}</span></td><td>${p.note ? esc(p.note) : '<span class="mut">none</span>'}</td></tr>`).join('');
 
 const pgRules = () => `<h1>Rules</h1><div class="card" style="max-width:760px">
-  <h2 style="margin-top:0">The season</h2><p>The season ends on <b>January 1, 2027 at 12:00 AM Pacific Time (midnight at the end of December 31)</b>. The countdown is at the top of every page. When it reaches zero, trading closes.</p>
+  <h2 style="margin-top:0">The season</h2><p>The season ends on <b>${SEASON_END.toLocaleString('en-US', {dateStyle:'long', timeStyle:'short', timeZone:'America/Los_Angeles'})} Pacific Time</b>. The countdown is at the top of every page. When it reaches zero, trading closes. After that the final standings are recorded, the champion is celebrated with a banner at the top of the site, and the next season starts fresh: everyone's tokens, streaks and open positions are reset (markets that are still open stay open).</p>
   <h2>Your tokens</h2><p>Everyone starts with <b>1,000 tokens</b> (players who join during December start with <b>2,000</b>). Tokens are free, there is nothing to buy with real money, and they cannot be bought or sold. You can spend tokens on profile icons and banners in the Shop.</p>
   <h2>Trading</h2><p>You can trade on any open market. Buy YES or NO with your tokens. The odds move as people buy, so buying early at a low price pays more if you are right. You can cash out a position before the market resolves. Everyone can trade every open market, including markets they suggested.</p>
   <p><b>Cooldown:</b> after you buy in a market, you cannot buy or cash out in that same market until its cooldown ends. Cashing out does not start a new cooldown. You can hold one position per market at a time, so cash out before betting again. The length is shown on each market page.</p>
@@ -1189,7 +1479,7 @@ const pgRules = () => `<h1>Rules</h1><div class="card" style="max-width:760px">
   <h2>Market of the Week</h2><p>One featured market sits at the top of the Markets page each week and resolves on Friday. If you win, or cash out at a profit, you earn <b>2 times your profit</b>. If you lose or cash out at a loss, it works as usual, with no extra loss.</p>
   <h2>Rewards</h2><p>You earn <b>500 tokens</b> for every market you suggest that gets approved. You earn <b>700 tokens</b> for every friend who signs up with your referral link and confirms their email (they get 100 too).</p>
   <h2>Player profiles</h2><p>Click any player on a leaderboard to see their portfolio and trade history. You can hide yours from other players on your Account page.</p>
-  <h2>Daily streaks</h2><p>Make at least 5 trades in a day to build a streak. Buys and cash-outs both count, and days run midnight to midnight Pacific Time. Each streak day adds 0.1% to the profit on your cash-outs, up to 10%. Missing a day resets the bonus to 0%.</p>
+  <h2>Daily streaks</h2><p>Make at least 5 trades in a day to build a streak. Buys and cash-outs both count, and days run midnight to midnight Pacific Time. Each streak day adds 0.5% to the profit on your cash-outs, with no limit. Missing a day resets the bonus to 0%.</p>
   <h2>Usernames and profiles</h2><p>Keep usernames and profile choices appropriate. Names that imitate staff are not allowed.</p>
   <h2>Fair play</h2><p>One account per person. Duplicate accounts or cheating can lead to disqualification. Collusion with other users is highly prohibited, though influencing the results of a market is encouraged. Automated trading programs will result in immediate disqualification.</p></div>`;
 
@@ -1199,7 +1489,7 @@ const pgSuggest = () => `<h1>Suggest a market</h1><p class="mut">An admin review
   <div class="row"><button onclick="propose()">Submit for review</button></div></div>
   <h2>Your suggestions</h2>${PR.length ? `<div class="card"><table><tr><th>Question</th><th>Cooldown</th><th>Status</th><th>Admin comment</th></tr>${statusRows(PR)}</table></div>` : '<p class="mut">None yet.</p>'}`;
 
-const pgCreate = () => `<h1>Create market</h1><div class="card narrow"><input id="q" placeholder="Question, e.g. Will it snow on Dec 25?" maxlength="300">
+const pgCreate = () => `<h1>Create market</h1><div class="card narrow"><input id="q" placeholder="Question, e.g. Will our team win on Friday?" maxlength="300">
   <div class="row"><label class="mut">Opening YES %<input id="o" type="number" value="50"></label><label class="mut">Cooldown (hours)<input id="c" type="number" value="1"></label></div>
   <div class="row"><label class="mut">Closes (optional)<input id="d" type="datetime-local"></label></div><div class="row"><button onclick="mk()">Create market</button></div></div>`;
 
@@ -1213,12 +1503,52 @@ function pgReview(){
   ${done.length ? `<h2>Already reviewed</h2><div class="card"><table><tr><th>Question</th><th>Suggested by</th><th>Cooldown</th><th>Result</th><th>Comment</th></tr>${statusRows(done, true)}</table></div>` : ''}`;
 }
 
-const pgAdmin = () => `<h1>Admin tools</h1><div class="grid"><div class="card"><b>Season</b>${Date.now() >= SEASON_END ? (FINAL.length ? '<p class="mut">Final standings are recorded.</p>' : '<p class="mut">Click right after the season ends, before resolving or voiding any market.</p><button onclick="recordFinal()">Record final standings</button>') : '<p class="mut">Available after the season ends.</p>'}</div><div class="card"><b>Invite codes</b><p class="mut">Send a one-time code. They sign up, then redeem it on their Account page.</p>
+// season reset (after the final standings are recorded)
+const resetBlock = () => `<p class="mut">Ready for the next season. This sets <b>every token balance</b> back to the starting balance, sets <b>every streak</b> to 0, removes <b>every open position</b> (no refund) and <b>reopens trading</b> until the end date you pick. Markets that are still open stay open with their odds. The champion banner stays up until you remove it. A safety copy is saved first.</p>
+  <label class="mut">New season ends<input id="nse" type="datetime-local"></label>
+  <div class="row"><button onclick="startSeason()">Start new season</button></div>`;
+async function startSeason(){
+  const v = ($('#nse') || {}).value;
+  if (!v) return toast('Pick the end date and time of the new season first.');
+  const end = new Date(v);
+  if (!(end > Date.now())) return toast('The new season must end in the future.');
+  if (!confirm("Start the new season?\n\nEveryone's tokens go back to the starting balance, all streaks reset to 0 and all open positions are removed with no refund. Markets that are still open stay as they are. Trading reopens and the new season ends " + end.toLocaleString() + " (your device's time zone).\n\nThis cannot be undone from the site.")) return;
+  const r = await rpc('start_new_season', {p_next_end: end.toISOString()});
+  if (r) toast(`New season started: ${r.balances_reset} balances reset, ${r.positions_removed} positions removed.`);
+}
+
+// champion banner (owner)
+const champAdminCard = () => {
+  const on = !!(CHAMP && CHAMP.champion_on && CHAMP.champion);
+  const first = FINAL.length ? FINAL[0].username : '';
+  return `<div class="card"><b>🏆 Champion banner</b>
+    <p class="mut">Gives the champion the <b>Season Champion banner and icon</b> and shows the big champion banner at the top of every page for everyone.${on ? '' : ' It is off right now.'}</p>
+    ${on ? `<p style="margin:6px 0">Showing for ${nm(CHAMP.champion)}</p>` : ''}
+    <label class="mut">Champion<input id="chn" maxlength="20" placeholder="${first ? esc(first) + ' (#1 in the final standings)' : 'Username'}"></label>
+    <div class="row"><button onclick="crownChamp()">${on ? 'Change champion' : 'Crown champion'}</button>${on ? '<button class="g" onclick="uncrownChamp()">Remove banner</button>' : ''}<button class="g" onclick="previewChamp()">Preview</button><button class="g" onclick="stopPreview()">Stop preview</button></div>
+    <p class="mut" style="margin:6px 0 0">Preview shows the banner on your screen only, with the name in the box (or the #1 player). Nothing is saved and nobody else sees it.</p>
+    <p class="mut" style="margin-bottom:0">Leave the box empty to crown the #1 player from the final standings. To use your own art, add a banner or icon under "Special banners and icons" and pick "The season champion".</p></div>`;
+};
+async function crownChamp(){
+  const n = $('#chn').value.trim();
+  const r = await rpc('set_champion', {p_username: n || null, p_on: true});
+  if (r) toast('Crowned ' + r + '!');
+}
+function previewChamp(){
+  const n = ($('#chn') || {}).value && $('#chn').value.trim();
+  CHAMP_PREV = {champion_on: true, champion: n || (FINAL.length ? FINAL[0].username : me.username)};
+  const el = $('#schamp'); if (el) el.innerHTML = champBanner();
+  scrollTo({top: 0, behavior: 'smooth'});
+  toast('Preview is on (only you can see it). Press "Stop preview" to hide it.');
+}
+function stopPreview(){ CHAMP_PREV = null; const el = $('#schamp'); if (el) el.innerHTML = champBanner(); }
+const uncrownChamp = () => confirm('Remove the champion banner for everyone?') && rpc('set_champion', {p_username: null, p_on: false});
+const pgAdmin = () => `<h1>Admin tools</h1><div class="grid"><div class="card"><b>Season</b>${Date.now() >= SEASON_END ? (FINAL.length ? '<p class="mut">Final standings are recorded.</p>' + resetBlock() : '<p class="mut">Click right after the season ends, before resolving or voiding any market.</p><button onclick="recordFinal()">Record final standings</button>') : '<p class="mut">Available after the season ends.</p>'}</div>${champAdminCard()}<div class="card"><b>Invite codes</b><p class="mut">Send a one-time code. They sign up, then redeem it on their Account page.</p>
   <button onclick="inv()">New admin invite code</button><p class="mut">Unused: ${INV.filter(i => !i.used_by).map(i => '<code>' + esc(i.code) + '</code>').join(' ') || 'none'}</p></div>
   <div class="card"><b>Promote by username</b><input id="pu" placeholder="Username"><div class="row"><button onclick="setRole($('#pu').value,'admin')">Make admin</button></div></div>
   <div class="card"><b>Reset a profile picture</b><input id="ra" placeholder="Username"><div class="row"><button onclick="rpc('reset_avatar',{p_username:$('#ra').value},'Picture reset')">Reset</button></div></div>
   <div class="card"><b>Current admins</b><table>${STAFF.filter(s => s.role === 'admin').map(s => `<tr><td>${nm(s.username)}</td><td><button class="g" data-u="${esc(s.username)}" onclick="setRole(this.dataset.u,'user')">Remove</button></td></tr>`).join('') || '<tr><td class="mut">None yet</td></tr>'}</table></div>
-  ${emailAdminCard()}${shopUploadCard()}${specialAdminCard()}</div>`;
+  ${modAdminCard()}${resultPreviewCard()}${emailAdminCard()}${shopUploadCard()}${specialAdminCard()}</div>`;
 
 // ---------- Owner email tool (sends through your Google Apps Script as "EagleEye Market"; the draft and every send's recipients are saved in the database) ----------
 const EM_KEYS = ['mode', 'names', 'search', 'role', 'minb', 'maxb', 'mint', 'maxt', 'subject', 'body'];
@@ -1430,7 +1760,7 @@ const specialAdminCard = () => `<div class="card" style="grid-column:1/-1"><b>Sp
   <p class="mut">These are earned, not bought. The player who qualifies gets the item equipped automatically (they can still unequip it), and it moves to the next player as soon as someone else takes the lead. Ties share it. Banners work best around 10:1 (like 1000 × 100); transparent PNGs work well for icons.</p>
   <div class="row"><label class="mut">Type<select id="spk" onchange="showSpecialPreview()"><option value="banner">Banner</option><option value="icon">Icon</option></select></label>
   <label class="mut">Name<input id="spn" maxlength="30" placeholder="e.g. Streak Champion"></label>
-  <label class="mut">Given to<select id="spc"><option value="top_streak">${CRIT.top_streak}</option><option value="top_referrals">${CRIT.top_referrals}</option><option value="top_trades">${CRIT.top_trades}</option></select></label></div>
+  <label class="mut">Given to<select id="spc"><option value="top_streak">${CRIT.top_streak}</option><option value="top_referrals">${CRIT.top_referrals}</option><option value="top_trades">${CRIT.top_trades}</option><option value="champion">${CRIT.champion}</option></select></label></div>
   <div class="row"><label class="up"><input type="file" accept="image/png,image/jpeg,image/webp,image/gif" onchange="pickSpecialFile(this)" hidden><span class="btn">Choose image</span></label>
   <span class="mut">${SPFILE ? esc(SPFILE.name) : 'No image chosen'}</span>
   <button onclick="uploadSpecialItem()" ${SPFILE ? '' : 'disabled'}>Upload and create</button></div>
@@ -1625,7 +1955,7 @@ function streakBadge(){
     : (n > 0 ? `Make ${need} more trade${need === 1 ? '' : 's'} today to keep your streak.` : `Make ${need} more trade${need === 1 ? '' : 's'} today to start a streak.`);
   const panel = STK_OPEN ? `<div class="stk-panel"><b>Daily streak</b>
     <p>Streak: <b>${n}</b> day${n === 1 ? '' : 's'}</p><p>Trades today: <b>${t} / ${g}</b></p><p>Cash-out bonus: <b>${pct.toFixed(1)}%</b> of profit</p>
-    <p class="mut">${status}</p><p class="mut">+0.1% per streak day, max 10%. Missing a day resets it. Days run midnight to midnight Pacific.</p></div>` : '';
+    <p class="mut">${status}</p><p class="mut">+0.5% per streak day, no limit. Missing a day resets it. Days run midnight to midnight Pacific.</p></div>` : '';
   return `<div id="stk">${panel}<button class="stk-btn${n ? '' : ' off'}" onclick="toggleStk()" aria-label="Streak details" title="Daily trading streak">🔥 <b>${n}</b></button></div>`;
 }
 
@@ -1634,6 +1964,7 @@ function render(){
   lastRender = Date.now();
   if (RECOVERY) return resetView();
   if (!me) return authView();
+  if (RA_FOR !== me.id) { RA_FOR = me.id; setTimeout(checkResolutionAlerts, 700); }   // once per login
   const keep = {};
   document.querySelectorAll('input[id],textarea[id],select[id]').forEach(i => keep[i.id] = i.value);
   const [pg, arg] = (location.hash.slice(2) || 'markets').split('/');
@@ -1652,7 +1983,7 @@ function render(){
     ${link('markets', 'Markets')}${link('portfolio', 'Portfolio')}${link('exchange', 'Exchange')}${link('polls', 'Polls')}<div class="navh">Compete</div>${link('leaderboard', 'Leaderboard')}${link('h2h', 'Head-to-Head')}${link('tournaments', 'Tournaments')}${link('survivor', 'Survivor')}${link('teams', 'Teams')}<div class="navh">Social</div>${link('friends', 'Friends', frs('incoming').length || '')}${link('feed', 'Activity')}${link('achievements', 'Achievements')}<div class="navh">More</div>${link('shop', 'Shop')}${link('ideas', 'Idea Box', ideaNew() || '')}${link('rules', 'Rules')}
     ${staff ? link('create', 'Create market') + link('review', 'Review', pend || '') : link('suggest', 'Suggest a market')}
     ${owner ? link('admin', 'Admin tools') : ''}
-    <div class="navref"><button class="g" onclick="navigator.clipboard.writeText(refLink());toast('Referral link copied!')" title="Copy your referral link">🔗 Copy referral link</button></div>
+    <div class="navref"><button class="g" onclick="reportUser()">🚩 Report user</button><button class="g" onclick="navigator.clipboard.writeText(refLink());toast('Referral link copied!')" title="Copy your referral link">🔗 Copy referral link</button></div>
     <a href="#/account" class="me${pg === 'account' || pg === 'inventory' ? ' on' : ''}${meBn ? ' bn' : ''}"${meBn ? ` style="${esc(bannerStyle(meBn))}"` : ''}>${avatar(me.username, 30)}<span style="min-width:0"><b style="display:block;overflow:hidden;text-overflow:ellipsis">${esc(me.username)}</b><span class="mut">${(+me.balance).toFixed(0)} tokens</span></span></a>
     </nav><main class="pg-${pg}${anim}">${seasonBar()}<div id="lvbar">${liveBar()}</div>${body}</main></div><div id="stkw">${streakBadge()}</div>`;
 
@@ -1831,7 +2162,7 @@ const mkFind = txt => { txt = String(txt || '').trim(); if (!txt) return null; c
 const val = id => { const e = document.getElementById(id); return e ? e.value : ''; };
 const chk = id => { const e = document.getElementById(id); return !!(e && e.checked); };
 const csv = s => String(s || '').split(/[,\n]/).map(x => x.trim()).filter(Boolean);
-const TITLES = {trader: 'Trader of the Week', winner: 'Weekly Winner', sharp: 'Sharpshooter of the Week', contrarian: 'Contrarian of the Week', gifter: 'Gifter of the Week'};
+const TITLES = {trader: 'Trader of the Week', winner: 'Weekly Winner', sharp: 'Sharpshooter of the Week', gifter: 'Gifter of the Week'};
 const titleChips = u => { const c = CO[u] || {}; return (c.titles || []).map(t => { const [k, n] = t.split(':'); return `<span class="ttl" title="${esc(TITLES[k] || k)}${+n > 1 ? ' (' + n + ' weeks in a row)' : ''}">${esc(TITLES[k] || k)}${+n > 1 ? ' ×' + n : ''}</span>`; }).join(''); };
 
 function openModal(html){ closeModal(); const d = document.createElement('div'); d.id = 'mdl'; d.className = 'mdl'; d.innerHTML = `<div class="mdc"><button class="g mx" onclick="closeModal()" aria-label="Close">×</button>${html}</div>`; d.addEventListener('click', e => { if (e.target === d) closeModal(); }); document.body.appendChild(d); }
@@ -1922,11 +2253,17 @@ setInterval(pollTn, 15000);
 setInterval(() => { const e = document.getElementById('tnt'); if (e && TNS && TNS.live) e.textContent = mmss(new Date(TNS.live.window_end) - Date.now()); }, 1000);
 setInterval(() => { if (TNOPEN && !document.hidden && location.hash.startsWith('#/tournaments')) { const t = document.activeElement; if (!(t && /^(INPUT|SELECT|TEXTAREA)$/.test(t.tagName))) tnOpen(TNOPEN, true); } }, 20000);
 
+let CHAMP = null, CHAMP_PREV = null;
+function champBanner(){
+  const C = CHAMP_PREV || CHAMP;
+  if (!C || !C.champion_on || !C.champion) return '';
+  return `<div class="card split champ-card" role="status"><div style="min-width:0"><span class="chip">🏆 SEASON CHAMPION</span><b class="champ-name">${esc(String(C.champion))}</b><span class="mut">Congratulations on winning the season!</span></div><a href="#/leaderboard">Leaderboard</a></div>`;
+}
+const paintChamp = () => { const el = document.getElementById('schamp'); if (el) el.innerHTML = champBanner(); };
 async function loadSeason(){
-  const {data} = await sb.rpc('site_season'); if (!data) return;
-  const was = SEASON_NO;
-  SEASON_END = new Date(data.ends_at); SEASON_NO = data.number; seasonOver = Date.now() >= SEASON_END;
-  if (was && was !== SEASON_NO) { toast('A new season has started! Balances, streaks and open positions were reset.'); bust(true); await load(); }
+  const r = await sb.rpc('season_info'); if (r.error) return;
+  CHAMP = (r.data && r.data[0]) || null; paintChamp();
+  if (CHAMP && CHAMP.ends_at && +new Date(CHAMP.ends_at) !== +SEASON_END) { SEASON_END = new Date(CHAMP.ends_at); seasonOver = Date.now() >= SEASON_END; await load(); }
 }
 setInterval(() => { if (me && !document.hidden) loadSeason(); }, 60000);
 
@@ -2039,7 +2376,7 @@ function pgFeed(){
   const ev = e => `<div class="fev${e.big ? ' big' : ''}"><div class="fei">${badgeSvg({id: 'f' + e.kind, name: e.kind, tier: e.big ? 4 : 2, glyph: FKIND[e.kind] || 'star', color: '#fbbf24'}, e.big ? 52 : 38)}</div>
     <div class="feb"><div>${e.actor ? nm(e.actor, 26) + ' ' : ''}<span>${esc(e.text)}</span></div><div class="mut" style="font-size:12px">${when(e.created_at)}</div>
     <div class="rxs">${Object.keys(RX).map(k => `<button class="rx${(e.mine || []).includes(k) ? ' on' : ''}" onclick="feedReact(${e.id},'${k}')">${RX[k]} ${(e.reactions || {})[k] || ''}</button>`).join('')}<button class="rx" onclick="feedToggle(${e.id})">Comments ${e.comments || ''}</button></div>
-    ${FEEDC[e.id] ? `<div class="cms">${FEEDC[e.id].map(c => `<div><b>${nm(c.username, 20, true)}</b> ${esc(c.body)}</div>`).join('') || '<div class="mut">No comments yet.</div>'}<div class="row"><input id="fc${e.id}" placeholder="Add a comment" maxlength="300" onkeydown="if(event.key==='Enter')feedSend(${e.id})"><button onclick="feedSend(${e.id})">Post</button></div></div>` : ''}</div></div>`;
+    ${FEEDC[e.id] ? `<div class="cms">${FEEDC[e.id].map(c => `<div><b>${nm(c.username, 20, true)}</b> ${esc(c.body)} <button class="rp" onclick="reportMsg('feed',${c.id})">Report message</button></div>`).join('') || '<div class="mut">No comments yet.</div>'}<div class="row"><input id="fc${e.id}" placeholder="Add a comment" maxlength="300" onkeydown="if(event.key==='Enter')feedSend(${e.id})"><button onclick="feedSend(${e.id})">Post</button></div></div>` : ''}</div></div>`;
   return `<h1>Activity</h1><div class="fl2"><div>${FEED.length ? FEED.map(ev).join('') : '<p class="mut">Nothing yet. Resolve a market, win a tournament or earn an achievement and it shows up here.</p>'}</div>
   <div class="card"><b>Friends' latest trades</b>${FRX.trades.length ? `<div class="stack">${FRX.trades.slice(0, 14).map(t => `<div style="font-size:13px">${nm(t.username, 20, true)} ${t.kind === 'buy' ? 'bought' : 'cashed out'} ${String(t.side || '').toUpperCase()}<br><a href="#/market/${t.market_id}">${esc(t.question)}</a></div>`).join('')}</div>` : '<p class="mut">Add friends to see their trades here.</p>'}</div></div>`;
 }
@@ -2067,7 +2404,7 @@ function profileExtra(u){
   const s = d.stats, f = (x, n = 0) => (+x).toFixed(n), line = (k, v) => `<tr><td class="mut">${k}</td><td style="text-align:right"><b>${v}</b></td></tr>`;
   const ach = (d.achievements || []).map(id => ACHC[id]).filter(Boolean);
   return `<div class="card"><b>Career</b><div class="pgrid"><table>${line('Career profit', (d.career_profit >= 0 ? '+' : '') + f(d.career_profit) + ' tokens')}${line('Career return', (d.career_return_pct >= 0 ? '+' : '') + f(d.career_return_pct, 1) + '%')}${line('Trades', s.trades)}${line('Win rate', s.win_rate ? f(s.win_rate) + '%' : 'n/a')}${line('Right / wrong', s.wins + ' / ' + s.losses)}${line('Biggest winning trade', d.biggest_win ? '+' + f(d.biggest_win.profit) : 'n/a')}${line('Biggest comeback', f(s.comeback) + '%')}</table>
-  <table>${line('Tournament wins', s.tourney_wins + ' (' + s.tourney_played + ' played)')}${line('Head-to-Head', s.h2h_wins + 'W - ' + d.h2h_losses + 'L')}${line('Survivor wins', s.survivor_wins)}${line('Current streak', s.streak + ' days')}${line('Hot streak', s.hot_streak + ' days')}${line('Contrarian wins', s.contrarian)}${line('Longshot wins', s.longshot_wins)}${line('Friends', s.friends)}${line('Team', d.team ? esc(d.team) : 'none')}</table></div>
+  <table>${line('Tournament wins', s.tourney_wins + ' (' + s.tourney_played + ' played)')}${line('Head-to-Head', s.h2h_wins + 'W - ' + d.h2h_losses + 'L')}${line('Survivor wins', s.survivor_wins)}${line('Current streak', s.streak + ' days')}${line('Hot streak', s.hot_streak + ' days')}${line('Longshot wins', s.longshot_wins)}${line('Friends', s.friends)}${line('Team', d.team ? esc(d.team) : 'none')}</table></div>
   ${(d.titles || []).length ? `<p>${d.titles.slice(0, 6).map(t => `<span class="ttl">${esc(TITLES[t.title] || t.title)}${t.weeks > 1 ? ' ×' + t.weeks : ''}</span>`).join('')}</p>` : ''}
   ${d.biggest_win ? `<p class="mut">Best call: ${esc(d.biggest_win.question)}</p>` : ''}</div>
   <div class="card"><b>Achievements (${ach.length})</b><div class="bwall">${ach.length ? ach.map(a => badgeSvg(a, 52)).join('') : '<span class="mut">None yet.</span>'}</div></div>`;
@@ -2477,7 +2814,7 @@ function pgExchange(){
   else if (EXV.tab === 'charts') { const ms = markets.slice().sort((a, b) => (b.status === 'open') - (a.status === 'open')); body = `<div class="card"><div class="row"><select id="exsel" onchange="EXV.sel=this.value;exShow()"><option value="">Pick a market, banner or icon</option><optgroup label="Markets">${ms.map(m => `<option value="market|${m.id}"${EXV.sel === 'market|' + m.id ? ' selected' : ''}>${esc(m.question.slice(0, 80))}${m.status !== 'open' ? ' (' + m.status + ')' : ''}</option>`).join('')}</optgroup><optgroup label="Banners">${SHOP.filter(x => x.kind === 'banner').map(x => `<option value="item|${esc(x.id)}"${EXV.sel === 'item|' + x.id ? ' selected' : ''}>${esc(x.name)}</option>`).join('')}</optgroup><optgroup label="Icons">${SHOP.filter(x => x.kind === 'icon').map(x => `<option value="item|${esc(x.id)}"${EXV.sel === 'item|' + x.id ? ' selected' : ''}>${esc(x.name)}</option>`).join('')}</optgroup></select><span class="chip">LIVE</span></div>${exChartHtml()}</div>`; }
   else if (EXV.tab === 'prices') body = `<div class="card"><b>Last prices paid</b>${(EX.prices || []).length ? `<div class="scroll"><table><tr><th>Asset</th><th>Last</th><th>Average</th><th>High</th><th>Low</th><th>Trades</th></tr>${EX.prices.map(p => `<tr><td>${esc(p.label)}</td><td><b>${Math.round(p.last)}</b></td><td>${p.avg}</td><td>${Math.round(p.high)}</td><td>${Math.round(p.low)}</td><td>${p.n}</td></tr>`).join('')}</table></div>` : '<p class="mut">No priced trades yet. A trade of tokens for a single banner, icon or position sets a price.</p>'}</div>
     <div class="card"><b>Recent trades</b>${(EX.trades || []).length ? `<table>${EX.trades.map(t => `<tr><td>${when(t.ts)}</td><td>${nm(t.a || '?', 20, true)} and ${nm(t.b || '?', 20, true)}</td><td>${esc(t.summary)}</td></tr>`).join('')}</table>` : '<p class="mut">Nothing yet.</p>'}</div>`;
-  else body = `<div class="card"><b>Exchange chat</b><div class="chatbox">${(EX.chat || []).map(c => `<div><b>${nm(c.username, 20, true)}</b> <span class="mut" style="font-size:11px">${when(c.ts)}</span><div>${esc(c.body)}</div></div>`).join('') || '<p class="mut">Say hi and make a deal.</p>'}</div><div class="row"><input id="xchat" placeholder="Message" maxlength="300" onkeydown="if(event.key==='Enter')xChatSend()"><button onclick="xChatSend()">Send</button></div></div>`;
+  else body = `<div class="card"><b>Exchange chat</b><div class="chatbox">${(EX.chat || []).map(c => `<div><b>${nm(c.username, 20, true)}</b> <span class="mut" style="font-size:11px">${when(c.ts)}</span><div>${esc(c.body)}</div><button class="rp" onclick="reportMsg('ex',${c.id})">Report message</button></div>`).join('') || '<p class="mut">Say hi and make a deal.</p>'}</div><div class="row"><input id="xchat" placeholder="Message" maxlength="300" onkeydown="if(event.key==='Enter')xChatSend()"><button onclick="xChatSend()">Send</button></div></div>`;
   return `<h1>Exchange</h1><p class="mut">Trade straight with other players: tokens, banners, icons and open positions, for each other. Counter offers welcome. Position trades move the real market's odds.</p>${tabbar}${body}`;
 }
 
@@ -2601,14 +2938,14 @@ function chShell(){
   if (!CH.open) { const n = chTotal(); el.innerHTML = `<button class="cbtn" onclick="chToggle()">💬 Chat${n ? `<i class="cbadge">${n}</i>` : ''}</button>`; return; }
   const groups = {}; CH.chans.forEach(c => (groups[c.grp] = groups[c.grp] || []).push(c));
   const opts = Object.keys(groups).map(g => `<optgroup label="${esc(g)}">${groups[g].map(c => `<option value="${esc(c.room)}"${c.room === CH.room ? ' selected' : ''}>${chUnread(c.room) ? '● ' : ''}${esc(c.label)}</option>`).join('')}</optgroup>`).join('');
-  el.innerHTML = `<div class="cpanel"><div class="chd"><select onchange="chSwitch(this.value)" aria-label="Chat room">${opts}</select><button class="g" onclick="chToggle()" aria-label="Close chat">✕</button></div><div id="cmsgs"><div class="cempty">Loading…</div></div><div class="cin"><input id="cin" maxlength="300" placeholder="Message" autocomplete="off" onkeydown="if(event.key==='Enter')chSend()"><button onclick="chSend()">Send</button></div></div>`;
+  el.innerHTML = `<div class="cpanel"><div class="chd"><select onchange="chSwitch(this.value)" aria-label="Chat room">${opts}</select><button class="g" onclick="chToggle()" aria-label="Close chat">✕</button></div><div id="cmsgs"><div class="cempty">Loading…</div></div><div class="cin"><input id="cin" maxlength="300" placeholder="Message (moderators can read chats)" autocomplete="off" onkeydown="if(event.key==='Enter')chSend()"><button onclick="chSend()">Send</button></div></div>`;
   chPaint(true);
 }
 function chPaint(force){
   const box = document.getElementById('cmsgs'); if (!box) return;
   const msgs = CH.msgs && CH.msgs[CH.room] || [], atBottom = force || box.scrollHeight - box.scrollTop - box.clientHeight < 60;
   const staff = me && me.role !== 'user';
-  box.innerHTML = msgs.map(m => `<div class="cm${m.mine ? ' mine' : ''}"><div class="cn">${esc(m.username)} <i>${new Date(m.created_at).toLocaleTimeString([], {hour: 'numeric', minute: '2-digit'})}</i>${staff ? `<button class="cx" onclick="chDel(${m.id})" aria-label="Delete">×</button>` : ''}</div>${esc(m.body)}</div>`).join('') || '<div class="cempty">No messages yet.<br>Say hi 👋</div>';
+  box.innerHTML = msgs.map(m => `<div class="cm${m.mine ? ' mine' : ''}">${m.mine ? '' : `<button class="rp" onclick="reportMsg('chat',${m.id})">Report message</button>`}<div class="cn">${esc(m.username)} <i>${new Date(m.created_at).toLocaleTimeString([], {hour: 'numeric', minute: '2-digit'})}</i>${staff ? `<button class="cx" onclick="chDel(${m.id})" aria-label="Delete">×</button>` : ''}</div>${esc(m.body)}</div>`).join('') || '<div class="cempty">No messages yet.<br>Say hi 👋</div>';
   if (atBottom) box.scrollTop = box.scrollHeight;
 }
 async function chFetch(){
@@ -2694,7 +3031,9 @@ async function checkGiftAlerts(){
 async function checkSettle(){
   if (!me) return;
   const {data, error} = await sb.rpc('claim_settle_notices');
-  if (error || !data || !data.length) return;
+  if (error || !data) return;
+  data.splice(0, data.length, ...data.filter(n => n.kind !== 'market'));   // markets use the resolution reveal
+  if (!data.length) return;
   const net = data.reduce((s, n) => s + (+n.amount), 0), money = v => (v > 0 ? '+' : v < 0 ? '−' : '') + Math.abs(Math.round(v * 100) / 100);
   const row = n => { const res = n.result;
     return `<div class="spop ${res}"><div class="sres">${res === 'won' ? 'YOU WON' : res === 'lost' ? 'YOU LOST' : 'REFUNDED'}<b>${res === 'void' ? '0' : money(+n.amount)} tokens</b></div>
@@ -3047,6 +3386,73 @@ const popClear = () => { POPQ.length = 0; clearTimeout(popTimer); popTimer = nul
 // everything is loaded: start the app
 if (window.__boot) window.__boot();
 
+['click', 'keydown', 'scroll', 'touchstart'].forEach(event => {
+    window.addEventListener(event, recordEagleEyeActivity, {
+        passive: true
+    });
+});
+trackEagleEyeVisit();
+window.addEventListener('hashchange', trackEagleEyeVisit);
+document.addEventListener('visibilitychange', () => { if (!document.hidden && me && Date.now() - RA_AT > 120000) checkResolutionAlerts(); });
+
+// ---------- instant chat: a content-free "ping" tells other open pages to fetch now ----------
+let pingAgain = false;
+const liveCh = sb.channel('ee-live', {config: {broadcast: {self: false}}});
+liveCh.on('broadcast', {event: 'ping'}, ({payload}) => {
+  if (!me || document.hidden) return;
+  if (payload.k === 'chat') { if (CH.busy) pingAgain = true; else { chFetch(); chPoll(); } }
+  if (payload.k === 'ex' && location.hash.startsWith('#/exchange')) { AT.ex = 0; ensureExtras(); }
+  if (payload.k === 'feed' && location.hash.startsWith('#/feed')) { AT.feed = 0; ensureExtras(); if (FEEDC[payload.id]) sb.rpc('feed_comments_list', {p_event: payload.id}).then(r => { FEEDC[payload.id] = r.data || []; render(); }); }
+}).subscribe();
+const ping = (k, id) => liveCh.send({type: 'broadcast', event: 'ping', payload: {k, id}});
+const _chFetchNow = chFetch;
+chFetch = async function(){ await _chFetchNow(); if (pingAgain && !CH.busy) { pingAgain = false; await _chFetchNow(); } };
+chSend = async function(){
+  const i = document.getElementById('cin'); if (!i) return; const b = i.value.trim(); if (!b) return; i.value = '';
+  const box = document.getElementById('cmsgs'), temp = document.createElement('div');   // show my message at once
+  temp.className = 'cm mine'; temp.textContent = b; if (box) { box.appendChild(temp); box.scrollTop = box.scrollHeight; }
+  const {error} = await sb.rpc('chat_send', {p_room: CH.room, p_body: b});
+  if (error) { temp.remove(); i.value = b; return toast(error.message); }
+  ping('chat'); await chFetch(); temp.remove(); chPaint();
+};
+const _xChat = xChatSend; xChatSend = async function(){ await _xChat(); ping('ex'); };
+const _feedSend = feedSend; feedSend = async function(id){ await _feedSend(id); ping('feed', id); render(); };
+
+// ---------- chat safety: filter warnings, reports, owner monitoring ----------
+async function checkBlocked(){ const {data} = await sb.rpc('mod_last_block'); if (data) toast(data); return data; }
+const _sendC = chSend; chSend = async function(){ await _sendC(); await checkBlocked(); };
+const _sendX = xChatSend; xChatSend = async function(){ await _sendX(); await checkBlocked(); };
+const _sendF = feedSend; feedSend = async function(id){ await _sendF(id); await checkBlocked(); };
+function modForm(title, fields, send){
+  closeMod();
+  const d = document.createElement('div'); d.id = 'modBox';
+  d.innerHTML = `<div class="card"><h2>${title}</h2>${fields}<div class="row"><button id="modGo">Send report</button><button class="g" onclick="closeMod()">Cancel</button></div></div>`;
+  document.body.appendChild(d); d.querySelector('#modGo').onclick = send;
+}
+const closeMod = () => { const d = document.getElementById('modBox'); if (d) d.remove(); };
+async function modSend(name, args){
+  const {error} = await sb.rpc(name, args); if (error) return toast(error.message);
+  closeMod(); toast('Report sent. Thank you.');
+}
+function reportUser(){
+  modForm('Report user', `<p class="mut">One report per day.</p><input id="ruName" placeholder="Their username" maxlength="20"><input id="ruWhy" placeholder="What did they do?" maxlength="100"><textarea id="ruMore" placeholder="Details (where and when)" maxlength="1000"></textarea>`,
+    () => modSend('report_user', {p_username: $('#ruName').value, p_reason: $('#ruWhy').value, p_details: $('#ruMore').value}));
+}
+function reportMsg(source, id){
+  modForm('Report message', `<p class="mut">The message and the 5 before it are sent to the owner.</p><textarea id="rmNote" placeholder="Add a comment (optional)" maxlength="500"></textarea>`,
+    () => modSend('report_message', {p_source: source, p_id: id, p_comment: $('#rmNote').value}));
+}
+const modAdminCard = () => me && me.role === 'owner' ? `<div class="card"><b>Chat monitoring</b><div class="row"><button onclick="loadMod()">Show chats, reports and revoked users</button></div><div id="modOut"></div></div>` : '';
+async function loadMod(){
+  const {data, error} = await sb.rpc('mod_dashboard'); if (error) return toast(error.message);
+  const list = (t, a, f) => `<h3>${t}</h3>` + ((a || []).map(x => `<div class="row">${f(x)}</div>`).join('') || '<p class="mut">None.</p>');
+  $('#modOut').innerHTML = list('Chat access revoked', data.bans, x => `<b>${esc(x.username)}</b><button onclick="restoreChat('${x.user_id}')">Restore access</button>`)
+    + list('Reports', data.reports, x => `<span>${esc(x.summary)}</span>`)
+    + list('Blocked messages', data.flags, x => `<span><b>${esc(x.username)}</b>: ${esc(x.body)}</span>`)
+    + list('Latest messages in all chats', data.messages, x => `<span class="mut">${esc(x.room)}</span><span><b>${esc(x.username)}</b>: ${esc(x.body)}</span><button class="g" onclick="modDelete('${x.source}',${x.id})">Delete</button>`);
+}
+async function restoreChat(id){ const {error} = await sb.rpc('mod_restore', {p_user: id}); if (error) return toast(error.message); toast('Chat access restored.'); loadMod(); }
+async function modDelete(source, id){ const {error} = await sb.rpc('mod_delete', {p_source: source, p_id: id}); if (error) return toast(error.message); loadMod(); }
 </script>
 
 </body>
